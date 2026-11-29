@@ -37,6 +37,13 @@ El revisador protege su mapa (igual al de `app.html`), la pantalla de inicio (`p
 (`.x-…`, la barra de abajo) y la foto del carro de "Pide a tu manera" (`img/atajos/viaje-dibujo.jpg`).
 Mismas reglas: no se toca por iniciativa propia; solo exactamente lo que el dueño pida.
 
+## 1e. Regla del dueño sobre costos (29-nov-2026)
+- **Siempre buscar la manera de que todo salga 100% gratis.**
+- Si un servicio pagado parece necesario, primero investigar cómo hacerlo nosotros mismos gratis
+  (servidor propio en un plan gratuito, guardar datos propios para no depender de servicios externos, etc.)
+  y proponer esa opción al dueño antes que la pagada.
+- Si de verdad no hay forma gratis, decirlo con honestidad, con el costo exacto y la opción más barata.
+
 ## 2. Otras reglas que siguen vigentes
 - Los cambios van primero a la prueba; a la app real solo cuando el dueño dice "publica".
 - "Déjalo como antes" = volver exactamente con git.
