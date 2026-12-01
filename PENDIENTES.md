@@ -14,6 +14,7 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [ ] **Factura electrónica**: crearla nosotros (el dueño lo pidió). Investigar la opción gratis del SRI y lo que se necesita (RUC, firma electrónica). Por ahora la gestiona un operador.
 - [ ] **Trabajar como conductor**: por ahora con un operador; más adelante lo hará el bot (registro y requisitos).
 - [ ] **Carreras a otras ciudades**: por ahora con un operador; más adelante el bot las cotiza y crea.
+- [ ] Al publicar el chat: Gemini debe usar EXACTAMENTE lo mismo que la prueba con Claude (pedido del dueño 30-nov): las mismas instrucciones aprobadas + nivel 2, el mismo revisor de estilo (`robot/revisor-estilo.js`) con su reescritura automática, y guardar como ejemplo para entrenar SOLO lo que cumple todas las reglas. La forma más segura: que la página del chat publicada use el mismo código de la prueba y el servidor solo haga de puente con Gemini (con límites por chat para que nadie lo use para otra cosa).
 - [ ] Al publicar el chat: pasar al servidor (`robot/worker-chat-prueba.js`) todo lo del robot aprobado + nivel 2 que hoy está en la prueba con Claude (`herramientas/chat_aprobado.py` y `herramientas/chat_aprobado_extra.js`).
 
 ## Nuestra propia inteligencia (regla 1g, 30-nov-2026)

@@ -50,6 +50,9 @@ assert A1 in responder
 responder = responder.replace(A1, "    var ya = yaDados();\n    var prompt = instrucciones() + (ya.length ? '\\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\\n\\nCONVERSACIÓN HASTA AHORA:\\n' + conversacion() +")
 A2 = "      if (S.recienCreada) final ="
 assert A2 in responder
+AS = "    sample(prompt, { tools: HERRAMIENTAS"
+assert AS in responder
+responder = responder.replace(AS, "    iaConReglas(prompt, { tools: HERRAMIENTAS")
 responder = responder.replace(A2, "      final = sinRepetir(final);\n      final = RevisorEstilo.revisarEstilo(final).texto;\n" + A2)
 # Arreglo pedido por el dueño (30-nov): si el cliente solo dice "gracias", "está bien", "ok"… y ya se le explicó, respuesta corta
 A3 = "    if (!sample) { mostrarSinIA(); return; }\n    S.turno = {};"
@@ -120,6 +123,7 @@ script = r'''<script>
     if (i < 0) i = S.carreras.findIndex(function(c){ return c.estado === 'programada'; });
     var rep = (S.reportes || []).filter(function(r){ return !r.visto; });
     var notaRep = rep.length ? '<span class="t">Prueba · a la central: reporte ' + rep[rep.length - 1].numero + ' (' + rep[rep.length - 1].tipo.replace('_', ' ') + '): ' + esc(rep[rep.length - 1].detalle) + '</span><button data-a="visto">Ok</button>' : '';
+    if (S.ultimaFalla) { notaRep += '<span class="t">Prueba · el revisor ' + (S.ultimaFalla.arreglado ? 'corrigió' : 'NO pudo corregir') + ' a la IA: ' + esc(S.ultimaFalla.antes) + ' (no se usa para entrenar)</span><button data-a="visto">Ok</button>'; }
     if (i < 0) { el.hidden = !notaRep; el.innerHTML = notaRep; return; }
     var c = S.carreras[i], e = ETQ[c.estado], b = '';
     if (c.estado === 'programada') { el.hidden = false; el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ' programada para ' + esc(c.programada) + '</span><button data-a="hora" data-i="' + i + '">Simular: llega la hora</button>' + notaRep; return; }
@@ -259,12 +263,12 @@ script = r'''<script>
   };
   $('#sim').addEventListener('click', function(ev){
     var b = ev.target.closest('[data-a]'); if (!b) return;
-    if (b.dataset.a === 'visto') { (S.reportes || []).forEach(function(r){ r.visto = true; }); pintarPanel(); return; }
+    if (b.dataset.a === 'visto') { (S.reportes || []).forEach(function(r){ r.visto = true; }); S.ultimaFalla = null; pintarPanel(); return; }
     var c = S.carreras[+b.dataset.i]; if (!c) return;
     if (b.dataset.a === 'hora') { c.estado = 'buscando'; S.msgs.push({ de: 'auto', t: Date.now(), texto: 'Es la hora de tu carrera programada: *estamos buscando la unidad más cercana* a tu ubicación.' }); pintarPanel(); pintarChat(); return; }
 ''' + acciones + r'''    pintarPanel(); pintarChat();
   });
-  $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos(), perfil: S.perfil, reportes: [] }; pintarChat(); pintarPanel(); };
+  $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos(), perfil: S.perfil, reportes: [], ejemplos: S.ejemplos || [] }; pintarChat(); pintarPanel(); };
   pintarChat(); pintarPanel();
 })();
 </script>

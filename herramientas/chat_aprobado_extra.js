@@ -207,3 +207,31 @@
     var dificil = palabras > 22 || /\b(porque|por que|como|cual|cuales|donde|cuando|puedo|pueden|podrian|aceptan|tienen|hay|explica|diferencia|recomienda|reclamo|queja|olvide|perdi|deje|robo|accidente|programa|manana|pasado|reserva|otra persona|mi mama|mi papa|mi hijo|mi hija|mi esposa|mi esposo|demora|tarda|cerca)\b/.test(t);
     return dificil ? 'default' : 'quick';
   }
+  // ---------- La IA (Claude en la prueba, Gemini en la app real) TAMBIÉN cumple la forma de hablar aprobada ----------
+  // Cada respuesta pasa por el revisor. Si rompe una regla que no se arregla sola, se le pide a la IA que la reescriba
+  // cumpliendo las reglas (sin cambiar los datos). Solo las respuestas que cumplen TODO quedan como ejemplo para entrenar
+  // nuestra propia inteligencia (regla 1g): así nunca aprende algo mal dicho.
+  S.ejemplos = S.ejemplos || [];
+  function msgDe(t){ var m = String(t || '').match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/); return (m ? m[1] : String(t || '').replace(/<\/?msg>/g, '')).replace(/^ROBOT:\s*/i, '').trim(); }
+  function previoRobot(){ for (var k = S.msgs.length - 1; k >= 0; k--) if (S.msgs[k].de === 'robot') return S.msgs[k].texto; return ''; }
+  function iaConReglas(prompt, opts){
+    return sample(prompt, opts).then(function(r){
+      var txt = msgDe(r.text), rev = RevisorEstilo.revisarEstilo(txt, previoRobot());
+      if (!rev.fallas.length) { guardarEjemplo(prompt, rev.texto, true, []); return { text: '<msg>' + rev.texto + '</msg>' }; }
+      var pedido = 'Eres el revisor de estilo de AutoAmigo. Reescribe este mensaje para el cliente corrigiendo SOLO estos errores: ' + rev.fallas.join('; ') + '.\n' +
+        'Reglas: trato de tú (nunca usted, su, le, desea, le parece), formal y cordial, "unidad" nunca "taxi", nunca "detalle", máximo un emoji y nunca de carros, máximo 5 líneas, sin decir qué inteligencia artificial eres. NO cambies datos, precios, lugares ni números.\n' +
+        'MENSAJE:\n' + rev.texto + '\n\nDevuelve solo el mensaje corregido entre <msg> y </msg>.';
+      return sample(pedido, { modelTier: 'quick', cache: false }).then(function(r2){
+        var rev2 = RevisorEstilo.revisarEstilo(msgDe(r2.text), previoRobot());
+        S.ultimaFalla = { antes: rev.fallas.join(', '), arreglado: !rev2.fallas.length };
+        guardarEjemplo(prompt, rev2.texto, false, rev.fallas);   // la IA se equivocó: no se usa para entrenar
+        setTimeout(pintarPanel, 50);
+        return { text: '<msg>' + rev2.texto + '</msg>' };
+      }, function(){ S.ultimaFalla = { antes: rev.fallas.join(', '), arreglado: false }; setTimeout(pintarPanel, 50); guardarEjemplo(prompt, rev.texto, false, rev.fallas); return { text: '<msg>' + rev.texto + '</msg>' }; });
+    });
+  }
+  function guardarEjemplo(prompt, resp, apto, fallas){
+    S.ejemplos = S.ejemplos || [];
+    S.ejemplos.push({ t: Date.now(), conversacion: conversacion(), respuesta: resp, apto: apto, fallas: fallas });
+    if (S.ejemplos.length > 200) S.ejemplos.shift();
+  }
