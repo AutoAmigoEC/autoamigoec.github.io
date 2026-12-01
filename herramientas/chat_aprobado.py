@@ -73,16 +73,21 @@ assert '$(\'#c-' not in cuerpo, 'quedó un campo del simulador'
 html = open(os.path.join(RAIZ, 'prueba-cliente/chat.html')).read()
 html = html[:html.index('<script>')]
 html = html.replace('<small id="est">Asistente · responde al instante</small>', '<small id="est">en línea</small>')
-html = html.replace('<div class="pie">', '<div class="sim" id="sim" hidden></div>\n  <div class="pie">')
+html = html.replace('<div class="pie">', '<div class="sim" id="sim" hidden></div>\n  <div class="llbar" id="ll"><div class="ll-i"><b>📞 Llamada de prueba · <span id="ll-tiempo">0:00</span></b><span id="ll-est">Conectando…</span><i id="ll-parcial"></i></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>\n  <div class="pie">')
 html = html.replace('</style>', '''  .m.auto{align-self:flex-start;background:#fff;border-bottom-left-radius:6px;border-left:3px solid var(--rojo)}
   .m.auto .et{display:block;font-size:10.5px;font-weight:800;color:var(--rojo);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
   .estrellas{align-self:flex-start;display:flex;gap:6px}
   .estrellas button{border:0;background:#fff;border-radius:12px;width:44px;height:44px;font-size:22px;color:#F5B301;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  .llbar{display:none;flex:none;background:var(--navy);color:#fff;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);gap:8px;align-items:center}
+  body.en-llamada .llbar{display:flex} body.en-llamada .pie{display:none}
+  .ll-i{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ll-i b{font-size:14px}.ll-i span{font-size:13px;color:#C9CDE6}.ll-i i{font-size:13px;color:#fff;font-style:normal;opacity:.85}
+  .llbar button{border:0;border-radius:999px;padding:12px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+  #ll-hablar{background:#12B76A;color:#fff} #ll-colgar{background:#E5252A;color:#fff}
   .sim{flex:none;background:#FFF8E6;border-top:1px dashed #E7B54A;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
   .sim .t{flex:1 1 150px;color:#7A4B00;font-weight:600;line-height:1.3}
   .sim button{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 </style>''')
-html = html.replace('<span class="prueba">PRUEBA</span>', '<button class="prueba" id="nueva" style="border:0;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer">NUEVA CONVERSACIÓN</button>')
+html = html.replace('<span class="prueba">PRUEBA</span>', '<button class="prueba" id="llamar" style="border:0;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;background:#12B76A;margin-right:6px">📞 LLAMAR</button><button class="prueba" id="nueva" style="border:0;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer">NUEVA</button>')
 
 script = r'''<script>
 /* AutoAmigo · prueba del chat con EL ROBOT APROBADO (2-nov-2026). Claude hace de inteligencia, como en el simulador aprobado. */
@@ -93,7 +98,7 @@ script = r'''<script>
   function escogerEjemplos(){ var a = REFERENCIAS.slice().sort(function(){ return Math.random() - 0.5; }); return [a[0], a[1]]; }
   S.ej = escogerEjemplos();
   try { var g = JSON.parse(localStorage.getItem('aa_chat_aprobado') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; } } catch (e) { }
-''' + open(os.path.join(RAIZ, 'herramientas/chat_aprobado_extra.js')).read() + open(os.path.join(RAIZ, 'robot/revisor-estilo.js')).read().replace('if (typeof module', '// if (typeof module') + r'''  var sample = null;
+''' + open(os.path.join(RAIZ, 'herramientas/chat_aprobado_extra.js')).read() + open(os.path.join(RAIZ, 'robot/revisor-estilo.js')).read().replace('if (typeof module', '// if (typeof module') + open(os.path.join(RAIZ, 'herramientas/chat_llamada.js')).read() + r'''  var sample = null;
   var iaLista = Promise.resolve(null);
   try { iaLista = window.claude.use('sample').then(function(x){ sample = x; }, function(){ }); } catch (e) { }
 
@@ -185,6 +190,7 @@ script = r'''<script>
     $('#est').textContent = S.pensando ? 'escribiendo…' : 'en línea';
     $('#env').disabled = S.pensando;
     if (!S.pensando) { try { localStorage.setItem('aa_chat_aprobado', JSON.stringify(S)); } catch (e) { } }
+    if (S.llamada) revisarLlamada();
   }
   function enviar(texto, ubi){
     if (S.pensando) return;
@@ -268,6 +274,9 @@ script = r'''<script>
     if (b.dataset.a === 'hora') { c.estado = 'buscando'; S.msgs.push({ de: 'auto', t: Date.now(), texto: 'Es la hora de tu carrera programada: *estamos buscando la unidad más cercana* a tu ubicación.' }); pintarPanel(); pintarChat(); return; }
 ''' + acciones + r'''    pintarPanel(); pintarChat();
   });
+  $('#llamar').onclick = function(){ iniciarLlamada(); };
+  $('#ll-colgar').onclick = function(){ colgar('colgaste.'); };
+  $('#ll-hablar').onclick = function(){ hablarDictado(); };
   $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos(), perfil: S.perfil, reportes: [], ejemplos: S.ejemplos || [] }; pintarChat(); pintarPanel(); };
   pintarChat(); pintarPanel();
 })();
