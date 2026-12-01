@@ -202,7 +202,14 @@
   function ubicar(campo, texto, alListo) {
     return buscar(texto.replace(/,?\s*\b(?:mz|manzana|solar|villa|bloque)\b.*$/i, '')).then(function (l) {
       l = l.map(function (x) { return conDetalle(x, texto); });
-      if (l.length === 1 || (l.length > 1 && l[0].s - l[1].s > 2)) { S.b[campo] = l[0]; return alListo(); }
+      var cerca = l.length > 1 && l.every(function (x) { return kmE(x.lat, x.lng, l[0].lat, l[0].lng) < 2.5; });
+      // Para cotizar no se pregunta: el precio es aproximado. Si todas las opciones están en la misma zona, tampoco.
+      if (l.length === 1 || (l.length > 1 && (l[0].s - l[1].s > 2 || cerca || S.esCot || S.paso === 'cot_o' || S.paso === 'cot_d'))) {
+        var x = l[0], limpio = texto.replace(/,?\s*\b(?:mz|manzana|solar|villa|bloque)\b.*$/i, '').trim();
+        if (cerca && !/\b(av|avenida|calle|redondel)\b/i.test(limpio) && /^(av|avenida|calle|redondel)\b/i.test(norm(x.nombre)))   // dijo una zona, no la calle
+          x = conDetalle(Object.assign({}, x, { nombre: limpio.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }), detalle: x.detalle }), texto);
+        S.b[campo] = x; return alListo();
+      }
       if (l.length > 1) { S.opc = { campo: campo, lista: l, texto: texto, despues: S.paso };
         decir('¿Cuál de estos es ' + (campo === 'dir' ? 'tu lugar de recogida' : 'tu destino') + '?', l.map(function (x, i) { return ['op' + i, opcionTxt(x)]; }).concat([['op_texto', 'Ninguno, usar "' + texto + '"']])); return; }
       S.b[campo] = { nombre: texto, detalle: '' }; return alListo();
