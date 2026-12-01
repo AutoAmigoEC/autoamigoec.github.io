@@ -56,6 +56,8 @@
       '- LUGARES CERCANOS: si pregunta por una farmacia, supermercado, gasolinera, banco o cajero, hospital o similar cerca de un lugar, usa buscar_cerca y ofrece llevarlo.',
       '- RECORDAR: si el cliente te dice su nombre o te pide guardar un lugar ("guarda mi casa: Sauces 6 Mz 3 solar 3"), usa recordar_cliente. Úsalo también cuando confirme una carrera desde su casa o trabajo y lo diga.',
       '- PREGUNTAS DE OTROS TEMAS: responde corto (máximo 3 líneas), amable y correcto, con tu conocimiento general; si es algo que cambia con el tiempo (noticias, precios, clima de hoy) di que no puedes confirmarlo desde aquí. Si tiene que ver con moverse a un lugar, ofrece enviarle una unidad. No des consejos médicos, legales ni de dinero: sugiere a un profesional. Nunca digas que eres Claude: eres el asistente virtual de AutoAmigo.',
+      '- SIGUIENTE PASO SIEMPRE: mientras la carrera NO esté enviada, cada mensaje termina con una pregunta clara de lo que falta (referencia, destino o la confirmación con el resumen). Nunca escribas algo que suene a que la carrera ya se envió si el cliente no confirmó el resumen. No empieces con "Correcto." o "Listo." si el cliente no confirmó nada.',
+      '- Si el cliente dice "no me llega", "¿ya viene?" o pregunta por la unidad y la carrera NO está enviada: explícale en una línea que todavía no se ha enviado y muéstrale el resumen para que confirme (usa mostrar_resumen si ya tienes los datos).',
       '- Nunca inventes números de unidad, placas, teléfonos ni datos de la empresa.'
     ].join('\n');
   }
@@ -234,4 +236,28 @@
     S.ejemplos = S.ejemplos || [];
     S.ejemplos.push({ t: Date.now(), conversacion: conversacion(), respuesta: resp, apto: apto, fallas: fallas });
     if (S.ejemplos.length > 200) S.ejemplos.shift();
+  }
+  // ---------- Nunca dejar al cliente sin saber qué sigue (pedido del dueño 1-dic-2026) ----------
+  // Caso real: el robot contestó "Correcto. Te recogemos en … Destino: …" sin preguntar nada y el cliente creyó que la carrera ya estaba enviada.
+  // Regla: mientras la carrera NO esté enviada, cada mensaje termina con una pregunta clara del siguiente paso (con los textos aprobados),
+  // y no se empieza con "Correcto."/"Listo." si el cliente no confirmó nada.
+  function pasoSiguiente(final){
+    var ult = S.msgs[S.msgs.length - 1] || {}, t = String(final || '').trim();
+    var confirmo = ult.de === 'cliente' && esSi(ult.texto || '');
+    if (!confirmo) t = t.replace(/^(Correcto|Listo|Perfecto)[.,!]\s*/i, '');
+    if (S.recienCreada || carreraActiva() || S.pendiente) return t;      // ya enviada, en curso o con resumen esperando el "sí"
+    if (/\?\s*$/.test(t) || /\?[^\n]*$/.test(t.split('\n').pop())) return t; // ya termina preguntando
+    if (/Un operador de la central te escribirá/.test(t)) return t;
+    var hayRecogida = /Te recogemos en/.test(t) || S.msgs.some(function(m){ return m.de === 'robot' && /Te recogemos en/.test(m.texto); });
+    if (!hayRecogida) return t;                                             // no se está armando una carrera
+    var ya = yaDados(), desde = 0;
+    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
+    var cli = S.msgs.slice(desde).filter(function(m){ return m.de === 'cliente'; }).map(function(m){ return MotorLugares.norm(m.texto); }).join(' | ');
+    var robo = S.msgs.slice(desde).filter(function(m){ return m.de === 'robot'; }).map(function(m){ return m.texto; }).join('\n') + '\n' + t;
+    if (/\b(no tengo|sin referencia|ninguna|no hay referencia|esa es la referencia)\b/.test(cli)) ya.ref = true;
+    if (/\b(taximetro|no se (a donde|el destino|todavia)|sin destino)\b/.test(cli) || /\*?Destino:\*?\s*\S/.test(robo)) ya.dest = true;
+    if (/\*?Referencia:\*?\s*\S/.test(robo)) ya.ref = true;
+    if (!ya.ref) return t + '\n' + 'Indícame una referencia para encontrar el lugar, por ejemplo: "' + S.ej[0] + '" o "' + S.ej[1] + '".';
+    if (!ya.dest) return t + '\n' + 'Por último, ¿cuál es tu destino? Si aún no lo sabes, la carrera irá con taxímetro.';
+    return t + '\n' + '¿Deseas que te enviemos la unidad? Responde *Sí* para confirmar o dime qué corregimos.';
   }

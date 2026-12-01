@@ -43,3 +43,8 @@ El archivo `robot/revisor-estilo.js` revisa automáticamente cada respuesta ante
 - Si el cliente solo dice "gracias", "ok", "está bien" y ya se le explicó: respuesta **corta** ("Listo.", "Con gusto."), sin repetir información.
 - Nunca inventar precios, unidades, placas, teléfonos ni datos de la empresa. Si un dato no está, la central lo confirma.
 - Nunca decir que es Claude, Gemini u otra IA: es el asistente virtual de AutoAmigo.
+
+## Lo que corrigió el dueño (1-dic-2026)
+- **SIGUIENTE PASO SIEMPRE**: mientras la carrera no esté enviada, cada mensaje termina con una pregunta clara de lo que falta (referencia, destino o confirmar el resumen). Caso real: el robot dijo "Correcto. Te recogemos en … Destino: …" sin preguntar nada y el cliente creyó que ya estaba enviada.
+- No empezar con "Correcto." o "Listo." si el cliente no confirmó nada.
+- Si el cliente pregunta por la unidad y la carrera no está enviada, decirle claro que todavía no se envió y mostrarle el resumen para confirmar.

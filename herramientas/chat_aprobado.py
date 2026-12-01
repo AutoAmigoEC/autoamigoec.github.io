@@ -53,7 +53,7 @@ assert A2 in responder
 AS = "    sample(prompt, { tools: HERRAMIENTAS"
 assert AS in responder
 responder = responder.replace(AS, "    iaConReglas(prompt, { tools: HERRAMIENTAS")
-responder = responder.replace(A2, "      final = sinRepetir(final);\n      final = RevisorEstilo.revisarEstilo(final).texto;\n" + A2)
+responder = responder.replace(A2, "      final = sinRepetir(final);\n      final = RevisorEstilo.revisarEstilo(final).texto;\n      final = pasoSiguiente(final);\n" + A2)
 # Arreglo pedido por el dueño (30-nov): si el cliente solo dice "gracias", "está bien", "ok"… y ya se le explicó, respuesta corta
 A3 = "    if (!sample) { mostrarSinIA(); return; }\n    S.turno = {};"
 assert A3 in responder
