@@ -54,6 +54,7 @@ Mismas reglas: no se toca por iniciativa propia; solo exactamente lo que el due�
   - desde el día que se publique el bot, guardar cada conversación y cada respuesta de Gemini como ejemplo de entrenamiento;
   - "modo sombra": nuestro modelo responde en secreto y se compara con Gemini;
   - un tipo de mensaje pasa a nuestro modelo solo cuando coincide en el 99 % o más; si no está seguro, responde Gemini sin que se note.
+- **La forma de hablar aprobada es ley para nuestra inteligencia** (pedido del dueño 30-nov): está escrita en `robot/estilo-aprobado.md` y la revisa automáticamente `robot/revisor-estilo.js`. Nuestro modelo se entrena SOLO con respuestas que cumplen esas reglas, y en el modo sombra una respuesta que rompa alguna regla no se envía (responde Gemini).
 - Siempre buscando que sea gratis (regla 1e): entrenar en un plan gratis (p. ej. Google Colab) y usar la cuota gratis de Cloudflare; si algo cuesta, decir el costo exacto antes.
 
 ## 2. Otras reglas que siguen vigentes

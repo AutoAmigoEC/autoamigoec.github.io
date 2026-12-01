@@ -50,7 +50,7 @@ assert A1 in responder
 responder = responder.replace(A1, "    var ya = yaDados();\n    var prompt = instrucciones() + (ya.length ? '\\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\\n\\nCONVERSACIÓN HASTA AHORA:\\n' + conversacion() +")
 A2 = "      if (S.recienCreada) final ="
 assert A2 in responder
-responder = responder.replace(A2, "      final = sinRepetir(final);\n" + A2)
+responder = responder.replace(A2, "      final = sinRepetir(final);\n      final = RevisorEstilo.revisarEstilo(final).texto;\n" + A2)
 # Arreglo pedido por el dueño (30-nov): si el cliente solo dice "gracias", "está bien", "ok"… y ya se le explicó, respuesta corta
 A3 = "    if (!sample) { mostrarSinIA(); return; }\n    S.turno = {};"
 assert A3 in responder
@@ -90,7 +90,7 @@ script = r'''<script>
   function escogerEjemplos(){ var a = REFERENCIAS.slice().sort(function(){ return Math.random() - 0.5; }); return [a[0], a[1]]; }
   S.ej = escogerEjemplos();
   try { var g = JSON.parse(localStorage.getItem('aa_chat_aprobado') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; } } catch (e) { }
-''' + open(os.path.join(RAIZ, 'herramientas/chat_aprobado_extra.js')).read() + r'''  var sample = null;
+''' + open(os.path.join(RAIZ, 'herramientas/chat_aprobado_extra.js')).read() + open(os.path.join(RAIZ, 'robot/revisor-estilo.js')).read().replace('if (typeof module', '// if (typeof module') + r'''  var sample = null;
   var iaLista = Promise.resolve(null);
   try { iaLista = window.claude.use('sample').then(function(x){ sample = x; }, function(){ }); } catch (e) { }
 
