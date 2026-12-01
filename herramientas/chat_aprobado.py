@@ -31,6 +31,14 @@ for txt in (aprobado, responder):
 aprobado = aprobado.replace("$('#c-nombre').value", "''").replace("$('#c-tel').value", "''")
 responder = responder.replace("    if ($('#c-modo').value === 'plantillas') { responderPlantillas(); return; }\n", "")
 responder = responder.replace("$('#c-nivel').value || 'quick'", "'quick'")
+# Arreglo pedido por el dueño (30-nov): no volver a pedir la referencia (ni el destino) si el cliente ya la dio
+A1 = "    var prompt = instrucciones() + '\\n\\nCONVERSACIÓN HASTA AHORA:\\n' + conversacion() +"
+assert A1 in responder
+responder = responder.replace(A1, "    var ya = yaDados();\n    var prompt = instrucciones() + (ya.length ? '\\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\\n\\nCONVERSACIÓN HASTA AHORA:\\n' + conversacion() +")
+A2 = "      if (S.recienCreada) final ="
+assert A2 in responder
+responder = responder.replace(A2, "      final = sinRepetir(final);\n" + A2)
+
 CLIP = 'el clip 📎 → Ubicación'
 cuerpo = (referencias + tabla + aprobado + sies + responder).replace(CLIP, 'el botón 📍')
 assert '$(\'#c-' not in cuerpo, 'quedó un campo del simulador'
@@ -58,6 +66,28 @@ script = r'''<script>
   function negritas(s){ return esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'); }
   function dinero(c){ return '$' + (c/100).toFixed(2); }
   function pintarPanel(){ }
+  // Lo que el cliente ya dio en la carrera que se está armando (desde la última carrera creada)
+  function yaDados(){
+    var desde = 0, r = null, d = null;
+    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
+    S.msgs.slice(desde).forEach(function(m){
+      if (m.de !== 'robot') return;
+      var x = m.texto.match(/\*Referencia:\*\s*([^\n]+)/); if (x) r = x[1].replace(/\.$/, '').trim();
+      var y = m.texto.match(/\*Destino:\*\s*([^\n]+)/); if (y && !/^Sin destino/.test(y[1])) d = y[1].replace(/\.$/, '').trim();
+    });
+    var out = []; if (r) out.push('referencia "' + r + '"'); if (d) out.push('destino "' + d + '"');
+    out.ref = !!r; out.dest = !!d; return out;
+  }
+  function sinRepetir(t){
+    var ya = yaDados(); if (!ya.ref && !ya.dest) return t;
+    return t.split('\n').map(function(l){
+      return l.split(/(?<=[.?!])\s+/).filter(function(f){
+        if (ya.ref && /referencia/i.test(f) && /(ind[ií]came|necesito|por ejemplo|dame|env[ií]a)/i.test(f)) return false;
+        if (ya.dest && /(cu[aá]l es tu destino|a d[oó]nde te diriges)/i.test(f)) return false;
+        return true;
+      }).join(' ').replace(/\s*Si es así,?\s*$/i, '');
+    }).filter(function(l, i, a){ return l.trim() || (a[i - 1] || '').trim(); }).join('\n').trim();
+  }
   function carreraActiva(){
     return S.carreras.filter(function(c){ return c.estado === 'buscando' || c.estado === 'aceptada' || c.estado === 'viaje'; })[0] || null;
   }
