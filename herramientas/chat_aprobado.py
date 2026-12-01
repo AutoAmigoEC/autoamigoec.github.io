@@ -37,9 +37,13 @@ acciones = acciones.replace(V2, V2 + "      S.msgs.push({ de: 'auto', t: Date.no
 responder = entre("  function responder(){", "  function mostrarSinIA(){")
 for txt in (aprobado, responder):
     assert 'consultarMapa' in aprobado
-aprobado = aprobado.replace("$('#c-nombre').value", "''").replace("$('#c-tel').value", "''")
+aprobado = aprobado.replace("$('#c-nombre').value", "((S.perfil||{}).nombre||'')").replace("$('#c-tel').value", "''")
 responder = responder.replace("    if ($('#c-modo').value === 'plantillas') { responderPlantillas(); return; }\n", "")
-responder = responder.replace("$('#c-nivel').value || 'quick'", "'quick'")
+responder = responder.replace("$('#c-nivel').value || 'quick'", "nivelIA()")
+# Nivel 2 (30-nov): conocimiento de la empresa y nuevas capacidades; mensaje final según sea programada o no
+FIJO = "'*Tu carrera ya fue enviada* y estamos buscando la unidad más cercana a tu ubicación.'"
+assert responder.count(FIJO) == 2
+responder = responder.replace(FIJO, "mensajeCreada()")
 # Arreglo pedido por el dueño (30-nov): no volver a pedir la referencia (ni el destino) si el cliente ya la dio
 A1 = "    var prompt = instrucciones() + '\\n\\nCONVERSACIÓN HASTA AHORA:\\n' + conversacion() +"
 assert A1 in responder
@@ -55,6 +59,9 @@ A4 = "\\n\\nCONVERSACIÓN HASTA AHORA:\\n' + conversacion() +"
 assert A4 in responder
 responder = responder.replace(A4, "\\nRESPUESTAS CORTAS: si el cliente solo agradece o responde \"ok\", \"está bien\", \"listo\" o \"perfecto\" y no pide nada nuevo, NO repitas información que ya le diste: responde solo con una frase muy corta, por ejemplo \"Listo.\" o \"Con gusto.\"" + A4)
 
+A0 = "    var prompt = instrucciones() + "
+assert A0 in responder
+responder = responder.replace(A0, "    var prompt = instrucciones() + textoExtra() + ")
 
 CLIP = 'el clip 📎 → Ubicación'
 cuerpo = (conductores + etq + referencias + tabla + aprobado + sies + responder).replace(CLIP, 'el botón 📍')
@@ -83,7 +90,7 @@ script = r'''<script>
   function escogerEjemplos(){ var a = REFERENCIAS.slice().sort(function(){ return Math.random() - 0.5; }); return [a[0], a[1]]; }
   S.ej = escogerEjemplos();
   try { var g = JSON.parse(localStorage.getItem('aa_chat_aprobado') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; } } catch (e) { }
-  var sample = null;
+''' + open(os.path.join(RAIZ, 'herramientas/chat_aprobado_extra.js')).read() + r'''  var sample = null;
   var iaLista = Promise.resolve(null);
   try { iaLista = window.claude.use('sample').then(function(x){ sample = x; }, function(){ }); } catch (e) { }
 
@@ -110,18 +117,22 @@ script = r'''<script>
   }
   function pintarPanel(){
     var el = $('#sim'), i = S.carreras.findIndex(function(c){ return c.estado === 'buscando' || c.estado === 'aceptada' || c.estado === 'viaje'; });
-    if (i < 0) { el.hidden = true; el.innerHTML = ''; return; }
+    if (i < 0) i = S.carreras.findIndex(function(c){ return c.estado === 'programada'; });
+    var rep = (S.reportes || []).filter(function(r){ return !r.visto; });
+    var notaRep = rep.length ? '<span class="t">Prueba · a la central: reporte ' + rep[rep.length - 1].numero + ' (' + rep[rep.length - 1].tipo.replace('_', ' ') + '): ' + esc(rep[rep.length - 1].detalle) + '</span><button data-a="visto">Ok</button>' : '';
+    if (i < 0) { el.hidden = !notaRep; el.innerHTML = notaRep; return; }
     var c = S.carreras[i], e = ETQ[c.estado], b = '';
+    if (c.estado === 'programada') { el.hidden = false; el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ' programada para ' + esc(c.programada) + '</span><button data-a="hora" data-i="' + i + '">Simular: llega la hora</button>' + notaRep; return; }
     if (c.estado === 'buscando') b = '<button data-a="acepta" data-i="' + i + '">Simular: un conductor acepta</button>';
     if (c.estado === 'aceptada') b = c.llego ? '<button data-a="viaje" data-i="' + i + '">Simular: inicia el taxímetro</button>' : '<button data-a="llego" data-i="' + i + '">Simular: el conductor llegó</button>';
     if (c.estado === 'viaje') b = '<button data-a="fin" data-i="' + i + '">Simular: finaliza la carrera</button>';
     el.hidden = false;
-    el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ': ' + (c.llego && c.estado === 'aceptada' ? 'Conductor esperando' : e[0]) + (c.cond ? ' (U' + c.cond[0] + ')' : '') + '</span>' + b;
+    el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ': ' + (c.llego && c.estado === 'aceptada' ? 'Conductor esperando' : e[0]) + (c.cond ? ' (U' + c.cond[0] + ')' : '') + (c.pasajero ? ' · pasajero: ' + esc(c.pasajero) : '') + (c.avisos && c.avisos.length ? '<br>Al conductor: «' + esc(c.avisos[c.avisos.length - 1]) + '»' : '') + '</span>' + b + notaRep;
   }
   // Lo que el cliente ya dio en la carrera que se está armando (desde la última carrera creada)
   function yaDados(){
     var desde = 0, r = null, d = null;
-    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
+    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
     S.msgs.slice(desde).forEach(function(m){
       if (m.de !== 'robot') return;
       var x = m.texto.match(/\*Referencia:\*\s*([^\n]+)/); if (x) r = x[1].replace(/\.$/, '').trim();
@@ -248,10 +259,12 @@ script = r'''<script>
   };
   $('#sim').addEventListener('click', function(ev){
     var b = ev.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'visto') { (S.reportes || []).forEach(function(r){ r.visto = true; }); pintarPanel(); return; }
     var c = S.carreras[+b.dataset.i]; if (!c) return;
+    if (b.dataset.a === 'hora') { c.estado = 'buscando'; S.msgs.push({ de: 'auto', t: Date.now(), texto: 'Es la hora de tu carrera programada: *estamos buscando la unidad más cercana* a tu ubicación.' }); pintarPanel(); pintarChat(); return; }
 ''' + acciones + r'''    pintarPanel(); pintarChat();
   });
-  $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos() }; pintarChat(); pintarPanel(); };
+  $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos(), perfil: S.perfil, reportes: [] }; pintarChat(); pintarPanel(); };
   pintarChat(); pintarPanel();
 })();
 </script>

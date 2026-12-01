@@ -1,0 +1,185 @@
+  // =====================================================================================================
+  // NIVEL 2 (pedido del dueño 30-nov-2026): responde casi cualquier cosa sin cambiar la forma de hablar aprobada.
+  // Conocimiento de la empresa, programar carreras, pedir para otra persona, tiempos de viaje, cambios durante
+  // la carrera, objetos olvidados y reclamos, lugares cercanos, recordar al cliente y dos niveles de inteligencia.
+  // =====================================================================================================
+  // Datos de la empresa. "PENDIENTE" = el dueño todavía no lo confirmó: el bot NO lo inventa, dice que la central le confirma.
+  var EMPRESA = {
+    'Servicio': 'unidades de transporte (taxis) en Guayaquil, Samborondón, Daule (La Aurora), Durán y vía a la costa',
+    'Horario': 'PENDIENTE',
+    'Número de la central': 'PENDIENTE',
+    'Formas de pago': 'efectivo; otras formas: PENDIENTE',
+    'Tarifa': 'taxímetro: arranque $0.50, $0.05 cada 100 metros ($0.50 por km), $0.05 cada 30 segundos de espera o tráfico detenido; carrera mínima $2.50',
+    'Carreras a otras ciudades (Salinas, Playas, Machala, etc.)': 'PENDIENTE',
+    'Mascotas': 'PENDIENTE',
+    'Equipaje grande, coches de bebé o silla de ruedas': 'PENDIENTE',
+    'Niños solos': 'PENDIENTE',
+    'Unidades grandes (más de 4 pasajeros)': 'PENDIENTE',
+    'Factura': 'PENDIENTE',
+    'Seguridad': 'los conductores están registrados y verificados por AutoAmigo; cada carrera queda registrada con la unidad, la placa y el conductor',
+    'Trabajar como conductor': 'PENDIENTE',
+    'Objetos olvidados': 'se registra el reporte y la central contacta al conductor de esa carrera',
+    'Reclamos': 'se registra el reporte y la central lo revisa y contacta al cliente'
+  };
+  function textoEmpresa(){ return Object.keys(EMPRESA).map(function(k){ return '- ' + k + ': ' + EMPRESA[k]; }).join('\n'); }
+
+  // Lo que recordamos del cliente (en la app real: por su link; aquí: en este teléfono, aunque empiece otra conversación)
+  try { S.perfil = S.perfil || JSON.parse(localStorage.getItem('aa_perfil') || 'null') || { lugares: {} }; } catch (e) { S.perfil = S.perfil || { lugares: {} }; }
+  function guardarPerfil(){ try { localStorage.setItem('aa_perfil', JSON.stringify(S.perfil)); } catch (e) { } }
+  S.reportes = S.reportes || [];
+
+  function fechaLarga(){
+    var d = new Date(), dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    return dias[d.getDay()] + ' ' + d.getDate() + ' de ' + meses[d.getMonth()] + ' de ' + d.getFullYear() + ', ' + hora();
+  }
+  function textoExtra(){
+    var pf = S.perfil || {}, lug = Object.keys(pf.lugares || {}).map(function(k){ return k + ' = ' + pf.lugares[k]; });
+    var prog = S.carreras.filter(function(c){ return c.estado === 'programada'; }).map(function(c){ return '#' + c.numero + ' programada para ' + c.programada + ' (' + c.origen + (c.destino ? ' → ' + c.destino : '') + ')'; });
+    return [
+      '',
+      'DATOS DE AUTOAMIGO (usa SOLO esto para preguntas de la empresa; si un dato dice PENDIENTE, NO lo inventes: di que la central se lo confirmará por este mismo chat):',
+      textoEmpresa(),
+      '',
+      'HOY ES ' + fechaLarga() + ' (hora de Guayaquil).',
+      'LO QUE SABEMOS DEL CLIENTE: ' + (pf.nombre ? 'se llama ' + pf.nombre + '. ' : 'no sabemos su nombre. ') + (lug.length ? 'Lugares guardados: ' + lug.join('; ') + '. Si dice "mi casa", "mi trabajo", etc., usa esos lugares.' : 'No tiene lugares guardados.') +
+        (prog.length ? ' Carreras programadas: ' + prog.join('; ') + '.' : ''),
+      '',
+      'MÁS COSAS QUE PUEDES HACER (con las herramientas):',
+      '- PROGRAMAR: si pide la unidad para más tarde u otro día ("mañana a las 5 am"), en mostrar_resumen llena "programada_para" con la fecha y hora exactas en palabras (ej. "martes 1 de diciembre, 05:00"). Si no dice la hora exacta, pregúntala.',
+      '- OTRA PERSONA: si la carrera es para otra persona, en mostrar_resumen llena "pasajero" con su nombre y, si lo da, su teléfono. Pregunta el nombre de quien viaja si no lo dijo.',
+      '- TIEMPOS: si pregunta cuánto se demora un viaje o cuánto falta, usa tiempo_de_viaje. Para el tiempo de llegada de la unidad usa el que dice el mensaje automático.',
+      '- DURANTE LA CARRERA: para cambiar el destino usa cambiar_destino; para avisos al conductor ("ya salgo", "espérame 5 minutos", "estoy en la garita") usa avisar_conductor y confirma en una línea.',
+      '- OBJETOS OLVIDADOS Y RECLAMOS: usa registrar_reporte con lo que pasó (qué objeto o qué problema, en qué carrera) y dile que la central lo contactará por este chat. Si está molesto, empieza con una disculpa corta y sincera.',
+      '- LUGARES CERCANOS: si pregunta por una farmacia, supermercado, gasolinera, banco o cajero, hospital o similar cerca de un lugar, usa buscar_cerca y ofrece llevarlo.',
+      '- RECORDAR: si el cliente te dice su nombre o te pide guardar un lugar ("guarda mi casa: Sauces 6 Mz 3 solar 3"), usa recordar_cliente. Úsalo también cuando confirme una carrera desde su casa o trabajo y lo diga.',
+      '- PREGUNTAS DE OTROS TEMAS: responde corto (máximo 3 líneas), amable y correcto, con tu conocimiento general; si es algo que cambia con el tiempo (noticias, precios, clima de hoy) di que no puedes confirmarlo desde aquí. Si tiene que ver con moverse a un lugar, ofrece enviarle una unidad. No des consejos médicos, legales ni de dinero: sugiere a un profesional. Nunca digas que eres Claude: eres el asistente virtual de AutoAmigo.',
+      '- Nunca inventes números de unidad, placas, teléfonos ni datos de la empresa.'
+    ].join('\n');
+  }
+
+  // ---------- Herramientas nuevas ----------
+  var RES = HERRAMIENTAS.filter(function(h){ return h.name === 'mostrar_resumen'; })[0];
+  RES.inputSchema.properties.programada_para = { type: 'string', description: 'Solo si la carrera es para más tarde u otro día: fecha y hora en palabras, ej. "martes 1 de diciembre, 05:00".' };
+  RES.inputSchema.properties.pasajero = { type: 'string', description: 'Solo si viaja otra persona: su nombre y, si lo dio, su teléfono.' };
+  var resExec = RES.execute;
+  RES.execute = function(i){ var r = resExec(i); if (S.pendiente) { S.pendiente.programada = String(i.programada_para || ''); S.pendiente.pasajero = String(i.pasajero || ''); } return r; };
+  var CRE = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0], creExec = CRE.execute;
+  CRE.execute = function(i){
+    var p = S.pendiente, r = creExec(i), c = S.carreras[0];
+    if (c && p) { c.pasajero = p.pasajero || ''; if (p.programada) { c.estado = 'programada'; c.programada = p.programada; } S.ultimaCreada = c; pintarPanel(); }
+    return r;
+  };
+  function mensajeCreada(){
+    var c = S.ultimaCreada;
+    if (c && c.estado === 'programada') return '*Tu carrera quedó programada* para el ' + c.programada + '. Te avisaremos por este mismo chat cuando la unidad esté en camino.';
+    return '*Tu carrera ya fue enviada* y estamos buscando la unidad más cercana a tu ubicación.';
+  }
+  var trAprobado = textoResumen;
+  textoResumen = function(p){
+    var t = trAprobado(p), extra = '';
+    if (p.pasajero) extra += '*Pasajero:* ' + p.pasajero + '\n';
+    if (p.programada) extra += '*Hora:* ' + p.programada + '\n';
+    return extra ? t.replace('\n¿Está todo bien', '\n' + extra.replace(/\n$/, '') + '\n¿Está todo bien') : t;
+  };
+  function lugarDe(t){ return punto(t); }
+  // Cancelar también una carrera programada
+  var CAN = HERRAMIENTAS.filter(function(h){ return h.name === 'cancelar_carrera'; })[0], canExec = CAN.execute;
+  CAN.execute = function(i){
+    if (!carreraActiva()) { var pr = S.carreras.filter(function(c){ return c.estado === 'programada'; })[0];
+      if (pr) { pr.estado = 'cancelada'; pr.motivo = String(i.motivo || ''); pintarPanel(); return { cancelada: pr.numero, era: 'programada' }; } }
+    return canExec(i);
+  };
+  HERRAMIENTAS.push(
+    { name: 'tiempo_de_viaje',
+      description: 'Calcula cuánto se demora un viaje entre dos lugares (por calle, sin tráfico pesado) y la distancia.',
+      inputSchema: { type: 'object', properties: { origen: { type: 'string' }, destino: { type: 'string' } }, required: ['origen', 'destino'] },
+      execute: function(i){
+        return Promise.all([lugarDe(i.origen), lugarDe(i.destino)]).then(function(p){
+          if (!p[0] || !p[1]) throw new Error('No encuentro ' + (!p[0] ? i.origen : i.destino) + ' en el mapa. Pide un lugar conocido cercano.');
+          return fetch('https://router.project-osrm.org/route/v1/driving/' + p[0].lng + ',' + p[0].lat + ';' + p[1].lng + ',' + p[1].lat + '?overview=false').then(function(r){ return r.json(); })
+            .then(function(j){ return { km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 }; }, function(){ var k = MotorLugares.km(p[0].lat, p[0].lng, p[1].lat, p[1].lng) * 1.3; return { km: k, min: k / 0.5 }; })
+            .then(function(r){ var m = Math.round(r.min * 1.25); return { desde: p[0].nombre, hasta: p[1].nombre, km: Math.round(r.km * 10) / 10, minutos_aprox: m + ' a ' + (m + Math.max(5, Math.round(m * 0.4))), nota: 'En hora pico puede tardar más.' }; });
+        });
+      } },
+    { name: 'cambiar_destino',
+      description: 'Cambia el destino de la carrera activa del cliente (cuando ya hay una unidad asignada o en viaje).',
+      inputSchema: { type: 'object', properties: { destino: { type: 'string' } }, required: ['destino'] },
+      execute: function(i){
+        var c = carreraActiva(); if (!c) throw new Error('El cliente no tiene una carrera activa.');
+        c.destino = String(i.destino || ''); c.avisos = (c.avisos || []).concat(['Nuevo destino: ' + c.destino]); pintarPanel();
+        return { carrera: c.numero, nuevo_destino: c.destino, nota: 'Ya se le avisó al conductor.' };
+      } },
+    { name: 'avisar_conductor',
+      description: 'Envía un aviso corto al conductor de la carrera activa ("ya salgo", "espérame 5 minutos", "estoy en la garita").',
+      inputSchema: { type: 'object', properties: { mensaje: { type: 'string' } }, required: ['mensaje'] },
+      execute: function(i){
+        var c = carreraActiva(); if (!c) throw new Error('El cliente no tiene una carrera activa.');
+        c.avisos = (c.avisos || []).concat([String(i.mensaje || '')]); pintarPanel();
+        return { enviado: true };
+      } },
+    { name: 'registrar_reporte',
+      description: 'Registra un objeto olvidado, un reclamo o una sugerencia para que la central lo atienda.',
+      inputSchema: { type: 'object', properties: { tipo: { type: 'string', enum: ['objeto_olvidado', 'reclamo', 'sugerencia', 'otro'] }, detalle: { type: 'string' }, carrera: { type: 'string', description: 'Número o descripción de la carrera, si se sabe.' } }, required: ['tipo', 'detalle'] },
+      execute: function(i){
+        var ult = S.carreras[0];
+        var r = { numero: 'R' + (100 + S.reportes.length + 1), tipo: i.tipo, detalle: String(i.detalle || ''), carrera: String(i.carrera || (ult ? '#' + ult.numero + (ult.cond ? ' (Unidad ' + ult.cond[0] + ')' : '') : '')), t: Date.now() };
+        S.reportes.push(r); pintarPanel();
+        return { reporte: r.numero, carrera: r.carrera, nota: 'La central lo contactará por este mismo chat.' };
+      } },
+    { name: 'buscar_cerca',
+      description: 'Busca lugares de un tipo (farmacia, supermercado, gasolinera, banco, cajero, hospital, restaurante, etc.) o de una marca cerca de un lugar.',
+      inputSchema: { type: 'object', properties: { que: { type: 'string' }, cerca_de: { type: 'string', description: 'Lugar de referencia; vacío si es cerca de la recogida o de la ubicación compartida.' } }, required: ['que'] },
+      execute: function(i){
+        var ref = i.cerca_de || (S.pendiente && S.pendiente.recogida) || '';
+        var ubi = null; for (var k = S.msgs.length - 1; k >= 0; k--) if (S.msgs[k].ubi) { ubi = S.msgs[k].ubi; break; }
+        return (ref ? lugarDe(ref) : Promise.resolve(ubi)).then(function(c){
+          if (!c) throw new Error('No sé cerca de dónde. Pregúntale al cliente en qué sector está.');
+          return cercanos(String(i.que || ''), c).then(function(l){
+            return { cerca_de: c.nombre || 'la ubicación del cliente', lugares: l.length ? l : [], nota: l.length ? '' : 'No encontré ese tipo de lugar cerca en el mapa.' };
+          });
+        });
+      } },
+    { name: 'recordar_cliente',
+      description: 'Guarda el nombre del cliente o uno de sus lugares (casa, trabajo, etc.) para usarlo en próximas carreras.',
+      inputSchema: { type: 'object', properties: { nombre: { type: 'string' }, lugar: { type: 'string', description: 'Ej. "casa", "trabajo", "casa de mi mamá"' }, direccion: { type: 'string' } } },
+      execute: function(i){
+        if (i.nombre) S.perfil.nombre = String(i.nombre).trim();
+        if (i.lugar && i.direccion) S.perfil.lugares[String(i.lugar).toLowerCase().trim()] = String(i.direccion).trim();
+        guardarPerfil(); return { guardado: true };
+      } }
+  );
+  // Lugares cercanos: por nombre o marca (Fybeca, Supermaxi…) en el paquete, ordenados por distancia
+  var MARCAS = {
+    farmacia: ['farmacia', 'fybeca', 'sana', 'cruz azul', 'medicity', 'pharmacys', 'economicas'],
+    supermercado: ['supermaxi', 'comisariato', 'tia', 'aki', 'megamaxi', 'gran aki', 'coral'],
+    gasolinera: ['gasolinera', 'primax', 'petroecuador', 'mobil', 'terpel', 'p d v'],
+    banco: ['banco', 'pichincha', 'guayaquil', 'pacifico', 'produbanco', 'bolivariano', 'internacional'],
+    cajero: ['cajero', 'atm', 'pichincha', 'banco guayaquil', 'pacifico', 'bolivariano'],
+    hospital: ['hospital', 'clinica', 'iess'],
+    restaurante: ['restaurante', 'kfc', 'mcdonalds', 'burger', 'pizza', 'pollo', 'menestras'],
+    cafe: ['cafe', 'sweet', 'juan valdez', 'starbucks'],
+    hotel: ['hotel', 'hostal']
+  };
+  function cercanos(que, c){
+    var q = MotorLugares.norm(que), claves = MARCAS[q] || MARCAS[q.replace(/s$/, '')] || MARCAS[q.replace(/es$/, '')] || [q];
+    var letras = {}; claves.forEach(function(w){ letras[w[0]] = 1; });
+    return Promise.all(Object.keys(letras).map(archivo)).then(function(tod){
+      var out = [];
+      tod.forEach(function(filas){ filas.forEach(function(f){
+        var n = ' ' + MotorLugares.norm(f[0]) + ' ';
+        if (!claves.some(function(w){ return n.indexOf(' ' + w) >= 0; })) return;
+        var d = MotorLugares.km(c.lat, c.lng, f[1], f[2]); if (d > 3) return;
+        out.push({ nombre: f[0], zona: [f[4], f[5]].filter(Boolean).join(', '), a_km: Math.round(d * 10) / 10 });
+      }); });
+      out.sort(function(a, b){ return a.a_km - b.a_km; });
+      var u = []; out.forEach(function(x){ if (!u.some(function(y){ return y.nombre === x.nombre && Math.abs(y.a_km - x.a_km) < 0.2; })) u.push(x); });
+      return u.slice(0, 5);
+    });
+  }
+  // Dos niveles: económico para lo normal; avanzado para preguntas difíciles o de otros temas
+  function nivelIA(){
+    var u = S.msgs[S.msgs.length - 1], t = MotorLugares.norm(u && u.texto);
+    var palabras = t.split(' ').length;
+    var dificil = palabras > 22 || /\b(porque|por que|como|cual|cuales|donde|cuando|puedo|pueden|podrian|aceptan|tienen|hay|explica|diferencia|recomienda|reclamo|queja|olvide|perdi|deje|robo|accidente|programa|manana|pasado|reserva|otra persona|mi mama|mi papa|mi hijo|mi hija|mi esposa|mi esposo|demora|tarda|cerca)\b/.test(t);
+    return dificil ? 'default' : 'quick';
+  }
