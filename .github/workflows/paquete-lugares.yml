@@ -1,0 +1,42 @@
+# Arma el paquete de lugares (buscador de direcciones propio y gratis) de un país desde OpenStreetMap.
+# Se corre a mano desde GitHub (Actions -> "Paquete de lugares" -> Run workflow) eligiendo el país,
+# y solo cada mes para tenerlo actualizado. El paquete queda en mapas/paquetes/<pais>/.
+name: Paquete de lugares
+on:
+  workflow_dispatch:
+    inputs:
+      pais:
+        description: 'Código del país (ec, co, pe, ...)'
+        default: 'ec'
+      geofabrik:
+        description: 'Ruta en Geofabrik (ej. south-america/ecuador)'
+        default: 'south-america/ecuador'
+  schedule:
+    - cron: '17 7 1 * *'   # día 1 de cada mes: actualiza Ecuador
+permissions:
+  contents: write
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Instalar lector de OpenStreetMap
+        run: pip install osmium
+      - name: Bajar el mapa del país
+        run: |
+          RUTA="${{ github.event.inputs.geofabrik || 'south-america/ecuador' }}"
+          curl -sSfL -o pais.osm.pbf "https://download.geofabrik.de/${RUTA}-latest.osm.pbf"
+          ls -la pais.osm.pbf
+      - name: Armar el paquete
+        run: python3 herramientas/paquete_lugares.py pais.osm.pbf "${{ github.event.inputs.pais || 'ec' }}" mapas/paquetes
+      - name: Guardar en el repositorio
+        run: |
+          rm -f pais.osm.pbf
+          git config user.name "AutoAmigo paquete de lugares"
+          git config user.email "actions@users.noreply.github.com"
+          git add mapas/paquetes
+          git commit -m "Paquete de lugares: ${{ github.event.inputs.pais || 'ec' }} (OpenStreetMap)" || echo "sin cambios"
+          git pull --rebase origin main && git push origin HEAD:main
