@@ -73,7 +73,7 @@ assert '$(\'#c-' not in cuerpo, 'quedó un campo del simulador'
 html = open(os.path.join(RAIZ, 'prueba-cliente/chat.html')).read()
 html = html[:html.index('<script>')]
 html = html.replace('<small id="est">Asistente · responde al instante</small>', '<small id="est">en línea</small>')
-html = html.replace('<div class="pie">', '<div class="sim" id="sim" hidden></div>\n  <div class="llbar" id="ll"><div class="ll-i"><b>📞 Llamada de prueba · <span id="ll-tiempo">0:00</span></b><span id="ll-est">Conectando…</span><i id="ll-parcial"></i></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>\n  <div class="pie">')
+html = html.replace('<div class="pie">', '<div class="sim" id="sim" hidden></div>\n  <div class="llbar" id="ll"><div class="ll-i"><b>📞 Llamada de prueba · <span id="ll-tiempo">0:00</span></b><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>\n  <div class="pie">')
 html = html.replace('</style>', '''  .m.auto{align-self:flex-start;background:#fff;border-bottom-left-radius:6px;border-left:3px solid var(--rojo)}
   .m.auto .et{display:block;font-size:10.5px;font-weight:800;color:var(--rojo);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
   .estrellas{align-self:flex-start;display:flex;gap:6px}

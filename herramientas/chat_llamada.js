@@ -47,7 +47,13 @@
       .replace(/\bMz\b\.?/g, 'manzana').replace(/\bC\.C\.\s*/g, 'centro comercial ').replace(/\bCdla\.\s*/gi, 'ciudadela ').replace(/\bUrb\.\s*/gi, 'urbanización ')
       .replace(/\n+/g, '. ').replace(/\.\s*\./g, '.').trim();
   }
-  function estado(t){ var e = $('#ll-est'); if (e) e.textContent = t; }
+  function estado(t){ var e = $('#ll-est'); if (e) e.textContent = t; diag(); }
+  function diag(ultimo){
+    if (ultimo) LL.ultimoOido = ultimo + ' · ' + hora();
+    var d = $('#ll-diag'); if (!d) return;
+    var m = LL.dict ? ('dictado de Claude ' + (LL.dict.active() ? 'ABIERTO' : 'cerrado')) : (RecNav ? 'micrófono del navegador' : 'sin micrófono disponible');
+    d.textContent = '🎤 ' + m + (LL.errMic ? ' · error: ' + LL.errMic : '') + (LL.ultimoOido ? ' · oído: ' + LL.ultimoOido : ' · todavía no oigo nada');
+  }
   function hablar(texto){
     var t = paraVoz(texto), gen = LL.gen || 0; if (!t || gen !== (LL.gen || 0) || !S.llamada) return Promise.resolve();
     LL.hablando = true; LL.diciendo = MotorLugares.norm(t); estado('El robot está hablando… (puedes interrumpirlo)');
@@ -108,7 +114,7 @@
       r.onend = function(){ LL.escuchando = false; LL.rec = null; if (!S.llamada) return;
         if (final.trim()) { parcial(''); enviar(final.trim()); }
         else if (++silencio < 3) setTimeout(escuchar, 150); else { estado('No te escucho. Toca la pantalla para volver a intentar.'); } };
-      r.onerror = function(ev){ if (ev && /not-allowed|service-not-allowed/.test(ev.error)) { silencio = 9; estado('El navegador no deja usar el micrófono aquí. Dale permiso al micrófono o abre la prueba en la app de Claude.'); } };
+      r.onerror = function(ev){ LL.errMic = 'navegador: ' + (ev && ev.error); diag(); if (ev && /not-allowed|service-not-allowed/.test(ev.error)) { silencio = 9; estado('El navegador no deja usar el micrófono aquí. Dale permiso al micrófono o abre la prueba en la app de Claude.'); } };
       try { r.start(); LL.escuchando = true; estado('Te escucho…'); } catch (e) { }
       return;
     }
@@ -122,7 +128,7 @@
     if (!LL.dict) return false;
     if (LL.dict.active()) return true;
     LL.dict.start({ language: 'es' }).then(function(){ if (S.llamada && !LL.hablando && !S.pensando) estado('Te escucho…'); },
-      function(e){ estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página (candado arriba) y vuelve a llamar.' : 'No pude abrir el micrófono. Toca la pantalla para volver a intentar.'); });
+      function(e){ LL.errMic = (e && (e.code || e.message)) || 'desconocido'; estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página (candado arriba) y vuelve a llamar.' : 'No pude abrir el micrófono. Toca la pantalla para volver a intentar.'); });
     return true;
   }
   function hablarDictado(){
@@ -151,6 +157,7 @@
     if (LL.dict) {
       // Mientras el robot habla o piensa, lo que se oye se ignora (para que no se escuche a sí mismo)
       function oir(txt, esFinal){
+        diag((esFinal ? 'final' : 'parcial') + ' "' + String(txt).slice(0, 30) + '"');
         if (!S.llamada) return;
         if (LL.hablando) {                               // habla encima del robot
           if (Date.now() < (LL.sordoHasta || 0) || esEco(txt) || MotorLugares.norm(txt).split(' ').length < 2) return;
@@ -169,6 +176,8 @@
       LL.dict.onPartial(function(e){ oir(e.text, false); });
       LL.dict.onFinal(function(e){ oir(e.text, true); });
       LL.dict.onState(function(e){
+        if (e.reason && e.state === 'idle') LL.errMic = 'se cerró: ' + e.reason;
+        diag();
         if (e.state === 'idle' && S.llamada) estado(e.reason === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página y vuelve a llamar.' : 'El micrófono se pausó. Toca la pantalla para seguir hablando.');
         if (e.state === 'listening' && S.llamada && !LL.hablando && !S.pensando) { estado('Te escucho… habla ahora'); botonHablar(false); }
       });
