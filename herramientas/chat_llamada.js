@@ -50,16 +50,21 @@
   function estado(t){ var e = $('#ll-est'); if (e) e.textContent = t; }
   function hablar(texto){
     var t = paraVoz(texto); if (!t) return Promise.resolve();
-    LL.hablando = true; estado('El robot está hablando…'); pararEscucha();
-    var p = LL.voz ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
-    return p.then(function(){ LL.hablando = false; }, function(){ LL.hablando = false; });
+    LL.hablando = true; estado('El robot está hablando…'); parcial(''); clearTimeout(LL.tEnv); finalDict = '';
+    if (LL.rec) { try { LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; }
+    var dictando = LL.dict && LL.dict.active();
+    var p = (LL.voz && !dictando) ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
+    function fin(){ LL.hablando = false; LL.sordoHasta = Date.now() + 800; finalDict = ''; parcial(''); }
+    return p.then(fin, fin);
   }
   function vozNavegador(t){
     return new Promise(function(ok){
       if (!window.speechSynthesis) return ok();
       var u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices();
       u.lang = 'es-US'; u.voice = vs.filter(function(v){ return /^es[-_](EC|CO|MX|US|419)/i.test(v.lang); })[0] || vs.filter(function(v){ return /^es/i.test(v.lang); })[0] || null;
-      u.rate = 1.03; u.onend = ok; u.onerror = ok; speechSynthesis.speak(u);
+      var listo = false, fin = function(){ if (!listo) { listo = true; ok(); } };
+      u.rate = 1.03; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+      setTimeout(fin, 1500 + t.length * 75);   // por si el navegador no avisa que terminó
     });
   }
   // Cada vez que el chat se pinta en modo llamada: decir en voz alta lo nuevo del robot y luego escuchar
@@ -78,6 +83,11 @@
   }
   function escuchar(){
     if (!S.llamada || LL.hablando || S.pensando || LL.escuchando) return;
+    if (LL.dict) {
+      if (LL.dict.active()) { estado('Te escucho… habla ahora'); botonHablar(false); }
+      else { estado('Toca "Hablar" para que el robot te escuche'); botonHablar(true); }
+      return;
+    }
     if (RecNav) {   // Chrome: escucha sola, sin tocar nada (como una llamada de verdad)
       var r = new RecNav(); LL.rec = r; r.lang = 'es-EC'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
       var final = '', silencio = 0;
@@ -85,25 +95,31 @@
       r.onend = function(){ LL.escuchando = false; LL.rec = null; if (!S.llamada) return;
         if (final.trim()) { parcial(''); enviar(final.trim()); }
         else if (++silencio < 3) setTimeout(escuchar, 150); else { estado('No te escucho. Toca "Hablar" cuando quieras.'); botonHablar(true); } };
-      r.onerror = function(){ };
+      r.onerror = function(ev){ if (ev && /not-allowed|service-not-allowed/.test(ev.error)) { silencio = 9; estado('El navegador no deja usar el micrófono aquí. Dale permiso al micrófono o abre la prueba en la app de Claude.'); } };
       try { r.start(); LL.escuchando = true; estado('Te escucho… habla ahora'); botonHablar(false); } catch (e) { botonHablar(true); }
       return;
     }
     estado('Toca "Hablar" y di tu mensaje'); botonHablar(true);   // App de Claude: se toca para hablar
   }
-  function pararEscucha(){ try { if (LL.rec) LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; try { if (LL.dict && LL.dict.active()) LL.dict.stop(); } catch (e) { } }
+  function pararEscucha(){ try { if (LL.rec) LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; clearTimeout(LL.tEnv); try { if (LL.dict && LL.dict.active()) LL.dict.stop(); } catch (e) { } }
   function parcial(t){ var p = $('#ll-parcial'); if (p) p.textContent = t ? '“' + t + '”' : ''; }
   function botonHablar(si){ var b = $('#ll-hablar'); if (b) b.hidden = !si; }
   var finalDict = '';
-  function hablarDictado(){   // con el dictado de Claude (se llama directo desde el toque, sin esperar nada antes)
-    if (!LL.dict) { if (RecNav) { botonHablar(false); escuchar(); } else estado('Este navegador no puede escucharte. Abre la prueba en Chrome o en la app de Claude en la computadora.'); return; }
-    if (LL.dict.active()) { LL.dict.stop(); return; }
-    finalDict = '';
-    LL.dict.start({ language: 'es' }).catch(function(e){ estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono.' : 'No pude escucharte. Toca "Hablar" otra vez.'); });
-    estado('Te escucho… toca "Listo" cuando termines'); $('#ll-hablar').textContent = 'Listo';
+  function arrancarDictado(){   // se llama directo desde un toque (sin esperar nada antes)
+    if (!LL.dict) return false;
+    if (LL.dict.active()) return true;
+    LL.dict.start({ language: 'es' }).then(function(){ if (S.llamada && !LL.hablando && !S.pensando) { estado('Te escucho… habla ahora'); botonHablar(false); } },
+      function(e){ estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página.' : 'No pude abrir el micrófono. Toca "Hablar" otra vez.'); botonHablar(true); });
+    return true;
+  }
+  function hablarDictado(){
+    if (arrancarDictado()) { botonHablar(false); return; }
+    if (RecNav) { botonHablar(false); escuchar(); return; }
+    estado('Este navegador no puede escucharte. Abre la prueba en Chrome o en la app de Claude en la computadora.');
   }
   function iniciarLlamada(){
     if (S.pensando) return;
+    arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
     S = { msgs: [], carreras: S.carreras || [], numero: S.numero || 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos(), perfil: S.perfil, reportes: S.reportes || [], ejemplos: S.ejemplos || [] };
     S.llamada = true; LL.hablados = 0; LL.fin = false; LL.t0 = Date.now();
     document.body.classList.add('en-llamada');
@@ -119,8 +135,18 @@
   }
   function prepararLlamada(){
     if (LL.dict) {
-      LL.dict.onFinal(function(e){ finalDict += (finalDict ? ' ' : '') + e.text; parcial(finalDict); });
-      LL.dict.onPartial(function(e){ parcial(finalDict + ' ' + e.text); });
-      LL.dict.onState(function(e){ if (e.state === 'idle') { $('#ll-hablar').textContent = 'Hablar'; if (finalDict.trim() && S.llamada) { var t = finalDict.trim(); finalDict = ''; parcial(''); botonHablar(false); enviar(t); } } });
+      // Mientras el robot habla o piensa, lo que se oye se ignora (para que no se escuche a sí mismo)
+      function sordo(){ return !S.llamada || LL.hablando || S.pensando || Date.now() < (LL.sordoHasta || 0); }
+      LL.dict.onPartial(function(e){ if (sordo()) return; clearTimeout(LL.tEnv); parcial((finalDict + ' ' + e.text).trim()); });
+      LL.dict.onFinal(function(e){
+        if (sordo()) return;
+        finalDict = (finalDict + ' ' + e.text).trim(); parcial(finalDict);
+        clearTimeout(LL.tEnv);
+        LL.tEnv = setTimeout(function(){ if (sordo() || !finalDict) return; var t = finalDict; finalDict = ''; parcial(''); enviar(t); }, 1300);   // 1,3 s de silencio = terminó de hablar
+      });
+      LL.dict.onState(function(e){
+        if (e.state === 'idle' && S.llamada) { estado(e.reason === 'not_granted' ? 'No diste permiso al micrófono.' : 'El micrófono se cerró. Toca "Hablar" para seguir.'); botonHablar(true); }
+        if (e.state === 'listening' && S.llamada && !LL.hablando && !S.pensando) { estado('Te escucho… habla ahora'); botonHablar(false); }
+      });
     }
   }
