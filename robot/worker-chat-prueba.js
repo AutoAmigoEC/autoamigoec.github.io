@@ -5,7 +5,8 @@
  * Claves que pegas TÚ en Cloudflare (Settings -> Variables and Secrets), las mismas del otro servidor:
  *   GEMINI_KEY      clave gratis de Google AI Studio
  *   FIREBASE_SA     el archivo JSON completo de la cuenta de servicio de Firebase
- * Rutas: /chat/nuevo  /chat/leer  /chat/enviar
+ * Rutas: /chat/nuevo  /chat/leer  /chat/guardar  /chat/ia  /chat/pedir   (y /chat/enviar, el bot anterior que conversaba todo con IA)
+ * Robot COMBINADO (aprobado): la página hace los pasos con botones; /chat/ia SOLO lee los datos del texto libre (JSON).
  */
 const DB = 'https://autoamigo-be443-default-rtdb.firebaseio.com';
 let acceso = null, accesoHasta = 0, accesoAuth = null, accesoAuthHasta = 0;
@@ -18,6 +19,9 @@ export default {
       if (req.method !== 'POST') return json({ ok: true, servicio: 'AutoAmigo chat (prueba)' });
       if (url.pathname.endsWith('/chat/nuevo')) return json(await chatNuevo(req, env));
       if (url.pathname.endsWith('/chat/leer')) return json(await chatLeer(await req.json(), env));
+      if (url.pathname.endsWith('/chat/guardar')) return json(await chatGuardar(await req.json(), env));
+      if (url.pathname.endsWith('/chat/ia')) return json(await chatIA(await req.json(), env));
+      if (url.pathname.endsWith('/chat/pedir')) return json(await chatPedir(await req.json(), env));
       if (url.pathname.endsWith('/chat/enviar')) return json(await chatEnviar(req, await req.json(), env));
       return json({ ok: false, error: 'ruta' }, 404);
     } catch (e) {
@@ -50,8 +54,7 @@ async function chatNuevo(req, env) {
   if (n >= 30) throw new Error('Demasiados chats nuevos hoy desde esta conexión.');
   await db(env, 'PUT', k, n + 1);
   const c = codigoChat(), t = Date.now();
-  const saludo = { de: 'bot', t, texto: '¡Hola! 👋 Soy el asistente de AutoAmigo. Dime desde dónde te recogemos y a dónde vas, y te pido tu unidad.' };
-  await db(env, 'PUT', 'chatbot/' + c, { creado: t, mensajes: { [clave(t)]: saludo } });
+  await db(env, 'PUT', 'chatbot/' + c, { creado: t });   // la bienvenida con botones la pone la página
   return { ok: true, c };
 }
 
@@ -59,7 +62,7 @@ async function chatLeer(b, env) {
   if (!codigoValido(b.c)) throw new Error('Link no válido.');
   const ch = await db(env, 'GET', 'chatbot/' + b.c);
   if (!ch) throw new Error('Este chat no existe.');
-  return { ok: true, mensajes: ordenar(ch.mensajes) };
+  return { ok: true, mensajes: ordenar(ch.mensajes), estado: ch.paso || null };
 }
 function ordenar(m) { return Object.keys(m || {}).map(k => Object.assign({ id: k }, m[k])).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1)); }
 
@@ -93,6 +96,64 @@ async function chatEnviar(req, b, env) {
   if (yo) up[ruta + '/yo'] = yo;
   await db(env, 'PATCH', '', up);
   return { ok: true, mensajes: Object.keys(nuevos).map(k => Object.assign({ id: k }, nuevos[k])) };
+}
+
+// ---------- Robot combinado: guardar la conversación, leer texto libre con IA, pedir ----------
+function limpiarMsg(m) {
+  if (!m || (m.de !== 'bot' && m.de !== 'cliente')) return null;
+  const o = { de: m.de, t: Math.min(Date.now() + 60e3, +m.t || Date.now()), texto: String(m.texto || '').slice(0, 800) };
+  if (Array.isArray(m.botones)) o.botones = m.botones.slice(0, 8).map(b => [String(b[0]).slice(0, 20), String(b[1]).slice(0, 120)]);
+  if (m.tarjeta && typeof m.tarjeta === 'object') { const t = m.tarjeta; o.tarjeta = { o: String(t.o || '').slice(0, 120), od: String(t.od || '').slice(0, 120), d: String(t.d || '').slice(0, 120), dd: String(t.dd || '').slice(0, 120), km: +t.km || 0, min: +t.min || 0, precio: String(t.precio || '').slice(0, 12) }; }
+  if (m.ubi && isFinite(m.ubi.lat) && isFinite(m.ubi.lng)) o.ubi = { lat: +m.ubi.lat, lng: +m.ubi.lng };
+  return o;
+}
+async function chatGuardar(b, env) {
+  if (!codigoValido(b.c)) throw new Error('Link no válido.');
+  const ruta = 'chatbot/' + b.c, ch = await db(env, 'GET', ruta + '/creado');
+  if (!ch) throw new Error('Este chat no existe.');
+  const up = {};
+  (Array.isArray(b.mensajes) ? b.mensajes.slice(0, 12) : []).forEach((m, i) => { const x = limpiarMsg(m); if (x) up[ruta + '/mensajes/' + clave(x.t + i)] = x; });
+  const est = JSON.stringify(b.estado || {});
+  if (est.length < 6000) up[ruta + '/paso'] = JSON.parse(est);
+  await db(env, 'PATCH', '', up);
+  return { ok: true };
+}
+// La IA NO conversa: solo lee el mensaje libre y devuelve los datos en JSON (prompt aprobado del simulador combinado)
+async function chatIA(b, env) {
+  if (!codigoValido(b.c)) throw new Error('Link no válido.');
+  if (!env.GEMINI_KEY) throw new Error('sin clave');
+  const ruta = 'chatbot/' + b.c, ch = await db(env, 'GET', ruta + '/limite');
+  const dia = diaEcuador(Date.now()), cont = (ch && ch.dia === dia) ? ch.n : 0;
+  if (cont >= CHAT_MAX_DIA) throw new Error('Llegaste al límite de mensajes de hoy en la prueba.');
+  const t = String(b.texto || '').slice(0, 500);
+  const PASOS = { dir: 'pidiendo la dirección', ref: 'pidiendo la referencia', dest: 'pidiendo el destino', confirmar: 'esperando que confirme el resumen', corregir: 'preguntando qué corregir', menu: 'menú principal' };
+  const prompt = [
+    'Eres el LECTOR DE DATOS del chat de AutoAmigo (unidades de transporte en Ecuador). No conversas: lees el mensaje del cliente y devuelves JSON.',
+    'Datos que ya tenemos: ' + JSON.stringify(b.datos || {}).slice(0, 600),
+    'Paso actual del robot: ' + (PASOS[b.paso] || 'inicio') + '.',
+    'MENSAJE DEL CLIENTE: "' + t.replace(/"/g, "'") + '"',
+    'Devuelve SOLO un JSON con: "intencion" ("pedir", "cotizar", "confirmar", "corregir", "cancelar", "central", "otro"), "sector" (sector, urbanización o lugar principal de recogida, bien escrito, o null), "detalle" (etapa, manzana, solar, villa o calle con formato "etapa Barlovento, Mz 3, solar 3", o null), "referencia" (o null), "sin_referencia" (true si dice que no tiene), "destino" (bien escrito, o null), "sin_destino" (true si no sabe o va con taxímetro), "cot_origen" y "cot_destino" (si pregunta el precio entre lugares; null si no los dice), "respuesta" (SOLO si intencion es "otro": respuesta corta y formal, de tú, nunca "usted", nunca "taxi" sino "unidad", sin emojis; si no, null).',
+    'Reglas: la etapa, manzana o solar COMPLETAN el sector, no lo reemplazan. Corrige la ortografía ("isla mocli" → "Isla Mocolí", "etapaba varlovento" → etapa Barlovento, "el dorado" → C.C. El Dorado).'
+  ].join('\n');
+  const modelo = env.CHAT_MODEL || env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent?key=' + env.GEMINI_KEY, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 300 } })
+  });
+  const j = await r.json();
+  const txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.map(p => p.text || '').join('');
+  let datos = null; try { datos = JSON.parse(txt); } catch (e) { }
+  await db(env, 'PUT', ruta + '/limite', { dia, n: cont + 1 });
+  // Se guarda lo que leyó la IA: con esto armaremos NUESTRO propio lector para usar la IA cada vez menos
+  if (datos) await db(env, 'POST', 'chatbotLecturas', { t: Date.now(), paso: b.paso || null, texto: t, datos });
+  return { ok: true, datos };
+}
+// En la PRUEBA la carrera NO se manda a ningún conductor: queda guardada en chatbotPruebas
+async function chatPedir(b, env) {
+  if (!codigoValido(b.c)) throw new Error('Link no válido.');
+  const k = b.carrera || {}, lugar = x => x ? { nombre: String(x.nombre || '').slice(0, 160), detalle: String(x.detalle || '').slice(0, 160), lat: isFinite(x.lat) ? +x.lat : null, lng: isFinite(x.lng) ? +x.lng : null } : null;
+  await db(env, 'POST', 'chatbotPruebas', { t: Date.now(), chat: b.c, recogida: lugar(k.o), referencia: String(k.ref || '').slice(0, 200), destino: lugar(k.d), precio: String(k.precio || '').slice(0, 12), prueba: true });
+  return { ok: true };
 }
 
 // ---------- El bot: Gemini con herramientas (buscar lugar, cotizar, pedir) ----------

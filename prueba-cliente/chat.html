@@ -26,6 +26,9 @@
   .m.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
   .m.cli{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:6px}
   .m.cli .h{opacity:.7}
+  .botones{align-self:flex-start;display:flex;flex-direction:column;gap:5px;width:min(82%,300px);margin-top:-3px}
+  .botones button{border:0;background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:14.5px;padding:11px 12px;border-radius:12px;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08);text-align:center}
+  .botones button:disabled{color:#98A2B3;cursor:default;box-shadow:none;background:#F7F8FA}
   .chips{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%}
   .chips button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
   .tarj{align-self:flex-start;width:min(300px,86%);background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 8px rgba(16,24,40,.08);display:flex;flex-direction:column;gap:10px}
@@ -66,39 +69,108 @@
     <button class="env" id="env" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M3.4 20.4 21 12 3.4 3.6 3 10l12 2-12 2z"/></svg></button>
   </div>
 <script>
-/* AutoAmigo · Chat web para pedir carreras (PRUEBA).
- * El link es personal (chat.html?c=CODIGO): la conversación vive en el servidor, así que no se borra
- * aunque el cliente cierre todo o borre el historial. Al volver por el mismo link aparece completa. */
+/* AutoAmigo · Chat web para pedir carreras (PRUEBA) — robot COMBINADO aprobado por el dueño:
+ * botones para casi todo y la inteligencia artificial SOLO cuando el cliente escribe libre (lee los datos y devuelve JSON).
+ * Textos y pasos tomados del simulador combinado aprobado (robot-whatsapp/simulador-combinado.html).
+ * Lugares: NUESTRO paquete de Ecuador (mapas/paquetes/ec) — gratis, sin servicios externos.
+ * La conversación se guarda en el servidor del chat por link personal (chat.html?c=CODIGO); sin servidor, en este teléfono. */
 (function () {
-  var $ = function (s) { return document.querySelector(s); };
-  var SRV = null, C = null, YO = null, ocupado = false, ultimoDia = '';
+  var $ = function (q) { return document.querySelector(q); };
+  var SRV = null, C = null, YO = null;
+  var S = null;   // { mensajes: [], paso, b: {}, cot: {}, ej: [], opc }
+  var CFG = { arranqueC: 50, kmC: 50, minimaC: 250 };
+  var REFERENCIAS = ['casa blanca', 'casa de dos pisos', 'casa esquinera', 'portón café', 'casa con jardín al frente',
+    'garita 2 de la urbanización', 'junto a la garita principal', 'frente al parque de la etapa', 'junto a la cancha',
+    'diagonal a la gasolinera', 'al lado de la panadería', 'junto a la farmacia', 'edificio de 3 pisos', 'frente a la parada de bus'];
+  var MENU = [['pedir', 'Pedir unidad'], ['cotizar', 'Cotizar'], ['central', 'Hablar con la central']];
+
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function negritas(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'); }
   function hora(t) { var d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function diaTxt(t) { var d = new Date(t), h = new Date(), ay = new Date(); ay.setDate(h.getDate() - 1);
     return d.toDateString() === h.toDateString() ? 'Hoy' : d.toDateString() === ay.toDateString() ? 'Ayer' : d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long' }); }
   function aviso(t) { var a = document.createElement('div'); a.className = 'aviso'; a.textContent = t; document.body.appendChild(a); setTimeout(function () { a.remove(); }, 3200); }
   function abajo() { var m = $('#msgs'); m.scrollTop = m.scrollHeight; }
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function kmE(a, b, c, d) { var r = Math.PI / 180, x = Math.pow(Math.sin((c - a) * r / 2), 2) + Math.cos(a * r) * Math.cos(c * r) * Math.pow(Math.sin((d - b) * r / 2), 2); return 2 * 6371 * Math.asin(Math.sqrt(x)); }
+
+  // ---------- Servidor (opcional) ----------
   function servidor() { if (SRV !== null) return Promise.resolve(SRV); return fetch('chat-servidor.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (j) { SRV = String(j.url || '').replace(/\/+$/, ''); return SRV; }); }
   function llamar(ruta, cuerpo) {
-    return servidor().then(function (u) { if (!u) return demo(ruta, cuerpo || {}); return fetch(u + '/chat/' + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo || {}) }); })
-      .then(function (r) { return r && r.json ? r.json() : r; }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'No se pudo.'); return j; });
+    return fetch(SRV + '/chat/' + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo || {}) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'No se pudo.'); return j; });
+  }
+  var porGuardar = [];
+  function guardar(nuevos) {
+    try { localStorage.setItem('aa_chat_local', JSON.stringify(S)); } catch (e) { }
+    if (!SRV || !C) return;
+    porGuardar = porGuardar.concat(nuevos || []);
+    var envio = porGuardar; porGuardar = [];
+    llamar('guardar', { c: C, mensajes: envio, estado: { paso: S.paso, b: S.b, cot: S.cot, ej: S.ej, opc: S.opc } }).catch(function () { porGuardar = envio.concat(porGuardar); });
   }
 
+  // ---------- Pintar ----------
+  var ultimoDia = '';
+  function pintarTodo() { $('#msgs').innerHTML = ''; ultimoDia = ''; S.mensajes.forEach(function (m, i) { pintar(m, i === ultimoRobotIdx()); }); abajo(); }
+  function ultimoRobotIdx() { for (var k = S.mensajes.length - 1; k >= 0; k--) if (S.mensajes[k].de !== 'cliente') return k; return -1; }
+  function pintar(m, activo) {
+    var cont = $('#msgs'), d = diaTxt(m.t);
+    if (d !== ultimoDia) { ultimoDia = d; var sd = document.createElement('div'); sd.className = 'dia'; sd.textContent = d; cont.appendChild(sd); }
+    var b = document.createElement('div'); b.className = 'm ' + (m.de === 'cliente' ? 'cli' : 'bot');
+    b.innerHTML = negritas(m.texto) + '<span class="h">' + hora(m.t) + '</span>'; cont.appendChild(b);
+    if (m.tarjeta) cont.appendChild(tarjeta(m.tarjeta));
+    if (m.botones && m.botones.length) {
+      var bs = document.createElement('div'); bs.className = 'botones';
+      bs.innerHTML = m.botones.map(function (x) { return '<button data-b="' + esc(x[0]) + '"' + (activo ? '' : ' disabled') + '>' + esc(x[1]) + '</button>'; }).join('');
+      bs.addEventListener('click', function (e) { var bt = e.target.closest('button'); if (bt && !bt.disabled && !ocupado) tocar(bt.getAttribute('data-b'), bt.textContent); });
+      cont.appendChild(bs);
+    }
+  }
+  function tarjeta(t) {
+    var el = document.createElement('div'); el.className = 'tarj';
+    el.innerHTML = '<div class="ruta"><div class="p"><b>' + esc(t.o) + '</b>' + (t.od ? '<small>' + esc(t.od) + '</small>' : '') + '</div>' +
+      '<div class="p d"><b>' + esc(t.d) + '</b>' + (t.dd ? '<small>' + esc(t.dd) + '</small>' : '') + '</div></div>' +
+      '<div class="pre"><small>' + t.km + ' km · ' + t.min + ' min<br>Taxímetro · efectivo</small><b>' + esc(t.precio) + '</b></div>';
+    return el;
+  }
+  var ocupado = false;
+  function escribiendo(si) { var e = $('#escr'); if (si && !e) { e = document.createElement('div'); e.id = 'escr'; e.className = 'escribe'; e.innerHTML = '<i></i><i></i><i></i>'; $('#msgs').appendChild(e); abajo(); } if (!si && e) e.remove(); }
 
-  // ===================== MODO DEMOSTRACIÓN (sin servidor, sin Gemini, gratis) =====================
-  // Mientras no haya servidor del chat, la página entiende pedidos sencillos sola:
-  // "del Riocentro Ceibos al aeropuerto", busca en NUESTRO paquete de lugares de Ecuador y calcula el precio.
-  // La conversación se guarda solo en este teléfono. Es para ver cómo se ve y se usa; la inteligencia de verdad viene del servidor.
-  var D = null;
-  function guardarDemo() { try { localStorage.setItem('aa_chat_demo', JSON.stringify(D)); } catch (e) { } }
-  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-  var VAC = { el: 1, la: 1, los: 1, las: 1, de: 1, del: 1, en: 1, al: 1, y: 1, a: 1, por: 1, calle: 1, av: 1, avenida: 1, cdla: 1, ciudadela: 1, centro: 1, comercial: 1, cc: 1, quiero: 1, ir: 1, voy: 1, estoy: 1, llevame: 1, porfa: 1, porfavor: 1, favor: 1, un: 1, una: 1, taxi: 1, carrera: 1, hasta: 1, hacia: 1, desde: 1 };
-  function kmE(a, b, c, d) { var r = Math.PI / 180, x = Math.pow(Math.sin((c - a) * r / 2), 2) + Math.cos(a * r) * Math.cos(c * r) * Math.pow(Math.sin((d - b) * r / 2), 2); return 2 * 6371 * Math.asin(Math.sqrt(x)); }
-  function buscarDemo(texto) {
-    var ws = norm(texto).split(' ').filter(function (w) { return w.length >= 2 && !VAC[w]; });
+  // ---------- Conversación ----------
+  var nuevos = [];
+  function decir(texto, botones, tarj) { var m = { de: 'bot', t: Date.now() + nuevos.length, texto: texto }; if (botones) m.botones = botones; if (tarj) m.tarjeta = tarj; S.mensajes.push(m); nuevos.push(m); }
+  function cliente(texto, extra) { var m = Object.assign({ de: 'cliente', t: Date.now(), texto: texto }, extra || {}); S.mensajes.push(m); nuevos.push(m); return m; }
+  function listo() { var n = nuevos; nuevos = []; pintarTodo(); guardar(n); }
+  function trabajar(promesa) { ocupado = true; $('#env').disabled = true; escribiendo(true);
+    return Promise.resolve(promesa).catch(function () { decir('Perdón, tuve un problema. ¿Me lo repites, por favor?', MENU); })
+      .then(function () { escribiendo(false); ocupado = false; $('#env').disabled = false; listo(); }); }
+
+  function bienvenida() { return 'Hola, bienvenido a AutoAmigo. ¿Qué deseas hacer?'; }
+  function pedirDireccion() { S.paso = 'dir'; decir('Para enviarte una unidad necesito tu *dirección*: (sector o urbanización, etapa, manzana y solar) o comparte tu ubicación con el botón 📍.'); }
+  function pedirReferencia() { S.paso = 'ref'; decir('Te recogemos en *' + S.b.dir.nombre + '*.' + (S.b.dest ? '\n*Destino:* ' + S.b.dest.nombre : '') + '\nIndícame una referencia para encontrar el lugar, por ejemplo: "' + S.ej[0] + '" o "' + S.ej[1] + '".', [['sinref', 'No tengo referencia']]); }
+  function pedirDestino() { S.paso = 'dest'; decir((S.b.ref ? '*Referencia:* ' + S.b.ref + '.\n' : '') + '¿A dónde te diriges? Escribe el destino o toca el botón.', [['sindest', 'No sé, con taxímetro']]); }
+  function resumen() {
+    S.paso = 'confirmar'; var b = S.b;
+    var txt = '📋 *Confirma tu carrera*\n*Recogida:* ' + b.dir.nombre + '\n' + (b.ref ? '*Referencia:* ' + b.ref + '\n' : '') + '*Destino:* ' + (b.dest ? b.dest.nombre : 'Sin destino (taxímetro)') + '\n¿Está todo bien para enviarte tu unidad?';
+    var bt = [['confirmar', 'Confirmar'], ['corregir', 'Corregir'], ['cancelar', 'Cancelar']];
+    if (b.dir.lat != null && b.dest && b.dest.lat != null) return cotizar(b.dir, b.dest).then(function (q) { b.precio = q.precio; decir(txt, bt, { o: b.dir.nombre, od: b.dir.detalle, d: b.dest.nombre, dd: b.dest.detalle, km: q.km, min: q.min, precio: q.precio }); });
+    decir(txt, bt);
+  }
+  function siguiente() {
+    if (S.corrigiendo) { S.corrigiendo = false; return resumen(); }
+    if (!S.b.dir) return pedirDireccion();
+    if (S.b.ref === undefined) return pedirReferencia();
+    if (S.b.dest === undefined) return pedirDestino();
+    return resumen();
+  }
+
+  // ---------- Lugares: NUESTRO paquete de Ecuador ----------
+  var VAC = { el: 1, la: 1, los: 1, las: 1, de: 1, del: 1, en: 1, al: 1, y: 1, a: 1, por: 1, calle: 1, av: 1, avenida: 1, cdla: 1, ciudadela: 1, centro: 1, comercial: 1, cc: 1, quiero: 1, ir: 1, voy: 1, estoy: 1, llevame: 1, porfa: 1, favor: 1, un: 1, una: 1, taxi: 1, carrera: 1, hasta: 1, hacia: 1, desde: 1, mz: 1, manzana: 1, solar: 1, villa: 1, etapa: 1 };
+  function buscar(texto) {
+    var ws = norm(texto).split(' ').filter(function (w) { return w.length >= 2 && !VAC[w] && !/^\d+$/.test(w); });
     if (!ws.length) return Promise.resolve([]);
     var larga = ws.slice().sort(function (a, b) { return b.length - a.length; })[0];
-    return fetch('../mapas/paquetes/ec/' + larga.slice(0, 2) + '.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (filas) {
+    return fetch('../mapas/paquetes/ec/' + larga.slice(0, 2) + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }).then(function (filas) {
       var c = YO || { lat: -2.170, lng: -79.922 }, out = [];
       filas.forEach(function (f) {
         var nn = norm(f[0]).split(' '), zz = norm(f[4] + ' ' + f[5]).split(' '), p = 0;
@@ -112,119 +184,173 @@
       return u.slice(0, 4);
     });
   }
-  function cotizarDemo(o, d) {
+  function cotizar(o, d) {
     return fetch('https://router.project-osrm.org/route/v1/driving/' + o.lng + ',' + o.lat + ';' + d.lng + ',' + d.lat + '?overview=false').then(function (r) { return r.json(); })
       .then(function (j) { return { km: j.routes[0].distance / 1000, min: Math.round(j.routes[0].duration / 60) }; }, function () { var k = kmE(o.lat, o.lng, d.lat, d.lng) * 1.3; return { km: k, min: Math.round(k / 0.42) }; })
-      .then(function (q) { var c = Math.max(250, 50 + Math.floor(q.km * 10) * 5); return { km: Math.round(q.km * 10) / 10, min: Math.max(1, q.min), precio: '$' + (c / 100).toFixed(2) }; });
+      .then(function (q) { var c = Math.max(CFG.minimaC, CFG.arranqueC + Math.floor(q.km * 10) * Math.round(CFG.kmC / 10)); return { km: Math.round(q.km * 10) / 10, min: Math.max(1, q.min), precio: '$' + (c / 100).toFixed(2) }; });
   }
   function opcionTxt(x) { return x.nombre + (x.detalle ? ' · ' + x.detalle : ''); }
-  function demo(ruta, b) {
-    if (!D) { try { D = JSON.parse(localStorage.getItem('aa_chat_demo') || 'null'); } catch (e) { } }
-    if (ruta === 'nuevo' || !D) { D = { c: 'demo-' + Date.now(), mensajes: [{ de: 'bot', t: Date.now(), texto: '¡Hola! 👋 Soy el asistente de AutoAmigo (modo de prueba). Escríbeme por ejemplo: "del Riocentro Ceibos al aeropuerto".' }], o: null, d: null, opc: null, falta: null }; guardarDemo(); }
-    if (ruta === 'nuevo') return Promise.resolve({ ok: true, c: D.c });
-    if (ruta === 'leer') return Promise.resolve({ ok: true, mensajes: D.mensajes });
-    var texto = String(b.texto || ''), t = Date.now(), cli = { de: 'cliente', t: t, texto: texto };
-    function resp(txt, extra) { var m = Object.assign({ de: 'bot', t: Date.now() + 1, texto: txt }, extra || {}); D.mensajes.push(cli, m); guardarDemo(); return { ok: true, mensajes: [cli, m] }; }
-    function siguiente() {
-      if (D.pend && D.pend.length) {   // quedó un lugar por buscar del mismo mensaje (ej. el destino)
-        var tk = D.pend.shift();
-        return poner(tk[0], tk[1]).then(function (r) { return r === true ? siguiente() : problemaResp({ r: r, campo: tk[0], txt: tk[1] }); });
+  // Ubica el texto de un lugar: si hay uno claro se usa; si hay varios, botones para elegir; si no, queda el texto tal cual (la central lo ubica)
+  function ubicar(campo, texto, alListo) {
+    return buscar(texto).then(function (l) {
+      if (l.length === 1 || (l.length > 1 && l[0].s - l[1].s > 2)) { S.b[campo] = l[0]; return alListo(); }
+      if (l.length > 1) { S.opc = { campo: campo, lista: l, texto: texto, despues: S.paso };
+        decir('¿Cuál de estos es ' + (campo === 'dir' ? 'tu lugar de recogida' : 'tu destino') + '?', l.map(function (x, i) { return ['op' + i, opcionTxt(x)]; }).concat([['op_texto', 'Ninguno, usar "' + texto + '"']])); return; }
+      S.b[campo] = { nombre: texto, detalle: '' }; return alListo();
+    });
+  }
+
+  // ---------- Inteligencia artificial: SOLO para texto libre (lee los datos, no conversa) ----------
+  var usosIA = 0;
+  function soloSaludo(t) { t = norm(t); return t.split(' ').length <= 5 && /^(hola|holi|buen[oa]s?|buenas (tardes|noches|dias)|saludos|hey|que tal|alo)\b/.test(t) && !/(estoy|en |voy|necesito|taxi|unidad|carrera|cuanto|precio)/.test(t); }
+  function necesitaIA(t) {
+    var n = norm(t).split(' ').filter(Boolean).length;
+    if (S.paso === 'cot_o' || S.paso === 'cot_d') return false;
+    if (S.paso === 'dir') return n > 5;                         // direcciones cortas: tal cual, con nuestro buscador
+    if (S.paso === 'ref' || S.paso === 'dest') return n > 6 || /\b(voy|vamos|destino|mejor|cambi|corrig|no es|cancel|cuanto|precio|central|operador|recog)/.test(norm(t));
+    if (soloSaludo(t)) return false;
+    return true;
+  }
+  // Nuestro propio lector (gratis): entiende "de X a Y" sin inteligencia artificial
+  function lectorPropio(t) {
+    var m = t.match(/(?:^|\b)(?:de|del|desde)\s+(.+?)\s+(?:a|al|hasta|hacia|para)\s+(.+)$/i);
+    if (m) return { intencion: /cuanto|precio|cotiz/.test(norm(t)) ? 'cotizar' : 'pedir', sector: m[1].trim(), destino: m[2].replace(/[?¿!.]+$/, '').trim() };
+    if (/\b(cancel)/.test(norm(t))) return { intencion: 'cancelar' };
+    if (/\b(central|operador|persona|humano)\b/.test(norm(t))) return { intencion: 'central' };
+    if (/\b(cuanto|precio|cotiz|vale|cuesta)\b/.test(norm(t))) return { intencion: 'cotizar' };
+    return null;
+  }
+  function leerConIA(t) {
+    var propio = lectorPropio(t);
+    if (propio) return Promise.resolve(propio);
+    if (!SRV) return Promise.resolve(null);
+    usosIA++;
+    return llamar('ia', { c: C, texto: t, paso: S.paso || 'inicio', datos: { direccion: S.b.dir ? S.b.dir.nombre : null, referencia: S.b.ref === undefined ? null : S.b.ref, destino: S.b.dest === undefined ? null : (S.b.dest ? S.b.dest.nombre : '') } })
+      .then(function (j) { return j.datos; }, function () { return null; });
+  }
+  function aplicarIA(j) {
+    var b = S.b;
+    if (!j) { var r = S.mensajes[ultimoRobotIdx()]; decir('Por favor, elige una de las opciones.', (r && r.botones) || MENU); return; }
+    if (j.intencion === 'cancelar') return accion('cancelar');
+    if (j.intencion === 'central') return accion('central');
+    if (j.intencion === 'confirmar' && S.paso === 'confirmar' && !j.sector && !j.destino && !j.referencia) return accion('confirmar');
+    if (j.referencia) b.ref = j.referencia; else if (j.sin_referencia) b.ref = '';
+    if (j.sin_destino) b.dest = null;
+    var tareas = [];
+    if (j.intencion === 'cotizar' && j.cot_origen && !j.sector) j.sector = j.cot_origen;
+    if (j.intencion === 'cotizar' && j.cot_destino && !j.destino) j.destino = j.cot_destino;
+    if (j.sector) tareas.push(['dir', [j.sector, j.detalle].filter(Boolean).join(', ')]);
+    else if (j.detalle && b.dir) b.dir = Object.assign({}, b.dir, { nombre: b.dir.nombre.indexOf(j.detalle) < 0 ? b.dir.nombre + ', ' + j.detalle : b.dir.nombre });
+    if (j.destino) tareas.push(['dest', j.destino]);
+    if (j.intencion === 'cotizar' && !tareas.length && !(b.dir && b.dest)) { S.paso = 'cot_o'; S.cot = {}; decir('Escribe el lugar de *origen* (por ejemplo: Isla Mocolí) o comparte tu ubicación con el botón 📍.'); return; }
+    if (!tareas.length && j.respuesta) { var r2 = S.mensajes[ultimoRobotIdx()]; decir(j.respuesta, (r2 && r2.botones) || MENU); return; }
+    if (S.paso === 'confirmar' || S.paso === 'corregir') S.corrigiendo = true;
+    var esCot = j.intencion === 'cotizar';
+    function procesar() {
+      var tk = tareas.shift();
+      if (!tk) {
+        if (esCot && b.dir && b.dir.lat != null && b.dest && b.dest.lat != null) return cotizar(b.dir, b.dest).then(function (q) { decir(textoCotizacion(b.dir, b.dest, q), [['seguir', 'Continuar con mi carrera'], ['menu', 'Menú principal']], tarjetaDe(b.dir, b.dest, q)); });
+        return siguiente();
       }
-      if (!D.o) { D.falta = 'o'; return Promise.resolve(resp('¿Desde dónde te recogemos?')); }
-      if (!D.d) { D.falta = 'd'; return Promise.resolve(resp('¿A dónde vas?')); }
-      return cotizarDemo(D.o, D.d).then(function (q) { D.q = q; D.falta = 'confirmar';
-        return resp('Son ' + String(q.km).replace('.', ',') + ' km, unos ' + q.min + ' minutos. Precio estimado ' + q.precio + ' (se paga lo que marque el taxímetro, en efectivo). ¿Confirmo tu carrera?',
-          { tarjeta: { tipo: 'cotizacion', o: D.o.nombre, od: D.o.detalle, d: D.d.nombre, dd: D.d.detalle, km: q.km, min: q.min, precio: q.precio } }); });
+      S.pend = tareas; return ubicar(tk[0], tk[1], procesar);
     }
-    function poner(campo, txt) {
-      if (/ubicacion actual|aqui|donde estoy/.test(norm(txt)) && YO) { D[campo] = { nombre: 'Tu ubicación actual', detalle: '', lat: YO.lat, lng: YO.lng }; return Promise.resolve(true); }
-      return buscarDemo(txt).then(function (l) {
-        if (!l.length) return 'nada';
-        if (l.length === 1 || l[0].s - l[1].s > 2) { D[campo] = l[0]; return true; }
-        D.opc = { campo: campo, lista: l }; return 'varias';
-      });
+    return procesar();
+  }
+  function textoCotizacion(o, d, q) { return 'El recorrido desde ' + o.nombre + ' hasta ' + d.nombre + ' es de aproximadamente *' + String(q.km).replace('.', ',') + ' km* y el valor estimado es de *' + q.precio + '*.\nEl valor final lo marca el taxímetro, ya que se suma el tiempo de espera o de tráfico.'; }
+  function tarjetaDe(o, d, q) { return { o: o.nombre, od: o.detalle, d: d.nombre, dd: d.detalle, km: q.km, min: q.min, precio: q.precio }; }
+
+  // ---------- Botones ----------
+  function accion(id) {
+    var b = S.b;
+    if (id === 'menu') { S.paso = 'menu'; S.b = {}; decir(bienvenida(), MENU); return; }
+    if (id === 'pedir') { S.b = {}; S.ej = escoger(); pedirDireccion(); return; }
+    if (id === 'seguir') return siguiente();
+    if (id === 'central') { S.paso = 'menu'; decir('Un operador de la central te escribirá por este mismo chat en breve.', [['menu', 'Menú principal']]); return; }
+    if (id === 'cotizar') { S.paso = 'cot_o'; S.cot = {}; decir('Escribe el lugar de *origen* (por ejemplo: Isla Mocolí) o comparte tu ubicación con el botón 📍.'); return; }
+    if (id === 'sinref') { b.ref = ''; return siguiente(); }
+    if (id === 'sindest') { b.dest = null; return siguiente(); }
+    if (id === 'confirmar') {
+      S.paso = null; var hecho = { o: b.dir, ref: b.ref || '', d: b.dest || null, precio: b.precio || '', t: Date.now() }; S.b = {};
+      var p = SRV ? llamar('pedir', { c: C, carrera: hecho }).catch(function () { }) : null;
+      decir('*Tu carrera ya fue enviada* y estamos buscando la unidad más cercana a tu ubicación.\n(Es una prueba: no se envía a ningún conductor.)', [['menu', 'Menú principal']]);
+      return p;
     }
-    var n = norm(texto);
-    if (/^(nuevo|otra|empezar|reiniciar)\b/.test(n)) { D.o = D.d = D.opc = null; D.pend = []; return Promise.resolve(resp('Listo, empecemos de nuevo. ¿Desde dónde te recogemos y a dónde vas?')); }
-    if (D.falta === 'confirmar' && /^(si|sii|dale|confirmo|ok|listo|claro|de una)\b/.test(n)) {
-      var m = resp('¡Listo! ✅ Tu carrera quedó pedida. (Es una prueba: no se envía a ningún conductor.) Escribe "otra" para pedir otra.', { tarjeta: { tipo: 'pedido', o: D.o.nombre, d: D.d.nombre, precio: D.q.precio } });
-      D.o = D.d = null; D.falta = null; guardarDemo(); return Promise.resolve(m);
+    if (id === 'corregir') { S.paso = 'corregir'; decir('¿Qué dato deseas corregir?', [['c_dir', 'Dirección'], ['c_ref', 'Referencia'], ['c_dest', 'Destino']]); return; }
+    if (id === 'c_dir') { S.corrigiendo = true; S.paso = 'dir'; decir('Escribe la *dirección* correcta (sector o urbanización, etapa, manzana y solar) o comparte tu ubicación con el botón 📍.'); return; }
+    if (id === 'c_ref') { S.corrigiendo = true; S.paso = 'ref'; decir('Escribe la *referencia* correcta.', [['sinref', 'No tengo referencia']]); return; }
+    if (id === 'c_dest') { S.corrigiendo = true; S.paso = 'dest'; decir('Escribe el *destino* correcto.', [['sindest', 'No sé, con taxímetro']]); return; }
+    if (id === 'cancelar') { S.paso = 'menu'; S.b = {}; decir('Listo, no se envió ninguna carrera. ¿Deseas hacer algo más?', MENU); return; }
+    if (/^op\d$/.test(id) || id === 'op_texto') {   // eligió un lugar
+      var o = S.opc; S.opc = null; if (!o) return siguiente();
+      S.b[o.campo] = id === 'op_texto' ? { nombre: o.texto, detalle: '' } : o.lista[+id.slice(2)];
+      if (S.paso === 'cot_o' || S.paso === 'cot_d') return seguirCotizar();
+      var resto = S.pend || []; S.pend = [];
+      function proc() { var tk = resto.shift(); if (!tk) return siguiente(); return ubicar(tk[0], tk[1], proc); }
+      return proc();
     }
-    if (D.opc) {   // eligió una opción (tocando el botón o escribiendo su número)
-      var num = parseInt(n, 10), el = D.opc.lista[num - 1] || D.opc.lista.filter(function (x) { return opcionTxt(x) === texto || norm(x.nombre) === n; })[0];
-      if (el) { D[D.opc.campo] = el; D.opc = null; return siguiente(); }
-      D.opc = null;
-    }
-    var mm = texto.match(/(?:^|\b)(?:de|del|desde)\s+(.+?)\s+(?:a|al|hasta|hacia|para)\s+(.+)$/i);
-    var tareas = mm ? [['o', mm[1]], ['d', mm[2]]] : [[D.falta === 'd' || (D.o && !D.d) ? 'd' : 'o', texto]];
-    D.pend = tareas;
-    return siguiente();
-    function problemaResp(problema) {
-      if (problema.r === 'nada') return resp('No encontré "' + problema.txt + '". ¿Me lo escribes de otra forma? (por ejemplo el nombre del centro comercial, ciudadela o calle)');
-      return resp('Encontré varios lugares. ¿Cuál es ' + (problema.campo === 'o' ? 'tu recogida' : 'tu destino') + '?\n' + D.opc.lista.map(function (x, i) { return (i + 1) + '. ' + opcionTxt(x); }).join('\n'), { opciones: D.opc.lista.map(opcionTxt) });
-    }
+  }
+  function seguirCotizar() {
+    if (S.paso === 'cot_o') { S.cot.o = S.b.dir; S.paso = 'cot_d'; decir('Ahora escribe el *destino*.'); return; }
+    var o = S.cot.o, d = S.b.dest;
+    if (!o || o.lat == null || !d || d.lat == null) { S.paso = 'menu'; decir('No logré ubicar ese lugar en el mapa. Escribe un lugar conocido cercano (centro comercial, urbanización o avenida principal).', [['menu', 'Menú principal']]); return; }
+    return cotizar(o, d).then(function (q) { S.paso = 'menu'; S.b = {}; decir(textoCotizacion(o, d, q), [['pedir', 'Pedir unidad'], ['menu', 'Menú principal']], tarjetaDe(o, d, q)); });
+  }
+  function escoger() { var a = REFERENCIAS.slice().sort(function () { return Math.random() - 0.5; }); return [a[0], a[1]]; }
+
+  function tocar(id, etiqueta) { cliente(etiqueta); trabajar(accion(id)); }
+  function escribir(txt, ubi) {
+    txt = String(txt || '').trim(); if (!txt || ocupado) return;
+    cliente(txt, ubi ? { ubi: ubi } : null);
+    S.b = S.b || {};
+    trabajar(Promise.resolve().then(function () {
+      if (ubi) {   // compartió su ubicación
+        var lugar = { nombre: 'Tu ubicación actual', detalle: '', lat: ubi.lat, lng: ubi.lng };
+        if (S.paso === 'cot_o' || S.paso === 'cot_d') { S.b[S.paso === 'cot_o' ? 'dir' : 'dest'] = lugar; return seguirCotizar(); }
+        if (S.paso === 'dest') { S.b.dest = lugar; return siguiente(); }
+        S.b.dir = lugar; if (!S.paso || S.paso === 'menu') S.ej = escoger(); return siguiente();
+      }
+      if ((!S.paso || S.paso === 'menu') && soloSaludo(txt)) { S.paso = 'menu'; decir(bienvenida(), MENU); return; }
+      if (necesitaIA(txt)) return leerConIA(txt).then(function (j) { if (j && (!S.paso || S.paso === 'menu')) S.ej = escoger(); return aplicarIA(j); });
+      if (S.paso === 'dir') return ubicar('dir', txt, siguiente);
+      if (S.paso === 'ref') { S.b.ref = txt; return siguiente(); }
+      if (S.paso === 'dest') return ubicar('dest', txt, siguiente);
+      if (S.paso === 'cot_o') return ubicar('dir', txt, seguirCotizar);
+      if (S.paso === 'cot_d') return ubicar('dest', txt, seguirCotizar);
+      var r = S.mensajes[ultimoRobotIdx()]; decir('Por favor, elige una de las opciones.', (r && r.botones) || MENU);
+    }));
   }
 
-  function pintar(m) {
-    var cont = $('#msgs'), d = diaTxt(m.t);
-    if (d !== ultimoDia) { ultimoDia = d; var s = document.createElement('div'); s.className = 'dia'; s.textContent = d; cont.appendChild(s); }
-    var b = document.createElement('div'); b.className = 'm ' + (m.de === 'cliente' ? 'cli' : 'bot');
-    b.innerHTML = esc(m.texto) + '<span class="h">' + hora(m.t) + '</span>'; cont.appendChild(b);
-    if (m.tarjeta) cont.appendChild(tarjeta(m.tarjeta));
-    if (m.opciones && m.opciones.length) {
-      var ch = document.createElement('div'); ch.className = 'chips';
-      ch.innerHTML = m.opciones.map(function (o) { return '<button>' + esc(o) + '</button>'; }).join('');
-      ch.addEventListener('click', function (e) { var bt = e.target.closest('button'); if (bt && !ocupado) { ch.remove(); enviar(bt.textContent); } });
-      cont.appendChild(ch);
-    }
-  }
-  function tarjeta(t) {
-    var el = document.createElement('div'); el.className = 'tarj' + (t.tipo === 'pedido' ? ' ok' : '');
-    el.innerHTML = (t.tipo === 'pedido' ? '<div class="okt">✓ Carrera pedida (prueba)</div>' : '') +
-      '<div class="ruta"><div class="p"><b>' + esc(t.o) + '</b>' + (t.od ? '<small>' + esc(t.od) + '</small>' : '') + '</div>' +
-      '<div class="p d"><b>' + esc(t.d) + '</b>' + (t.dd ? '<small>' + esc(t.dd) + '</small>' : '') + '</div></div>' +
-      '<div class="pre"><small>' + (t.km != null ? t.km + ' km · ' + t.min + ' min<br>' : '') + 'Taxímetro · efectivo</small><b>' + esc(t.precio) + '</b></div>' +
-      (t.tipo === 'cotizacion' ? '<button class="si">Confirmar carrera</button>' : '');
-    var bt = el.querySelector('.si'); if (bt) bt.onclick = function () { if (!ocupado) { bt.disabled = true; enviar('Sí, confirmo'); } };
-    return el;
-  }
-  function escribiendo(si) { var e = $('#escr'); if (si && !e) { e = document.createElement('div'); e.id = 'escr'; e.className = 'escribe'; e.innerHTML = '<i></i><i></i><i></i>'; $('#msgs').appendChild(e); abajo(); } if (!si && e) e.remove(); }
-
-  function enviar(texto) {
-    texto = String(texto || '').trim(); if (!texto || ocupado) return;
-    ocupado = true; $('#env').disabled = true;
-    document.querySelectorAll('.chips').forEach(function (c) { c.remove(); });
-    pintar({ de: 'cliente', t: Date.now(), texto: texto }); abajo(); escribiendo(true);
-    llamar('enviar', { c: C, texto: texto, yo: YO }).then(function (j) {
-      escribiendo(false); j.mensajes.filter(function (m) { return m.de === 'bot'; }).forEach(pintar); abajo();
-    }).catch(function (e) { escribiendo(false); aviso(/fetch|network/i.test(e.message) ? 'Sin internet. Intenta otra vez.' : e.message); })
-      .then(function () { ocupado = false; $('#env').disabled = false; });
-  }
-
-  // Entrar: con el link personal se carga la conversación; sin link se crea uno nuevo y queda en la barra (y guardado)
+  // ---------- Entrar ----------
+  function nuevoEstado() { return { mensajes: [], paso: 'menu', b: {}, cot: {}, ej: escoger(), opc: null }; }
+  function empezar() { S = S || nuevoEstado(); if (!S.mensajes.length) { decir(bienvenida(), MENU); listo(); } else pintarTodo(); }
   function iniciar() {
-    var q = new URLSearchParams(location.search); C = q.get('c');
-    if (!C) { try { C = localStorage.getItem('aa_chat'); } catch (e) { } }
-    var p = C ? llamar('leer', { c: C }) : llamar('nuevo').then(function (j) { C = j.c; return llamar('leer', { c: C }); });
-    p.then(function (j) {
-      try { localStorage.setItem('aa_chat', C); } catch (e) { }
-      if (SRV && q.get('c') !== C) history.replaceState(null, '', location.pathname + '?c=' + C);
-      j.mensajes.forEach(pintar); abajo();
-      if (!SRV) $('#est').textContent = 'Modo de prueba · sin inteligencia todavía';
+    servidor().then(function () {
+      var q = new URLSearchParams(location.search); C = q.get('c');
+      if (!SRV) {   // sin servidor: todo en este teléfono
+        try { S = JSON.parse(localStorage.getItem('aa_chat_local') || 'null'); } catch (e) { }
+        $('#est').textContent = 'Modo de prueba · sin servidor'; return empezar();
+      }
+      if (!C) { try { C = localStorage.getItem('aa_chat'); } catch (e) { } }
+      var p = C ? llamar('leer', { c: C }) : llamar('nuevo').then(function (j) { C = j.c; return llamar('leer', { c: C }); });
+      return p.then(function (j) {
+        try { localStorage.setItem('aa_chat', C); } catch (e) { }
+        if (q.get('c') !== C) history.replaceState(null, '', location.pathname + '?c=' + C);
+        S = Object.assign(nuevoEstado(), j.estado || {}, { mensajes: j.mensajes || [] }); empezar();
+      });
     }).catch(function (e) {
       $('#msgs').innerHTML = '<div class="error">No se pudo abrir el chat.<br>' + esc(e.message) + '</div>';
       if (/no existe|no válido/i.test(e.message)) { try { localStorage.removeItem('aa_chat'); } catch (er) { } }
     });
   }
 
-  $('#env').onclick = function () { var t = $('#txt'); enviar(t.value); t.value = ''; t.style.height = ''; t.focus(); };
+  $('#env').onclick = function () { var t = $('#txt'); escribir(t.value); t.value = ''; t.style.height = ''; t.focus(); };
   $('#txt').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#env').click(); } });
   $('#txt').addEventListener('input', function () { this.style.height = ''; this.style.height = Math.min(120, this.scrollHeight) + 'px'; });
   $('#ub').onclick = function () {
     if (!navigator.geolocation) { aviso('Tu teléfono no permite compartir la ubicación aquí.'); return; }
     navigator.geolocation.getCurrentPosition(function (p) {
       YO = { lat: p.coords.latitude, lng: p.coords.longitude }; $('#ub').classList.add('on');
-      enviar('Estoy en mi ubicación actual');
+      escribir('📍 Ubicación compartida', YO);
     }, function () { aviso('Activa el permiso de ubicación para compartirla.'); }, { enableHighAccuracy: true, timeout: 10000 });
   };
   iniciar();
