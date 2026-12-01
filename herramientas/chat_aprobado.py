@@ -25,6 +25,9 @@ referencias = entre("  var REFERENCIAS = [", "  var sample = null")
 tabla = entre("  // Distancias POR CALLE", "  // Buscar y medir IGUAL que el panel")
 aprobado = entre("  function instrucciones(){", "  // ================= CAMINO 1")
 sies = entre("  function esSi(t){", "  function responder(){")
+conductores = entre("  var CONDUCTORES = [", "  var S = {")
+etq = entre("  var ETQ = {", "  function pintarPanel(){")
+acciones = entre("    if (b.dataset.a === 'acepta') {", "    pintarPanel(); pintarChat();")
 responder = entre("  function responder(){", "  function mostrarSinIA(){")
 for txt in (aprobado, responder):
     assert 'consultarMapa' in aprobado
@@ -40,12 +43,19 @@ assert A2 in responder
 responder = responder.replace(A2, "      final = sinRepetir(final);\n" + A2)
 
 CLIP = 'el clip 📎 → Ubicación'
-cuerpo = (referencias + tabla + aprobado + sies + responder).replace(CLIP, 'el botón 📍')
+cuerpo = (conductores + etq + referencias + tabla + aprobado + sies + responder).replace(CLIP, 'el botón 📍')
 assert '$(\'#c-' not in cuerpo, 'quedó un campo del simulador'
 
 html = open(os.path.join(RAIZ, 'prueba-cliente/chat.html')).read()
 html = html[:html.index('<script>')]
 html = html.replace('<small id="est">Asistente · responde al instante</small>', '<small id="est">en línea</small>')
+html = html.replace('<div class="pie">', '<div class="sim" id="sim" hidden></div>\n  <div class="pie">')
+html = html.replace('</style>', '''  .m.auto{align-self:flex-start;background:#fff;border-bottom-left-radius:6px;border-left:3px solid var(--rojo)}
+  .m.auto .et{display:block;font-size:10.5px;font-weight:800;color:var(--rojo);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+  .sim{flex:none;background:#FFF8E6;border-top:1px dashed #E7B54A;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+  .sim .t{flex:1 1 150px;color:#7A4B00;font-weight:600;line-height:1.3}
+  .sim button{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+</style>''')
 html = html.replace('<span class="prueba">PRUEBA</span>', '<button class="prueba" id="nueva" style="border:0;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer">NUEVA CONVERSACIÓN</button>')
 
 script = r'''<script>
@@ -65,7 +75,17 @@ script = r'''<script>
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function negritas(s){ return esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'); }
   function dinero(c){ return '$' + (c/100).toFixed(2); }
-  function pintarPanel(){ }
+  // Barra de simulación de la prueba: hace de conductor, igual que los botones del panel del simulador aprobado
+  function pintarPanel(){
+    var el = $('#sim'), i = S.carreras.findIndex(function(c){ return c.estado === 'buscando' || c.estado === 'aceptada' || c.estado === 'viaje'; });
+    if (i < 0) { el.hidden = true; el.innerHTML = ''; return; }
+    var c = S.carreras[i], e = ETQ[c.estado], b = '';
+    if (c.estado === 'buscando') b = '<button data-a="acepta" data-i="' + i + '">Simular: un conductor acepta</button>';
+    if (c.estado === 'aceptada') b = '<button data-a="viaje" data-i="' + i + '">Simular: recoge al cliente</button>';
+    if (c.estado === 'viaje') b = '<button data-a="fin" data-i="' + i + '">Simular: finaliza la carrera</button>';
+    el.hidden = false;
+    el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ': ' + e[0] + (c.cond ? ' (U' + c.cond[0] + ')' : '') + '</span>' + b;
+  }
   // Lo que el cliente ya dio en la carrera que se está armando (desde la última carrera creada)
   function yaDados(){
     var desde = 0, r = null, d = null;
@@ -98,6 +118,7 @@ script = r'''<script>
     S.msgs.forEach(function(m){
       if (m.de === 'cliente' && m.ubi) h += '<div class="m cli">📍 <b>Ubicación compartida</b><span class="h">' + hora(m.t) + '</span></div>';
       else if (m.de === 'cliente') h += '<div class="m cli">' + esc(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
+      else if (m.de === 'auto') h += '<div class="m auto"><span class="et">Mensaje automático</span>' + negritas(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
       else h += '<div class="m bot">' + negritas(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
     });
     if (!S.msgs.length) h += '<div class="chips">' + ['Hola, necesito un taxi', 'Estoy en el Mall del Sol, voy a Urdesa', '¿Cuánto cuesta de Isla Mocolí a Puerto Seymour?'].map(function(t){ return '<button>' + esc(t) + '</button>'; }).join('') + '</div>';
@@ -181,8 +202,13 @@ script = r'''<script>
       enviar('', { nombre: 'Ubicación compartida', lat: la, lng: lo });
     }, function(){ }, { enableHighAccuracy: true, timeout: 10000 });
   };
-  $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos() }; pintarChat(); };
-  pintarChat();
+  $('#sim').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-a]'); if (!b) return;
+    var c = S.carreras[+b.dataset.i]; if (!c) return;
+''' + acciones + '''    pintarPanel(); pintarChat();
+  });
+  $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos() }; pintarChat(); pintarPanel(); };
+  pintarChat(); pintarPanel();
 })();
 </script>
 </body>
