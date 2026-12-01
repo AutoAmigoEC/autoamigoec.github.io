@@ -46,7 +46,7 @@
   };
   var DEMO = [
     { cliente: 'María Torres', tel: '0991234567', o: { dir: 'Av. Samborondón', ref: 'Cerca de Plaza Lagos', lat: -2.1372, lng: -79.8650 }, d: { dir: 'C.C. Riocentro Entre Ríos', lat: -2.1555, lng: -79.8866 }, exacta: 'Edificio azul, 3er piso', calif: 4.9, viajes: 28, equipaje: false },
-    { cliente: 'Jorge Salazar', tel: '0987654321', o: { dir: 'Urb. Ciudad Celeste', ref: 'Etapa La Marina', lat: -2.0805, lng: -79.8470 }, d: { dir: 'Aeropuerto J.J. Olmedo', lat: -2.1574, lng: -79.8837 }, exacta: 'Manzana 4 villa 12, carro gris', calif: 4.7, viajes: 12, equipaje: true }
+    { cliente: 'Jorge Salazar', tel: '0987654321', o: { dir: 'Urb. Ciudad Celeste', ref: 'Etapa La Marina', lat: -2.0805, lng: -79.8470 }, d: { dir: 'Aeropuerto J.J. Olmedo', lat: -2.1574, lng: -79.8837 }, exacta: 'Manzana 4 villa 12, carro gris', calif: 4.7, viajes: 12, equipaje: true, mascota: true }
   ];
   var CODIGOS = { '1111111111': { montoC: 1000, usado: true }, '2020202020': { montoC: 2000 }, '5050505050': { montoC: 5000 } };
 
@@ -88,7 +88,7 @@
   }
   function datos(c) {
     return { id: c.id, numero: c.numero, estado: c.estado || 'pendiente', cliente: c.cliente, tel: c.tel, o: c.o, d: c.d, exacta: c.exacta || '', notas: '', fijoC: c.fijoC || 0, estC: c.estC,
-      calif: c.calif == null ? null : c.calif, viajes: c.viajes == null ? null : c.viajes, equipaje: !!c.equipaje, manual: false, ocupado: false };
+      calif: c.calif == null ? null : c.calif, viajes: c.viajes == null ? null : c.viajes, equipaje: !!c.equipaje, mascota: !!c.mascota, manual: false, ocupado: false };
   }
   var claveHist = '';
   function historial() {

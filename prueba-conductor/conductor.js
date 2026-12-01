@@ -804,11 +804,12 @@
     var h = '<button class="tirador" aria-label="Deslizar"></button>' +
       '<span class="etiqueta">Nueva carrera</span>' + (o.programada ? '<span class="prog">Programada · recoger ' + esc(o.programada) + '</span>' : '') +
       '<div class="datos"><div><div class="km">' + (km != null ? km.toFixed(1) + ' km' : '—') + '</div><div class="min">' + (km != null ? minutos(km) + ' min para recoger' : 'Sin GPS') + '</div></div>' +
-      '<div class="valor"><b>' + (o.fijoC ? dineroC(o.fijoC) : (o.estC ? dineroC(o.estC) : '$—')) + '</b><small>' + (o.fijoC ? 'Pactada' : 'Taxímetro') + '</small></div></div>' +
+      '<div class="valor"><b>' + (o.fijoC ? dineroC(o.fijoC) : (o.estC ? dineroC(o.estC + (o.mascota ? 200 : 0)) : '$—')) + '</b><small>' + (o.fijoC ? 'Pactada' : 'Taxímetro') + (o.mascota ? ' + $2 mascota' : '') + '</small></div></div>' +
       puntosHTML(o) +
-      '<div class="chips"><div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>' + califTxt(o) + '</b><small>Calificación</small></div>' +
+      '<div class="chips" style="grid-template-columns:repeat(4,1fr)"><div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>' + califTxt(o) + '</b><small>Calificación</small></div>' +
       '<div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z"/></svg>' + viajesTxt(o) + '</b><small>Viajes realizados</small></div>' +
-      '<div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3V4a1 1 0 0 1 1-1zm1 3h4V5h-4z"/></svg>' + (o.equipaje ? 'Sí' : 'No') + '</b><small>Equipaje grande</small></div></div>';
+      '<div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3V4a1 1 0 0 1 1-1zm1 3h4V5h-4z"/></svg>' + (o.equipaje ? 'Sí' : 'No') + '</b><small>Equipaje grande</small></div>' +
+      '<div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.3" cy="10.2" r="2.2"/><circle cx="9.4" cy="5.9" r="2.2"/><circle cx="14.6" cy="5.9" r="2.2"/><circle cx="18.7" cy="10.2" r="2.2"/><path d="M12 11.4c-3 0-6.6 4.3-6.6 6.8 0 1.6 1.3 2.4 2.8 2.4 1.4 0 2.4-.7 3.8-.7s2.4.7 3.8.7c1.5 0 2.8-.8 2.8-2.4 0-2.5-3.6-6.8-6.6-6.8z"/></svg>' + (o.mascota ? 'Sí' : 'No') + '</b><small>Mascota</small></div></div>';
     if (o.esperandoAprobacion) {
       h += '<div class="aprob">Tu saldo es bajo: la central está revisando si puedes tomar esta carrera…</div>';
     } else {

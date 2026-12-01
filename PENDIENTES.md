@@ -2,10 +2,11 @@
 
 Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con [x] y la fecha.
 
-## Recordatorios pedidos por el dueño (30-nov-2026)
+## Recordatorios pedidos por el dueño (30-nov-2026) — decírselos CUANDO ABRAN (no antes)
 - [ ] **Número de la central**: el dueño lo dará cuando abran. Ponerlo en el chat (datos de la empresa), en la app cliente y donde haga falta.
 - [ ] **Pagos con tarjeta de débito, crédito y transferencia**: hacerlo junto con el dueño cuando tenga cuenta y medio de cobro. (Recordar la regla: sin recargo por tarjeta.) Hasta entonces: solo efectivo.
-- [ ] **Mascota en la app cliente**: crear una opción al pedir la carrera para indicar que lleva mascota (+$2.00) y que el conductor lo vea en su app.
+- [x] **Mascota en la app cliente** (30-nov, en las pruebas): botón "Mascota +$2" junto a "Equipaje grande" en el cliente (`inicio-nuevo.html`) y en la nueva carrera del conductor (`prueba-conductor/conductor.js`).
+  - [ ] Al publicar: guardar `mascota` en la carrera de Firebase, pasarlo en `app/web.js` y en el puente de Android, sumarlo al cobro y mostrarlo en el panel de despacho.
 
 ## Del chat de pedidos (30-nov-2026)
 - [ ] **Carreras que necesitan unidad grande** (equipaje grande, coche de bebé o silla de ruedas, más de 4 pasajeros): que solo le lleguen a conductores con carro grande, con una etiqueta grande para el conductor ("EQUIPAJE", "SILLA/COCHE") y la nota en la referencia. Necesita: registrar el tamaño del carro de cada conductor (panel) y filtrar en el despacho. Ojo: la app del conductor está protegida por el revisador (solo lo que el dueño apruebe).
