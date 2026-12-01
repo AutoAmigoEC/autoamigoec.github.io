@@ -44,6 +44,9 @@ Mismas reglas: no se toca por iniciativa propia; solo exactamente lo que el due�
   y proponer esa opción al dueño antes que la pagada.
 - Si de verdad no hay forma gratis, decirlo con honestidad, con el costo exacto y la opción más barata.
 
+## 1f. Recordatorios del dueño
+- Al empezar a trabajar, revisar `PENDIENTES.md` y recordarle al dueño lo que toque (número de la central, pagos con tarjeta, mascota en la app, etc.).
+
 ## 2. Otras reglas que siguen vigentes
 - Los cambios van primero a la prueba; a la app real solo cuando el dueño dice "publica".
 - "Déjalo como antes" = volver exactamente con git.

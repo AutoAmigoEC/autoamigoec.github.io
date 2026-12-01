@@ -127,7 +127,7 @@ script = r'''<script>
     if (c.estado === 'aceptada') b = c.llego ? '<button data-a="viaje" data-i="' + i + '">Simular: inicia el taxímetro</button>' : '<button data-a="llego" data-i="' + i + '">Simular: el conductor llegó</button>';
     if (c.estado === 'viaje') b = '<button data-a="fin" data-i="' + i + '">Simular: finaliza la carrera</button>';
     el.hidden = false;
-    el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ': ' + (c.llego && c.estado === 'aceptada' ? 'Conductor esperando' : e[0]) + (c.cond ? ' (U' + c.cond[0] + ')' : '') + (c.pasajero ? ' · pasajero: ' + esc(c.pasajero) : '') + (c.avisos && c.avisos.length ? '<br>Al conductor: «' + esc(c.avisos[c.avisos.length - 1]) + '»' : '') + '</span>' + b + notaRep;
+    el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ': ' + (c.llego && c.estado === 'aceptada' ? 'Conductor esperando' : e[0]) + (c.cond ? ' (U' + c.cond[0] + ')' : '') + (c.pasajero ? ' · pasajero: ' + esc(c.pasajero) : '') + (c.extras && c.extras.grande ? ' · <b style="background:#0A0F3C;color:#fff;border-radius:6px;padding:1px 6px">UNIDAD GRANDE' + (c.extras.equipaje ? ' · EQUIPAJE' : '') + (c.extras.coche ? ' · SILLA/COCHE' : '') + '</b>' : '') + (c.extras && c.extras.mascota ? ' · <b>MASCOTA</b>' : '') + (c.notaConductor ? '<br>Referencia para el conductor: ' + esc((c.referencia ? c.referencia + ' · ' : '') + c.notaConductor) : '') + (c.avisos && c.avisos.length ? '<br>Al conductor: «' + esc(c.avisos[c.avisos.length - 1]) + '»' : '') + '</span>' + b + notaRep;
   }
   // Lo que el cliente ya dio en la carrera que se está armando (desde la última carrera creada)
   function yaDados(){

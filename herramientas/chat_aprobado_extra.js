@@ -6,18 +6,19 @@
   // Datos de la empresa. "PENDIENTE" = el dueño todavía no lo confirmó: el bot NO lo inventa, dice que la central le confirma.
   var EMPRESA = {
     'Servicio': 'unidades de transporte (taxis) en Guayaquil, Samborondón, Daule (La Aurora), Durán y vía a la costa',
-    'Horario': 'PENDIENTE',
-    'Número de la central': 'PENDIENTE',
-    'Formas de pago': 'efectivo; otras formas: PENDIENTE',
+    'Horario': 'atendemos las 24 horas, todos los días',
+    'Número de la central': 'todavía no se publica: si lo piden, di que por ahora la central atiende por este mismo chat',
+    'Formas de pago': 'por el momento solo efectivo; próximamente tarjeta de débito, crédito y transferencia (todavía NO se aceptan)',
     'Tarifa': 'taxímetro: arranque $0.50, $0.05 cada 100 metros ($0.50 por km), $0.05 cada 30 segundos de espera o tráfico detenido; carrera mínima $2.50',
-    'Carreras a otras ciudades (Salinas, Playas, Machala, etc.)': 'PENDIENTE',
-    'Mascotas': 'PENDIENTE',
-    'Equipaje grande, coches de bebé o silla de ruedas': 'PENDIENTE',
-    'Niños solos': 'PENDIENTE',
-    'Unidades grandes (más de 4 pasajeros)': 'PENDIENTE',
-    'Factura': 'PENDIENTE',
+    'Carreras a otras ciudades (Salinas, Playas, Machala, etc.)': 'sí se hacen, pero por ahora las coordina un operador: usa pasar_a_operador y di que un operador le escribirá por este mismo chat',
+    'Mascotas': 'sí, se suman $2.00 a la carrera',
+    'Equipaje grande (maletas)': 'sí, sin costo adicional; se envía una unidad grande',
+    'Coche de bebé o silla de ruedas': 'sí, se suman $2.00 a la carrera y se envía una unidad grande',
+    'Niños solos': 'no se llevan niños sin un adulto',
+    'Unidades grandes (más de 4 pasajeros)': 'sí hay; se piden igual, indicando cuántos pasajeros son',
+    'Factura': 'por ahora la gestiona un operador: usa pasar_a_operador con los datos que dé (nombre o razón social, cédula o RUC, correo) y di que un operador le escribirá por este chat',
     'Seguridad': 'los conductores están registrados y verificados por AutoAmigo; cada carrera queda registrada con la unidad, la placa y el conductor',
-    'Trabajar como conductor': 'PENDIENTE',
+    'Trabajar como conductor': 'debe comunicarse con un operador: usa pasar_a_operador y di que un operador le escribirá por este chat',
     'Objetos olvidados': 'se registra el reporte y la central contacta al conductor de esa carrera',
     'Reclamos': 'se registra el reporte y la central lo revisa y contacta al cliente'
   };
@@ -46,6 +47,8 @@
       '',
       'MÁS COSAS QUE PUEDES HACER (con las herramientas):',
       '- PROGRAMAR: si pide la unidad para más tarde u otro día ("mañana a las 5 am"), en mostrar_resumen llena "programada_para" con la fecha y hora exactas en palabras (ej. "martes 1 de diciembre, 05:00"). Si no dice la hora exacta, pregúntala.',
+      '- EXTRAS DE LA CARRERA: pregunta solo si el cliente lo menciona. En mostrar_resumen marca "mascota" (+$2.00), "coche_o_silla" si lleva coche de bebé o silla de ruedas (+$2.00 y unidad grande), "equipaje" si lleva maletas grandes (sin costo, unidad grande) y "pasajeros" si son más de 4 (unidad grande). Al cotizar, si ya sabes que lleva mascota o coche/silla, di que al valor del taxímetro se suman $2.00 por cada uno.',
+      '- OPERADOR: para carreras a otras ciudades, factura, trabajar como conductor o algo que no puedas resolver, usa pasar_a_operador con el motivo y los datos, y responde: "Un operador de la central te escribirá por este mismo chat en breve."',
       '- OTRA PERSONA: si la carrera es para otra persona, en mostrar_resumen llena "pasajero" con su nombre y, si lo da, su teléfono. Pregunta el nombre de quien viaja si no lo dijo.',
       '- TIEMPOS: si pregunta cuánto se demora un viaje o cuánto falta, usa tiempo_de_viaje. Para el tiempo de llegada de la unidad usa el que dice el mensaje automático.',
       '- DURANTE LA CARRERA: para cambiar el destino usa cambiar_destino; para avisos al conductor ("ya salgo", "espérame 5 minutos", "estoy en la garita") usa avisar_conductor y confirma en una línea.',
@@ -60,13 +63,23 @@
   // ---------- Herramientas nuevas ----------
   var RES = HERRAMIENTAS.filter(function(h){ return h.name === 'mostrar_resumen'; })[0];
   RES.inputSchema.properties.programada_para = { type: 'string', description: 'Solo si la carrera es para más tarde u otro día: fecha y hora en palabras, ej. "martes 1 de diciembre, 05:00".' };
+  RES.inputSchema.properties.mascota = { type: 'boolean', description: 'Lleva mascota (+$2.00).' };
+  RES.inputSchema.properties.coche_o_silla = { type: 'boolean', description: 'Lleva coche de bebé o silla de ruedas (+$2.00, unidad grande).' };
+  RES.inputSchema.properties.equipaje = { type: 'boolean', description: 'Lleva maletas grandes (sin costo, unidad grande).' };
+  RES.inputSchema.properties.pasajeros = { type: 'number', description: 'Número de pasajeros, solo si son más de 4.' };
   RES.inputSchema.properties.pasajero = { type: 'string', description: 'Solo si viaja otra persona: su nombre y, si lo dio, su teléfono.' };
   var resExec = RES.execute;
-  RES.execute = function(i){ var r = resExec(i); if (S.pendiente) { S.pendiente.programada = String(i.programada_para || ''); S.pendiente.pasajero = String(i.pasajero || ''); } return r; };
+  RES.execute = function(i){ var r = resExec(i); if (S.pendiente) { S.pendiente.programada = String(i.programada_para || ''); S.pendiente.pasajero = String(i.pasajero || '');
+    var ex = { mascota: !!i.mascota, coche: !!i.coche_o_silla, equipaje: !!i.equipaje, pasajeros: +i.pasajeros || 0 };
+    ex.grande = ex.coche || ex.equipaje || ex.pasajeros > 4; ex.recargoC = (ex.mascota ? 200 : 0) + (ex.coche ? 200 : 0);
+    S.pendiente.extras = ex;
+    // La referencia lleva lo que el conductor debe saber
+    var nota = [ex.coche ? 'lleva coche de bebé o silla de ruedas' : '', ex.equipaje ? 'lleva equipaje grande' : '', ex.mascota ? 'lleva mascota' : '', ex.pasajeros > 4 ? ex.pasajeros + ' pasajeros' : ''].filter(Boolean).join(', ');
+    S.pendiente.notaConductor = nota; } return r; };
   var CRE = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0], creExec = CRE.execute;
   CRE.execute = function(i){
     var p = S.pendiente, r = creExec(i), c = S.carreras[0];
-    if (c && p) { c.pasajero = p.pasajero || ''; if (p.programada) { c.estado = 'programada'; c.programada = p.programada; } S.ultimaCreada = c; pintarPanel(); }
+    if (c && p) { c.pasajero = p.pasajero || ''; c.extras = p.extras || null; c.notaConductor = p.notaConductor || ''; if (p.programada) { c.estado = 'programada'; c.programada = p.programada; } S.ultimaCreada = c; pintarPanel(); }
     return r;
   };
   function mensajeCreada(){
@@ -79,6 +92,9 @@
     var t = trAprobado(p), extra = '';
     if (p.pasajero) extra += '*Pasajero:* ' + p.pasajero + '\n';
     if (p.programada) extra += '*Hora:* ' + p.programada + '\n';
+    var ex = p.extras || {};
+    if (ex.grande) extra += '*Unidad:* grande' + (ex.equipaje ? ' (equipaje)' : ex.coche ? ' (coche de bebé o silla de ruedas)' : ' (' + ex.pasajeros + ' pasajeros)') + '\n';
+    if (ex.recargoC) extra += '*Adicional:* +' + dinero(ex.recargoC) + ' (' + [ex.mascota ? 'mascota' : '', ex.coche ? 'coche o silla de ruedas' : ''].filter(Boolean).join(' y ') + ') al valor del taxímetro\n';
     return extra ? t.replace('\n¿Está todo bien', '\n' + extra.replace(/\n$/, '') + '\n¿Está todo bien') : t;
   };
   function lugarDe(t){ return punto(t); }
@@ -138,6 +154,14 @@
             return { cerca_de: c.nombre || 'la ubicación del cliente', lugares: l.length ? l : [], nota: l.length ? '' : 'No encontré ese tipo de lugar cerca en el mapa.' };
           });
         });
+      } },
+    { name: 'pasar_a_operador',
+      description: 'Pasa la conversación a un operador real de la central (carreras a otras ciudades, factura, trabajar como conductor, o algo que no puedas resolver).',
+      inputSchema: { type: 'object', properties: { motivo: { type: 'string' }, datos: { type: 'string', description: 'Lo que el cliente ya dio (ciudad, fecha, datos de factura, etc.)' } }, required: ['motivo'] },
+      execute: function(i){
+        var r = { numero: 'R' + (100 + S.reportes.length + 1), tipo: 'operador', detalle: String(i.motivo || '') + (i.datos ? ' · ' + i.datos : ''), carrera: '', t: Date.now() };
+        S.reportes.push(r); pintarPanel();
+        return { pasado_a_operador: r.numero, decir: 'Un operador de la central te escribirá por este mismo chat en breve.' };
       } },
     { name: 'recordar_cliente',
       description: 'Guarda el nombre del cliente o uno de sus lugares (casa, trabajo, etc.) para usarlo en próximas carreras.',
