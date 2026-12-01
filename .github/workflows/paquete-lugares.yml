@@ -33,7 +33,7 @@ jobs:
                      "https://download.openstreetmap.fr/extracts/${RUTA}-latest.osm.pbf" \
                      "https://osm-internal.download.geofabrik.de/${RUTA}-latest.osm.pbf"; do
             echo "Probando $URL"
-            if curl -sSfL --retry 3 --retry-delay 10 --connect-timeout 30 -o pais.osm.pbf "$URL"; then break; fi
+            if curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 --connect-timeout 30 -o pais.osm.pbf "$URL"; then break; fi
             rm -f pais.osm.pbf
           done
           test -s pais.osm.pbf
