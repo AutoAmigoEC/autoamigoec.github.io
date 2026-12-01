@@ -15,3 +15,9 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [ ] **Trabajar como conductor**: por ahora con un operador; más adelante lo hará el bot (registro y requisitos).
 - [ ] **Carreras a otras ciudades**: por ahora con un operador; más adelante el bot las cotiza y crea.
 - [ ] Al publicar el chat: pasar al servidor (`robot/worker-chat-prueba.js`) todo lo del robot aprobado + nivel 2 que hoy está en la prueba con Claude (`herramientas/chat_aprobado.py` y `herramientas/chat_aprobado_extra.js`).
+
+## Nuestra propia inteligencia (regla 1g, 30-nov-2026)
+- [ ] Al publicar el bot: guardar cada conversación y cada respuesta de Gemini como ejemplo (con el consentimiento del cliente; revisar con abogado por la LOPDP).
+- [ ] Modo sombra: nuestro modelo responde en secreto y se compara con Gemini; panel con el % de coincidencia por tipo de mensaje.
+- [ ] Entrenar nuestro modelo abierto (Llama/Gemma/Qwen) gratis y servirlo en la cuota gratis de Cloudflare; medir cuántas carreras alcanza gratis.
+- [ ] Pasar cada tipo de mensaje a nuestro modelo solo con 99 % o más de coincidencia; lo dudoso sigue con Gemini.

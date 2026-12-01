@@ -47,6 +47,15 @@ Mismas reglas: no se toca por iniciativa propia; solo exactamente lo que el due�
 ## 1f. Recordatorios del dueño
 - Al empezar a trabajar, revisar `PENDIENTES.md` y recordarle al dueño lo que toque (número de la central, pagos con tarjeta, mascota en la app, etc.).
 
+## 1g. Regla del dueño sobre nuestra propia inteligencia artificial (30-nov-2026)
+- **Objetivo:** que nuestra propia inteligencia (modelo abierto entrenado con nuestras conversaciones) sea **igual que Gemini** en todo lo de AutoAmigo,
+  y que hable **exactamente con nuestra forma de hablar aprobada** (la del robot aprobado: de tú, formal, "unidad" nunca "taxi", los textos fijos aprobados).
+- El cliente **no debe notar el cambio** cuando se deje de usar Gemini:
+  - desde el día que se publique el bot, guardar cada conversación y cada respuesta de Gemini como ejemplo de entrenamiento;
+  - "modo sombra": nuestro modelo responde en secreto y se compara con Gemini;
+  - un tipo de mensaje pasa a nuestro modelo solo cuando coincide en el 99 % o más; si no está seguro, responde Gemini sin que se note.
+- Siempre buscando que sea gratis (regla 1e): entrenar en un plan gratis (p. ej. Google Colab) y usar la cuota gratis de Cloudflare; si algo cuesta, decir el costo exacto antes.
+
 ## 2. Otras reglas que siguen vigentes
 - Los cambios van primero a la prueba; a la app real solo cuando el dueño dice "publica".
 - "Déjalo como antes" = volver exactamente con git.
