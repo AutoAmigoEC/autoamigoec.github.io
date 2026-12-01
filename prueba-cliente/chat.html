@@ -142,17 +142,19 @@
   function cliente(texto, extra) { var m = Object.assign({ de: 'cliente', t: Date.now(), texto: texto }, extra || {}); S.mensajes.push(m); nuevos.push(m); return m; }
   function listo() { var n = nuevos; nuevos = []; pintarTodo(); guardar(n); }
   function trabajar(promesa) { ocupado = true; $('#env').disabled = true; escribiendo(true);
-    return Promise.resolve(promesa).catch(function () { decir('Perdón, tuve un problema. ¿Me lo repites, por favor?', MENU); })
+    return Promise.resolve(promesa).catch(function () { decir('Perdón, tuve un problema. ¿Me lo repites, por favor?'); })
       .then(function () { escribiendo(false); ocupado = false; $('#env').disabled = false; listo(); }); }
 
-  function bienvenida() { return 'Hola, bienvenido a AutoAmigo. ¿Qué deseas hacer?'; }
+  function bienvenida() { return 'Hola, bienvenido a AutoAmigo. Escríbeme desde dónde te recogemos y a dónde vas, o pregúntame lo que necesites (por ejemplo, cuánto cuesta un viaje).'; }
+  function noEntendi() { decir(S.paso === 'confirmar' ? 'No te entendí bien. ¿Confirmo tu carrera o deseas cambiar algo?' : S.paso === 'ref' ? 'No te entendí bien. Escríbeme una referencia del lugar o dime que no tienes.' : S.paso === 'dest' ? 'No te entendí bien. ¿A dónde te diriges? Si no sabes, dime "con taxímetro".' : 'No te entendí bien. Escríbeme desde dónde te recogemos y a dónde vas.', S.paso === 'confirmar' ? BT_CONF : null); }
+  var BT_CONF = [['confirmar', 'Confirmar'], ['corregir', 'Corregir'], ['cancelar', 'Cancelar']];
   function pedirDireccion() { S.paso = 'dir'; decir('Para enviarte una unidad necesito tu *dirección*: (sector o urbanización, etapa, manzana y solar) o comparte tu ubicación con el botón 📍.'); }
-  function pedirReferencia() { S.paso = 'ref'; decir('Te recogemos en *' + S.b.dir.nombre + '*.' + (S.b.dest ? '\n*Destino:* ' + S.b.dest.nombre : '') + '\nIndícame una referencia para encontrar el lugar, por ejemplo: "' + S.ej[0] + '" o "' + S.ej[1] + '".', [['sinref', 'No tengo referencia']]); }
-  function pedirDestino() { S.paso = 'dest'; decir((S.b.ref ? '*Referencia:* ' + S.b.ref + '.\n' : '') + '¿A dónde te diriges? Escribe el destino o toca el botón.', [['sindest', 'No sé, con taxímetro']]); }
+  function pedirReferencia() { S.paso = 'ref'; decir('Te recogemos en *' + S.b.dir.nombre + '*.' + (S.b.dest ? '\n*Destino:* ' + S.b.dest.nombre : '') + '\nIndícame una referencia para encontrar el lugar, por ejemplo: "' + S.ej[0] + '" o "' + S.ej[1] + '". Si no tienes, dime que no.'); }
+  function pedirDestino() { S.paso = 'dest'; decir((S.b.ref ? '*Referencia:* ' + S.b.ref + '.\n' : '') + '¿A dónde te diriges? Si no sabes, dime "con taxímetro".'); }
   function resumen() {
     S.paso = 'confirmar'; var b = S.b;
     var txt = '📋 *Confirma tu carrera*\n*Recogida:* ' + b.dir.nombre + '\n' + (b.ref ? '*Referencia:* ' + b.ref + '\n' : '') + '*Destino:* ' + (b.dest ? b.dest.nombre : 'Sin destino (taxímetro)') + '\n¿Está todo bien para enviarte tu unidad?';
-    var bt = [['confirmar', 'Confirmar'], ['corregir', 'Corregir'], ['cancelar', 'Cancelar']];
+    var bt = BT_CONF;
     if (b.dir.lat != null && b.dest && b.dest.lat != null) return cotizar(b.dir, b.dest).then(function (q) { b.precio = q.precio; decir(txt, bt, { o: b.dir.nombre, od: b.dir.detalle, d: b.dest.nombre, dd: b.dest.detalle, km: q.km, min: q.min, precio: q.precio }); });
     decir(txt, bt);
   }
@@ -167,7 +169,8 @@
   // ---------- Lugares: NUESTRO paquete de Ecuador ----------
   var VAC = { el: 1, la: 1, los: 1, las: 1, de: 1, del: 1, en: 1, al: 1, y: 1, a: 1, por: 1, calle: 1, av: 1, avenida: 1, cdla: 1, ciudadela: 1, centro: 1, comercial: 1, cc: 1, quiero: 1, ir: 1, voy: 1, estoy: 1, llevame: 1, porfa: 1, favor: 1, un: 1, una: 1, taxi: 1, carrera: 1, hasta: 1, hacia: 1, desde: 1, mz: 1, manzana: 1, solar: 1, villa: 1, etapa: 1 };
   function buscar(texto) {
-    var ws = norm(texto).split(' ').filter(function (w) { return w.length >= 2 && !VAC[w] && !/^\d+$/.test(w); });
+    var todo = norm(texto).split(' '), nums = todo.filter(function (w) { return /^\d{1,2}$/.test(w); }).slice(0, 2);
+    var ws = todo.filter(function (w) { return w.length >= 2 && !VAC[w] && !/^\d+$/.test(w); });
     if (!ws.length) return Promise.resolve([]);
     var larga = ws.slice().sort(function (a, b) { return b.length - a.length; })[0];
     return fetch('../mapas/paquetes/ec/' + larga.slice(0, 2) + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }).then(function (filas) {
@@ -176,6 +179,10 @@
         var nn = norm(f[0]).split(' '), zz = norm(f[4] + ' ' + f[5]).split(' '), p = 0;
         ws.forEach(function (w) { if (nn.indexOf(w) >= 0) p += 3; else if (nn.some(function (x) { return x.indexOf(w) === 0; })) p += 2; else if (zz.some(function (x) { return x.indexOf(w) === 0; })) p += 1.2; });
         if (p < ws.length * 1.5) return;
+        nums.forEach(function (d) { if (nn.indexOf(d) >= 0) p += 2.5; else if (nn.some(function (x) { return /^\d+$/.test(x); })) p -= 1; });
+        if (ws.some(function (w) { return f[3].indexOf(w) >= 0; })) p += 1.5;
+        if (/parking|parqueadero/.test(f[3])) p -= 1.5;
+        p -= Math.min(1.2, Math.max(0, nn.length - ws.length - nums.length) * 0.2);
         p += (/^(ciudad|aeropuerto|sector|barrio)/.test(f[3]) ? 0.6 : f[3] === 'calle' ? -0.3 : 0.3) - Math.min(3, kmE(c.lat, c.lng, f[1], f[2]) / 15);
         out.push({ nombre: f[0], detalle: [f[4], f[5]].filter(Boolean).join(', '), lat: f[1], lng: f[2], s: p });
       });
@@ -191,8 +198,10 @@
   }
   function opcionTxt(x) { return x.nombre + (x.detalle ? ' · ' + x.detalle : ''); }
   // Ubica el texto de un lugar: si hay uno claro se usa; si hay varios, botones para elegir; si no, queda el texto tal cual (la central lo ubica)
+  function conDetalle(x, texto) { var k = texto.search(/\b(?:mz|manzana|solar|villa|bloque)\b/i); return k > 0 ? Object.assign({}, x, { nombre: x.nombre + ', ' + texto.slice(k).replace(/^[,\s]+/, '') }) : x; }
   function ubicar(campo, texto, alListo) {
-    return buscar(texto).then(function (l) {
+    return buscar(texto.replace(/,?\s*\b(?:mz|manzana|solar|villa|bloque)\b.*$/i, '')).then(function (l) {
+      l = l.map(function (x) { return conDetalle(x, texto); });
       if (l.length === 1 || (l.length > 1 && l[0].s - l[1].s > 2)) { S.b[campo] = l[0]; return alListo(); }
       if (l.length > 1) { S.opc = { campo: campo, lista: l, texto: texto, despues: S.paso };
         decir('¿Cuál de estos es ' + (campo === 'dir' ? 'tu lugar de recogida' : 'tu destino') + '?', l.map(function (x, i) { return ['op' + i, opcionTxt(x)]; }).concat([['op_texto', 'Ninguno, usar "' + texto + '"']])); return; }
@@ -203,34 +212,64 @@
   // ---------- Inteligencia artificial: SOLO para texto libre (lee los datos, no conversa) ----------
   var usosIA = 0;
   function soloSaludo(t) { t = norm(t); return t.split(' ').length <= 5 && /^(hola|holi|buen[oa]s?|buenas (tardes|noches|dias)|saludos|hey|que tal|alo)\b/.test(t) && !/(estoy|en |voy|necesito|taxi|unidad|carrera|cuanto|precio)/.test(t); }
-  function necesitaIA(t) {
-    var n = norm(t).split(' ').filter(Boolean).length;
-    if (S.paso === 'cot_o' || S.paso === 'cot_d') return false;
-    if (S.paso === 'dir') return n > 5;                         // direcciones cortas: tal cual, con nuestro buscador
-    if (S.paso === 'ref' || S.paso === 'dest') return n > 6 || /\b(voy|vamos|destino|mejor|cambi|corrig|no es|cancel|cuanto|precio|central|operador|recog)/.test(norm(t));
-    if (soloSaludo(t)) return false;
-    return true;
+  // Todo lo que el cliente escribe lo lee la inteligencia. Sin servidor, lo lee NUESTRO lector (gratis).
+  var SI = /^(si|sii|sip|dale|ok|okey|listo|correcto|confirmo|confirmar|de una|claro|esta bien|perfecto|todo bien|asi es|exacto|envialo|enviala|pidela|pidelo)\b/;
+  var CORTA = /\b(?:mz|manzana|solar|villa|etapa|bloque|piso|dpto|departamento)\b/;
+  function sacarRef(t) {   // "… frente al parque" → referencia
+    var m = t.match(/[,.]?\s*\b((?:frente|junto|diagonal|al lado|cerca|detras|atras|por|casa|porton|edificio|esquina)\b.*)$/i);
+    return m && m.index > 2 ? { resto: t.slice(0, m.index).trim(), ref: m[1].trim() } : { resto: t, ref: null };
   }
-  // Nuestro propio lector (gratis): entiende "de X a Y" sin inteligencia artificial
+  function partirLugar(t) {   // "Sauces 6 mz 3 solar 3" → sector + detalle
+    var n = t.search(/\b(?:mz|manzana|solar|villa|bloque)\b/i);
+    return n > 1 ? { sector: t.slice(0, n).replace(/[,\s]+$/, ''), detalle: t.slice(n).trim() } : { sector: t.trim(), detalle: null };
+  }
   function lectorPropio(t) {
-    var m = t.match(/(?:^|\b)(?:de|del|desde)\s+(.+?)\s+(?:a|al|hasta|hacia|para)\s+(.+)$/i);
-    if (m) return { intencion: /cuanto|precio|cotiz/.test(norm(t)) ? 'cotizar' : 'pedir', sector: m[1].trim(), destino: m[2].replace(/[?¿!.]+$/, '').trim() };
-    if (/\b(cancel)/.test(norm(t))) return { intencion: 'cancelar' };
-    if (/\b(central|operador|persona|humano)\b/.test(norm(t))) return { intencion: 'central' };
-    if (/\b(cuanto|precio|cotiz|vale|cuesta)\b/.test(norm(t))) return { intencion: 'cotizar' };
+    var n = norm(t), j = { intencion: 'pedir' }, limpio = t.replace(/[¿?¡!]+/g, '').trim();
+    if (/\b(cancel\w*|ya no|olvidalo|no quiero)\b/.test(n)) return { intencion: 'cancelar' };
+    if (/\b(central|operador|operadora|una persona|humano|asesor)\b/.test(n)) return { intencion: 'central' };
+    if (/^(gracias|muchas gracias|ok gracias|mil gracias)/.test(n)) return { intencion: 'otro', respuesta: 'Con gusto. Aquí estoy si necesitas una unidad.' };
+    if (soloSaludo(t)) return { intencion: 'otro', respuesta: bienvenida() };
+    if (S.paso === 'confirmar' && SI.test(n)) return { intencion: 'confirmar' };
+    if (/\b(corregir|cambiar|cambia|corrige|esta mal|no es)\b/.test(n) && n.split(' ').length <= 3) return { intencion: 'corregir' };
+    var cx = limpio.match(/^(?:no[, ]+)?(?:mejor\s+)?(?:el |la |mi )?(destino|referencia|direccion|dirección|recogida|origen)\s+(?:es|seria|sería|será|sera|cambia a|cambiala a|cambialo a|:)\s*(.+)$/i);
+    if (cx) { var q = norm(cx[1]), v = cx[2].replace(/[.]+$/, '').trim();
+      if (q === 'destino') return /taximetro/.test(norm(v)) ? { intencion: 'pedir', sin_destino: true } : { intencion: 'pedir', destino: v };
+      if (q === 'referencia') return { intencion: 'pedir', referencia: v };
+      var pc = partirLugar(v); return { intencion: 'pedir', sector: pc.sector, detalle: pc.detalle }; }
+    var cot = /\b(cuanto|precio|cotiz|vale|cuesta|cobran|tarifa)\b/.test(n);
+    if (cot) j.intencion = 'cotizar';
+    limpio = limpio.replace(/^(cuanto (me )?(cuesta|vale|cobran|sale)|precio|cotiza(me)?|quiero|necesito|me (puedes )?(mandar|enviar)|mandame|enviame)\b[^a-záéíóúñ]*(una? )?(unidad|taxi|carrera)?\s*/i, '');
+    var mv = limpio.match(/^(?:.*?\b)?(?:de|del|desde|estoy en|me encuentro en|recogeme en|recojeme en|recogerme en|en)\s+(.+?)[,\s]+(?:y\s+)?(?:voy|vamos|me voy|quiero ir|para ir|ir)\s+(?:a|al|hasta|hacia|para)\s+(.+)$/i);
+    var m = mv || limpio.match(/^(?:.*?\b)?(?:de|del|desde|estoy en|me encuentro en|recogeme en|recojeme en|recogerme en|en)\s+(.+?)\s*(?:,\s*)?(?:\by\s+)?\b(?:voy|vamos|me voy|ir)?\s*\b(?:a|al|hasta|hacia|para)\s+(.+)$/i);
+    var d = !m && limpio.match(/^(?:.*?\b)?(?:voy|vamos|me voy|llevame|ir|quiero ir|para ir)\s+(?:a|al|hasta|hacia|para)\s+(.+)$/i);
+    var o = !m && !d && limpio.match(/^(?:.*?\b)?(?:estoy en|me encuentro en|recogeme en|recojeme en|recogerme en|vivo en|desde)\s+(.+)$/i);
+    if (m) { var r = sacarRef(m[1]), pl = partirLugar(r.resto); j.sector = pl.sector; j.detalle = pl.detalle; j.referencia = r.ref; j.destino = m[2].replace(/[.]+$/, '').trim(); }
+    else if (d) j.destino = d[1].replace(/[.]+$/, '').trim();
+    else if (o) { var r2 = sacarRef(o[1]), p2 = partirLugar(r2.resto); j.sector = p2.sector; j.detalle = p2.detalle; j.referencia = r2.ref; }
+    if (/\b(taximetro|no se (a donde|el destino|todavia)|sin destino|no tengo destino)\b/.test(n)) { j.sin_destino = true; if (j.destino && /taximetro/.test(norm(j.destino))) j.destino = null; }
+    if (j.sector || j.destino || j.sin_destino) { if (cot) { j.cot_origen = j.sector; j.cot_destino = j.destino; } return j; }
+    // Sin palabras guía: se entiende según lo que el robot acaba de preguntar
+    if (S.paso === 'ref') return /^(no|ninguna|no tengo|sin referencia|nada|no hay)\b/.test(n) ? { intencion: 'pedir', sin_referencia: true } : { intencion: 'pedir', referencia: limpio };
+    if (S.paso === 'dest') return /^(no|no se|nose)\b/.test(n) ? { intencion: 'pedir', sin_destino: true } : { intencion: 'pedir', destino: limpio };
+    if (S.paso === 'dir' || S.paso === 'cot_o' || S.paso === 'cot_d' || CORTA.test(n) || (!S.paso || S.paso === 'menu') && n.split(' ').length <= 6 && !cot) {
+      var r3 = sacarRef(limpio), p3 = partirLugar(r3.resto);
+      if (S.paso === 'cot_d') return { intencion: 'cotizar', destino: limpio };
+      return { intencion: S.paso && S.paso.indexOf('cot') === 0 ? 'cotizar' : 'pedir', sector: p3.sector, detalle: p3.detalle, referencia: r3.ref };
+    }
+    if (cot) return { intencion: 'cotizar' };
+    if (/\b(unidad|taxi|carrera|pedir|movil|carro)\b/.test(n)) return { intencion: 'pedir', solo: true };
     return null;
   }
   function leerConIA(t) {
-    var propio = lectorPropio(t);
-    if (propio) return Promise.resolve(propio);
-    if (!SRV) return Promise.resolve(null);
+    if (!SRV) return Promise.resolve(lectorPropio(t));
     usosIA++;
     return llamar('ia', { c: C, texto: t, paso: S.paso || 'inicio', datos: { direccion: S.b.dir ? S.b.dir.nombre : null, referencia: S.b.ref === undefined ? null : S.b.ref, destino: S.b.dest === undefined ? null : (S.b.dest ? S.b.dest.nombre : '') } })
-      .then(function (j) { return j.datos; }, function () { return null; });
+      .then(function (j) { return j.datos || lectorPropio(t); }, function () { return lectorPropio(t); });
   }
   function aplicarIA(j) {
     var b = S.b;
-    if (!j) { var r = S.mensajes[ultimoRobotIdx()]; decir('Por favor, elige una de las opciones.', (r && r.botones) || MENU); return; }
+    if (!j) return noEntendi();
+    if (j.intencion === 'corregir' && !j.sector && !j.destino && !j.referencia && !j.detalle) return accion('corregir');
     if (j.intencion === 'cancelar') return accion('cancelar');
     if (j.intencion === 'central') return accion('central');
     if (j.intencion === 'confirmar' && S.paso === 'confirmar' && !j.sector && !j.destino && !j.referencia) return accion('confirmar');
@@ -242,14 +281,18 @@
     if (j.sector) tareas.push(['dir', [j.sector, j.detalle].filter(Boolean).join(', ')]);
     else if (j.detalle && b.dir) b.dir = Object.assign({}, b.dir, { nombre: b.dir.nombre.indexOf(j.detalle) < 0 ? b.dir.nombre + ', ' + j.detalle : b.dir.nombre });
     if (j.destino) tareas.push(['dest', j.destino]);
-    if (j.intencion === 'cotizar' && !tareas.length && !(b.dir && b.dest)) { S.paso = 'cot_o'; S.cot = {}; decir('Escribe el lugar de *origen* (por ejemplo: Isla Mocolí) o comparte tu ubicación con el botón 📍.'); return; }
-    if (!tareas.length && j.respuesta) { var r2 = S.mensajes[ultimoRobotIdx()]; decir(j.respuesta, (r2 && r2.botones) || MENU); return; }
+    if (j.intencion === 'cotizar' && !tareas.length && !(b.dir && b.dest)) { S.paso = 'cot_o'; S.cot = {}; decir('Claro. ¿Desde dónde sería el viaje? Escríbeme el lugar o comparte tu ubicación con el botón 📍.'); return; }
+    if (!tareas.length && j.respuesta) { decir(j.respuesta, S.paso === 'confirmar' ? BT_CONF : null); return; }
+    if (j.intencion === 'pedir' && !tareas.length && (j.solo || !b.dir) && !j.referencia && !j.sin_destino) { S.b = {}; S.ej = escoger(); return pedirDireccion(); }
+    if (!tareas.length && !j.referencia && !j.sin_referencia && !j.sin_destino && !j.detalle && !(j.intencion === 'cotizar' && b.dir && b.dest)) return noEntendi();
+    if (!S.paso || S.paso === 'menu') S.ej = escoger();
     if (S.paso === 'confirmar' || S.paso === 'corregir') S.corrigiendo = true;
-    var esCot = j.intencion === 'cotizar';
+    S.esCot = j.intencion === 'cotizar';
     function procesar() {
       var tk = tareas.shift();
       if (!tk) {
-        if (esCot && b.dir && b.dir.lat != null && b.dest && b.dest.lat != null) return cotizar(b.dir, b.dest).then(function (q) { decir(textoCotizacion(b.dir, b.dest, q), [['seguir', 'Continuar con mi carrera'], ['menu', 'Menú principal']], tarjetaDe(b.dir, b.dest, q)); });
+        var ec = S.esCot; S.esCot = false;
+        if (ec && b.dir && b.dir.lat != null && b.dest && b.dest.lat != null) return cotizar(b.dir, b.dest).then(function (q) { { S.paso = 'cotizado'; decir(textoCotizacion(b.dir, b.dest, q) + '\n¿Te envío una unidad?', null, tarjetaDe(b.dir, b.dest, q)); } });
         return siguiente();
       }
       S.pend = tareas; return ubicar(tk[0], tk[1], procesar);
@@ -262,38 +305,38 @@
   // ---------- Botones ----------
   function accion(id) {
     var b = S.b;
-    if (id === 'menu') { S.paso = 'menu'; S.b = {}; decir(bienvenida(), MENU); return; }
+    if (id === 'menu') { S.paso = 'menu'; S.b = {}; decir(bienvenida()); return; }
     if (id === 'pedir') { S.b = {}; S.ej = escoger(); pedirDireccion(); return; }
     if (id === 'seguir') return siguiente();
-    if (id === 'central') { S.paso = 'menu'; decir('Un operador de la central te escribirá por este mismo chat en breve.', [['menu', 'Menú principal']]); return; }
-    if (id === 'cotizar') { S.paso = 'cot_o'; S.cot = {}; decir('Escribe el lugar de *origen* (por ejemplo: Isla Mocolí) o comparte tu ubicación con el botón 📍.'); return; }
+    if (id === 'central') { S.paso = 'menu'; decir('Un operador de la central te escribirá por este mismo chat en breve.'); return; }
+    if (id === 'cotizar') { S.paso = 'cot_o'; S.cot = {}; decir('Claro. ¿Desde dónde sería el viaje? Escríbeme el lugar o comparte tu ubicación con el botón 📍.'); return; }
     if (id === 'sinref') { b.ref = ''; return siguiente(); }
     if (id === 'sindest') { b.dest = null; return siguiente(); }
     if (id === 'confirmar') {
       S.paso = null; var hecho = { o: b.dir, ref: b.ref || '', d: b.dest || null, precio: b.precio || '', t: Date.now() }; S.b = {};
       var p = SRV ? llamar('pedir', { c: C, carrera: hecho }).catch(function () { }) : null;
-      decir('*Tu carrera ya fue enviada* y estamos buscando la unidad más cercana a tu ubicación.\n(Es una prueba: no se envía a ningún conductor.)', [['menu', 'Menú principal']]);
+      decir('*Tu carrera ya fue enviada* y estamos buscando la unidad más cercana a tu ubicación.\n(Es una prueba: no se envía a ningún conductor.)');
       return p;
     }
-    if (id === 'corregir') { S.paso = 'corregir'; decir('¿Qué dato deseas corregir?', [['c_dir', 'Dirección'], ['c_ref', 'Referencia'], ['c_dest', 'Destino']]); return; }
+    if (id === 'corregir') { S.paso = 'corregir'; decir('Claro, dime qué deseas cambiar. Por ejemplo: "el destino es Riocentro Ceibos" o "la referencia es casa blanca".'); return; }
     if (id === 'c_dir') { S.corrigiendo = true; S.paso = 'dir'; decir('Escribe la *dirección* correcta (sector o urbanización, etapa, manzana y solar) o comparte tu ubicación con el botón 📍.'); return; }
-    if (id === 'c_ref') { S.corrigiendo = true; S.paso = 'ref'; decir('Escribe la *referencia* correcta.', [['sinref', 'No tengo referencia']]); return; }
-    if (id === 'c_dest') { S.corrigiendo = true; S.paso = 'dest'; decir('Escribe el *destino* correcto.', [['sindest', 'No sé, con taxímetro']]); return; }
-    if (id === 'cancelar') { S.paso = 'menu'; S.b = {}; decir('Listo, no se envió ninguna carrera. ¿Deseas hacer algo más?', MENU); return; }
+    if (id === 'c_ref') { S.corrigiendo = true; S.paso = 'ref'; decir('Escribe la *referencia* correcta.'); return; }
+    if (id === 'c_dest') { S.corrigiendo = true; S.paso = 'dest'; decir('Escribe el *destino* correcto.'); return; }
+    if (id === 'cancelar') { S.paso = 'menu'; S.b = {}; decir('Listo, no se envió ninguna carrera. Si necesitas algo más, escríbeme.'); return; }
     if (/^op\d$/.test(id) || id === 'op_texto') {   // eligió un lugar
       var o = S.opc; S.opc = null; if (!o) return siguiente();
       S.b[o.campo] = id === 'op_texto' ? { nombre: o.texto, detalle: '' } : o.lista[+id.slice(2)];
       if (S.paso === 'cot_o' || S.paso === 'cot_d') return seguirCotizar();
       var resto = S.pend || []; S.pend = [];
-      function proc() { var tk = resto.shift(); if (!tk) return siguiente(); return ubicar(tk[0], tk[1], proc); }
+      function proc() { var tk = resto.shift(); if (!tk) { var ec = S.esCot; S.esCot = false; if (ec && S.b.dir && S.b.dir.lat != null && S.b.dest && S.b.dest.lat != null) return cotizar(S.b.dir, S.b.dest).then(function (q) { S.paso = 'cotizado'; decir(textoCotizacion(S.b.dir, S.b.dest, q) + '\n¿Te envío una unidad?', null, tarjetaDe(S.b.dir, S.b.dest, q)); }); return siguiente(); } S.pend = resto; return ubicar(tk[0], tk[1], proc); }
       return proc();
     }
   }
   function seguirCotizar() {
-    if (S.paso === 'cot_o') { S.cot.o = S.b.dir; S.paso = 'cot_d'; decir('Ahora escribe el *destino*.'); return; }
+    if (S.paso === 'cot_o') { S.cot.o = S.b.dir; S.paso = 'cot_d'; decir('¿Y hasta dónde?'); return; }
     var o = S.cot.o, d = S.b.dest;
-    if (!o || o.lat == null || !d || d.lat == null) { S.paso = 'menu'; decir('No logré ubicar ese lugar en el mapa. Escribe un lugar conocido cercano (centro comercial, urbanización o avenida principal).', [['menu', 'Menú principal']]); return; }
-    return cotizar(o, d).then(function (q) { S.paso = 'menu'; S.b = {}; decir(textoCotizacion(o, d, q), [['pedir', 'Pedir unidad'], ['menu', 'Menú principal']], tarjetaDe(o, d, q)); });
+    if (!o || o.lat == null || !d || d.lat == null) { S.paso = 'menu'; decir('No logré ubicar ese lugar en el mapa. Escribe un lugar conocido cercano (centro comercial, urbanización o avenida principal).'); return; }
+    return cotizar(o, d).then(function (q) { S.paso = 'cotizado'; S.b = { dir: o, dest: d }; decir(textoCotizacion(o, d, q) + '\n¿Te envío una unidad?', null, tarjetaDe(o, d, q)); });
   }
   function escoger() { var a = REFERENCIAS.slice().sort(function () { return Math.random() - 0.5; }); return [a[0], a[1]]; }
 
@@ -309,20 +352,24 @@
         if (S.paso === 'dest') { S.b.dest = lugar; return siguiente(); }
         S.b.dir = lugar; if (!S.paso || S.paso === 'menu') S.ej = escoger(); return siguiente();
       }
-      if ((!S.paso || S.paso === 'menu') && soloSaludo(txt)) { S.paso = 'menu'; decir(bienvenida(), MENU); return; }
-      if (necesitaIA(txt)) return leerConIA(txt).then(function (j) { if (j && (!S.paso || S.paso === 'menu')) S.ej = escoger(); return aplicarIA(j); });
-      if (S.paso === 'dir') return ubicar('dir', txt, siguiente);
-      if (S.paso === 'ref') { S.b.ref = txt; return siguiente(); }
-      if (S.paso === 'dest') return ubicar('dest', txt, siguiente);
-      if (S.paso === 'cot_o') return ubicar('dir', txt, seguirCotizar);
-      if (S.paso === 'cot_d') return ubicar('dest', txt, seguirCotizar);
-      var r = S.mensajes[ultimoRobotIdx()]; decir('Por favor, elige una de las opciones.', (r && r.botones) || MENU);
+      if (S.paso === 'cotizado') {   // después de cotizar: "sí" = pedir esa carrera
+        if (SI.test(norm(txt))) { S.ej = escoger(); S.paso = 'ref'; return siguiente(); }
+        S.paso = 'menu'; S.b = {};
+      }
+      return leerConIA(txt).then(function (j) {
+        if (j && j.intencion === 'cotizar' && (S.paso === 'cot_o' || S.paso === 'cot_d') && !j.cot_destino) {   // respondió la pregunta de cotizar
+          var lugar = j.sector || j.destino || j.cot_origen; if (!lugar) return noEntendi();
+          return ubicar(S.paso === 'cot_o' ? 'dir' : 'dest', [lugar, j.detalle].filter(Boolean).join(', '), seguirCotizar);
+        }
+        if (j && j.intencion === 'pedir' && (S.paso === 'cot_o' || S.paso === 'cot_d')) S.paso = 'menu';
+        return aplicarIA(j);
+      });
     }));
   }
 
   // ---------- Entrar ----------
   function nuevoEstado() { return { mensajes: [], paso: 'menu', b: {}, cot: {}, ej: escoger(), opc: null }; }
-  function empezar() { S = S || nuevoEstado(); if (!S.mensajes.length) { decir(bienvenida(), MENU); listo(); } else pintarTodo(); }
+  function empezar() { S = S || nuevoEstado(); if (!S.mensajes.length) { decir(bienvenida()); listo(); } else pintarTodo(); }
   function iniciar() {
     servidor().then(function () {
       var q = new URLSearchParams(location.search); C = q.get('c');
