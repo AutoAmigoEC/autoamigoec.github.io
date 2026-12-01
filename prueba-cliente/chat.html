@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>AutoAmigo · Chat</title>
+<meta name="theme-color" content="#0A0F3C">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A0F3C;--rojo:#E5252A;--azul:#1570EF;--texto:#101828;--gris:#667085;--linea:#E4E7EC;--fondo:#F2F3F7}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--fondo);font-family:Inter,system-ui,sans-serif;color:var(--texto)}
+  body{display:flex;flex-direction:column;height:100svh}
+  /* Encabezado */
+  .cab{flex:none;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;display:flex;align-items:center;gap:12px}
+  .cab .av{width:42px;height:42px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;color:var(--navy);font-size:14px;letter-spacing:-.3px}
+  .cab .av span{color:var(--rojo)}
+  .cab b{display:block;font-size:17px;font-weight:800}.cab b span{color:var(--rojo)}
+  .cab small{display:block;color:#C9CDE6;font-size:12.5px;margin-top:1px}
+  .prueba{margin-left:auto;background:rgba(255,255,255,.14);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700}
+  /* Mensajes */
+  .msgs{flex:1;overflow-y:auto;padding:16px 12px 8px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+  .dia{align-self:center;background:#fff;color:var(--gris);font-size:12px;font-weight:600;border-radius:8px;padding:4px 10px;margin:6px 0;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .m{max-width:82%;padding:10px 13px 6px;border-radius:18px;font-size:15.5px;line-height:1.38;position:relative;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .m .h{display:block;text-align:right;font-size:11px;margin-top:3px;opacity:.6}
+  .m.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
+  .m.cli{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:6px}
+  .m.cli .h{opacity:.7}
+  .chips{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%}
+  .chips button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+  .tarj{align-self:flex-start;width:min(300px,86%);background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 8px rgba(16,24,40,.08);display:flex;flex-direction:column;gap:10px}
+  .tarj .ruta{display:flex;flex-direction:column;gap:8px;position:relative;padding-left:22px}
+  .tarj .ruta::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;border-left:2px dotted #98A2B3}
+  .tarj .p{position:relative}.tarj .p::before{content:"";position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:#000}
+  .tarj .p.d::before{border-radius:3px;transform:rotate(45deg);width:10px;height:10px;left:-20px;top:5px}
+  .tarj .p b{display:block;font-size:14.5px}.tarj .p small{color:var(--gris);font-size:12.5px}
+  .tarj .pre{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #EEF0F4;padding-top:10px}
+  .tarj .pre small{color:var(--gris);font-size:12.5px}.tarj .pre b{font-size:24px;font-weight:800}
+  .tarj .si{border:0;background:var(--navy);color:#fff;border-radius:14px;height:46px;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}
+  .tarj.ok{border:2px solid #12B76A}.tarj .okt{color:#067647;font-weight:800;font-size:14px}
+  .escribe{align-self:flex-start;background:#fff;border-radius:18px;border-bottom-left-radius:6px;padding:12px 14px;display:flex;gap:4px}
+  .escribe i{width:7px;height:7px;border-radius:50%;background:#98A2B3;animation:pt 1s infinite}
+  .escribe i:nth-child(2){animation-delay:.15s}.escribe i:nth-child(3){animation-delay:.3s}
+  @keyframes pt{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+  /* Escribir */
+  .pie{flex:none;background:#fff;border-top:1px solid var(--linea);padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;align-items:flex-end;gap:8px}
+  .pie button.ub{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#F2F4F7;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .pie button.ub.on{background:#E6EEFF}
+  .pie textarea{flex:1;min-height:44px;max-height:120px;border:1px solid var(--linea);border-radius:22px;padding:11px 16px;font:inherit;font-size:16px;resize:none;outline:none;line-height:1.3;background:#F9FAFB}
+  .pie button.env{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--navy);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .pie button.env:disabled{opacity:.4}
+  .aviso{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);background:#101828;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;z-index:9;max-width:90%;text-align:center}
+  .error{margin:auto;max-width:300px;text-align:center;color:var(--gris);padding:24px}
+</style>
+</head>
+<body>
+  <div class="cab">
+    <div class="av">A<span>A</span></div>
+    <div><b>Auto<span>Amigo</span></b><small id="est">Asistente · responde al instante</small></div>
+    <span class="prueba">PRUEBA</span>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="pie">
+    <button class="ub" id="ub" aria-label="Compartir mi ubicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0A0F3C"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10.2a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg></button>
+    <textarea id="txt" rows="1" placeholder="Escribe tu mensaje…" autocomplete="off"></textarea>
+    <button class="env" id="env" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M3.4 20.4 21 12 3.4 3.6 3 10l12 2-12 2z"/></svg></button>
+  </div>
+<script>
+/* AutoAmigo · Chat web para pedir carreras (PRUEBA).
+ * El link es personal (chat.html?c=CODIGO): la conversación vive en el servidor, así que no se borra
+ * aunque el cliente cierre todo o borre el historial. Al volver por el mismo link aparece completa. */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var SRV = null, C = null, YO = null, ocupado = false, ultimoDia = '';
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hora(t) { var d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function diaTxt(t) { var d = new Date(t), h = new Date(), ay = new Date(); ay.setDate(h.getDate() - 1);
+    return d.toDateString() === h.toDateString() ? 'Hoy' : d.toDateString() === ay.toDateString() ? 'Ayer' : d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long' }); }
+  function aviso(t) { var a = document.createElement('div'); a.className = 'aviso'; a.textContent = t; document.body.appendChild(a); setTimeout(function () { a.remove(); }, 3200); }
+  function abajo() { var m = $('#msgs'); m.scrollTop = m.scrollHeight; }
+  function servidor() { if (SRV) return Promise.resolve(SRV); return fetch('../app/servidor.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { SRV = String(j.url || '').replace(/\/+$/, ''); return SRV; }); }
+  function llamar(ruta, cuerpo) {
+    return servidor().then(function (u) { return fetch(u + '/chat/' + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo || {}) }); })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'No se pudo.'); return j; });
+  }
+
+  function pintar(m) {
+    var cont = $('#msgs'), d = diaTxt(m.t);
+    if (d !== ultimoDia) { ultimoDia = d; var s = document.createElement('div'); s.className = 'dia'; s.textContent = d; cont.appendChild(s); }
+    var b = document.createElement('div'); b.className = 'm ' + (m.de === 'cliente' ? 'cli' : 'bot');
+    b.innerHTML = esc(m.texto) + '<span class="h">' + hora(m.t) + '</span>'; cont.appendChild(b);
+    if (m.tarjeta) cont.appendChild(tarjeta(m.tarjeta));
+    if (m.opciones && m.opciones.length) {
+      var ch = document.createElement('div'); ch.className = 'chips';
+      ch.innerHTML = m.opciones.map(function (o) { return '<button>' + esc(o) + '</button>'; }).join('');
+      ch.addEventListener('click', function (e) { var bt = e.target.closest('button'); if (bt && !ocupado) { ch.remove(); enviar(bt.textContent); } });
+      cont.appendChild(ch);
+    }
+  }
+  function tarjeta(t) {
+    var el = document.createElement('div'); el.className = 'tarj' + (t.tipo === 'pedido' ? ' ok' : '');
+    el.innerHTML = (t.tipo === 'pedido' ? '<div class="okt">✓ Carrera pedida (prueba)</div>' : '') +
+      '<div class="ruta"><div class="p"><b>' + esc(t.o) + '</b>' + (t.od ? '<small>' + esc(t.od) + '</small>' : '') + '</div>' +
+      '<div class="p d"><b>' + esc(t.d) + '</b>' + (t.dd ? '<small>' + esc(t.dd) + '</small>' : '') + '</div></div>' +
+      '<div class="pre"><small>' + (t.km != null ? t.km + ' km · ' + t.min + ' min<br>' : '') + 'Taxímetro · efectivo</small><b>' + esc(t.precio) + '</b></div>' +
+      (t.tipo === 'cotizacion' ? '<button class="si">Confirmar carrera</button>' : '');
+    var bt = el.querySelector('.si'); if (bt) bt.onclick = function () { if (!ocupado) { bt.disabled = true; enviar('Sí, confirmo'); } };
+    return el;
+  }
+  function escribiendo(si) { var e = $('#escr'); if (si && !e) { e = document.createElement('div'); e.id = 'escr'; e.className = 'escribe'; e.innerHTML = '<i></i><i></i><i></i>'; $('#msgs').appendChild(e); abajo(); } if (!si && e) e.remove(); }
+
+  function enviar(texto) {
+    texto = String(texto || '').trim(); if (!texto || ocupado) return;
+    ocupado = true; $('#env').disabled = true;
+    document.querySelectorAll('.chips').forEach(function (c) { c.remove(); });
+    pintar({ de: 'cliente', t: Date.now(), texto: texto }); abajo(); escribiendo(true);
+    llamar('enviar', { c: C, texto: texto, yo: YO }).then(function (j) {
+      escribiendo(false); j.mensajes.filter(function (m) { return m.de === 'bot'; }).forEach(pintar); abajo();
+    }).catch(function (e) { escribiendo(false); aviso(/fetch|network/i.test(e.message) ? 'Sin internet. Intenta otra vez.' : e.message); })
+      .then(function () { ocupado = false; $('#env').disabled = false; });
+  }
+
+  // Entrar: con el link personal se carga la conversación; sin link se crea uno nuevo y queda en la barra (y guardado)
+  function iniciar() {
+    var q = new URLSearchParams(location.search); C = q.get('c');
+    if (!C) { try { C = localStorage.getItem('aa_chat'); } catch (e) { } }
+    var p = C ? llamar('leer', { c: C }) : llamar('nuevo').then(function (j) { C = j.c; return llamar('leer', { c: C }); });
+    p.then(function (j) {
+      try { localStorage.setItem('aa_chat', C); } catch (e) { }
+      if (q.get('c') !== C) history.replaceState(null, '', location.pathname + '?c=' + C);
+      j.mensajes.forEach(pintar); abajo();
+    }).catch(function (e) {
+      $('#msgs').innerHTML = '<div class="error">No se pudo abrir el chat.<br>' + esc(e.message) + '</div>';
+      if (/no existe|no válido/i.test(e.message)) { try { localStorage.removeItem('aa_chat'); } catch (er) { } }
+    });
+  }
+
+  $('#env').onclick = function () { var t = $('#txt'); enviar(t.value); t.value = ''; t.style.height = ''; t.focus(); };
+  $('#txt').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#env').click(); } });
+  $('#txt').addEventListener('input', function () { this.style.height = ''; this.style.height = Math.min(120, this.scrollHeight) + 'px'; });
+  $('#ub').onclick = function () {
+    if (!navigator.geolocation) { aviso('Tu teléfono no permite compartir la ubicación aquí.'); return; }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      YO = { lat: p.coords.latitude, lng: p.coords.longitude }; $('#ub').classList.add('on');
+      enviar('Estoy en mi ubicación actual');
+    }, function () { aviso('Activa el permiso de ubicación para compartirla.'); }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+  iniciar();
+})();
+</script>
+</body>
+</html>

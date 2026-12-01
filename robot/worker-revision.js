@@ -37,6 +37,10 @@ export default {
       if (url.pathname.endsWith('/cliente/registro')) return json(await clienteRegistro(req, await req.json(), env));
       if (url.pathname.endsWith('/cliente/estado')) return json(await clienteEstado(await req.json(), env));
       if (url.pathname.endsWith('/cliente/intento')) return json(await clienteIntento(await req.json(), env));
+      // Chat web para pedir carreras (link personal; no necesita cuenta)
+      if (url.pathname.endsWith('/chat/nuevo')) return json(await chatNuevo(req, env));
+      if (url.pathname.endsWith('/chat/leer')) return json(await chatLeer(await req.json(), env));
+      if (url.pathname.endsWith('/chat/enviar')) return json(await chatEnviar(req, await req.json(), env));
       // Panel (solo administradores): restringir personas y ver la lista
       if (url.pathname.endsWith('/restringir')) return json(await restringir(await verificarAdmin(req, env), await req.json(), env));
       if (url.pathname.endsWith('/restringidos')) { await verificarAdmin(req, env); return json(await listaRestringidos(env)); }
@@ -777,3 +781,230 @@ function cors() { return { 'access-control-allow-origin': '*', 'access-control-a
 function json(o, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'content-type': 'application/json' }, cors()) }); }
 
 export { decidir, diaEcuador };   // para las pruebas
+
+
+// =====================================================================================================
+// ---------------- Chat web para pedir carreras (prueba) ----------------
+// Cada cliente tiene un link personal (chat.html?c=CODIGO). La conversación se guarda en Firebase
+// (chatbot/<codigo>), así no se borra aunque cierre todo: al volver por el mismo link aparece completa.
+// El bot entiende con Gemini (plan gratis en la prueba) y busca direcciones con NUESTRO paquete de lugares
+// (mapas/paquetes/<pais>, armado desde OpenStreetMap) + la libreta de lugares; solo si no encuentra nada
+// pregunta al buscador público. En la PRUEBA la carrera NO se manda a los conductores: queda en chatbotPruebas.
+// =====================================================================================================
+const CHAT_WEB = 'https://autoamigoec.github.io';
+const CHAT_PAIS = 'ec';
+const CHAT_MAX_DIA = 80;               // mensajes por chat al día (para no gastar el plan gratis)
+const CHAT_CENTRO = { lat: -2.170, lng: -79.922 };   // Guayaquil: se prefieren lugares cerca de aquí si no hay ubicación
+const CFG_DEF = { arranqueC: 50, kmC: 50, minimaC: 250 };
+
+function codigoChat() { const a = new Uint8Array(18); crypto.getRandomValues(a); return b64urlBytes(a); }
+function codigoValido(c) { return typeof c === 'string' && /^[A-Za-z0-9_-]{20,30}$/.test(c); }
+
+async function chatNuevo(req, env) {
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  const dia = diaEcuador(Date.now()), k = 'chatbotLimite/' + dia + '/' + (await huella('ip|' + ip));
+  const n = (await db(env, 'GET', k)) || 0;
+  if (n >= 30) throw new Error('Demasiados chats nuevos hoy desde esta conexión.');
+  await db(env, 'PUT', k, n + 1);
+  const c = codigoChat(), t = Date.now();
+  const saludo = { de: 'bot', t, texto: '¡Hola! 👋 Soy el asistente de AutoAmigo. Dime desde dónde te recogemos y a dónde vas, y te pido tu unidad.' };
+  await db(env, 'PUT', 'chatbot/' + c, { creado: t, mensajes: { [clave(t)]: saludo } });
+  return { ok: true, c };
+}
+
+async function chatLeer(b, env) {
+  if (!codigoValido(b.c)) throw new Error('Link no válido.');
+  const ch = await db(env, 'GET', 'chatbot/' + b.c);
+  if (!ch) throw new Error('Este chat no existe.');
+  return { ok: true, mensajes: ordenar(ch.mensajes) };
+}
+function ordenar(m) { return Object.keys(m || {}).map(k => Object.assign({ id: k }, m[k])).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1)); }
+
+async function chatEnviar(req, b, env) {
+  if (!codigoValido(b.c)) throw new Error('Link no válido.');
+  const texto = String(b.texto || '').trim().slice(0, 500);
+  if (!texto) throw new Error('Escribe un mensaje.');
+  const ruta = 'chatbot/' + b.c, ch = await db(env, 'GET', ruta);
+  if (!ch) throw new Error('Este chat no existe.');
+  const dia = diaEcuador(Date.now()), cont = (ch.limite && ch.limite.dia === dia) ? ch.limite.n : 0;
+  if (cont >= CHAT_MAX_DIA) throw new Error('Llegaste al límite de mensajes de hoy en la prueba.');
+  const t = Date.now(), nuevos = {};
+  const yo = b.yo && isFinite(b.yo.lat) && isFinite(b.yo.lng) ? { lat: +b.yo.lat, lng: +b.yo.lng } : (ch.yo || null);
+  nuevos[clave(t)] = { de: 'cliente', t, texto };
+  const historial = ordenar(ch.mensajes).concat([{ de: 'cliente', t, texto }]).slice(-24);
+  const estado = Object.assign({ lugares: {} }, ch.estado || {});
+  let resp;
+  try { resp = await conversar(env, historial, estado, yo, b.c); }
+  catch (e) { resp = { texto: 'Perdón, tuve un problema para entenderte. ¿Me lo repites, por favor?', error: String(e && e.message || e) }; }
+  const tb = Date.now() + 1, mb = { de: 'bot', t: tb, texto: resp.texto };
+  // Botones de opciones solo cuando el bot de verdad está preguntando cuál de ellas (las nombra en su mensaje)
+  if (resp.opciones && resp.opciones.length > 1) {
+    const tn = normTxt(resp.texto), nombradas = resp.opciones.filter(o => tn.includes(normTxt(o.split(' · ')[0]).split(' ').slice(0, 3).join(' ')));
+    if (nombradas.length >= 2) mb.opciones = resp.opciones;
+  }
+  if (resp.tarjeta) mb.tarjeta = resp.tarjeta;
+  nuevos[clave(tb)] = mb;
+  const up = {};
+  Object.keys(nuevos).forEach(k => { up[ruta + '/mensajes/' + k] = nuevos[k]; });
+  up[ruta + '/estado'] = estado; up[ruta + '/limite'] = { dia, n: cont + 1 };
+  if (yo) up[ruta + '/yo'] = yo;
+  await db(env, 'PATCH', '', up);
+  return { ok: true, mensajes: Object.keys(nuevos).map(k => Object.assign({ id: k }, nuevos[k])) };
+}
+
+// ---------- El bot: Gemini con herramientas (buscar lugar, cotizar, pedir) ----------
+const INSTRUCCIONES_BOT =
+  'Eres el asistente de AutoAmigo, una empresa de taxis de Ecuador. Hablas en español de Ecuador, amable, corto y claro (máximo 2 o 3 frases).\n' +
+  'Tu trabajo: ayudar al cliente a pedir un taxi. Necesitas el lugar de RECOGIDA y el DESTINO.\n' +
+  'Reglas:\n' +
+  '- Para cada lugar que diga el cliente, usa buscar_lugar. Si hay varias opciones parecidas, pregunta cuál es (muestra 2 a 4 opciones con su zona). Si hay una clara, úsala.\n' +
+  '- Si el cliente dice "aquí", "donde estoy" o "mi ubicación", usa mi_ubicacion.\n' +
+  '- Cuando tengas recogida y destino confirmados, usa cotizar y muéstrale el precio estimado; pregunta si confirma.\n' +
+  '- Solo cuando el cliente confirme claramente (sí, dale, confirmo), usa pedir_carrera.\n' +
+  '- Pregunta una referencia para encontrarlo (ej. "casa blanca, garita 2") si no la dio, pero no es obligatoria.\n' +
+  '- No inventes lugares ni precios: usa solo lo que te devuelven las herramientas. El precio es estimado: se paga lo que marque el taxímetro, en efectivo.\n' +
+  '- Si no entiendes o el cliente pide hablar con una persona, dile que la central lo atiende al número de AutoAmigo.\n' +
+  '- No hables de otros temas que no sean los viajes de AutoAmigo.';
+const HERRAMIENTAS = [{ functionDeclarations: [
+  { name: 'buscar_lugar', description: 'Busca un lugar (dirección, ciudadela, centro comercial, calle, etc.) en Ecuador. Devuelve opciones con id.',
+    parameters: { type: 'OBJECT', properties: { texto: { type: 'STRING', description: 'lo que dijo el cliente, ej. "riocentro ceibos"' } }, required: ['texto'] } },
+  { name: 'mi_ubicacion', description: 'Devuelve la ubicación actual del cliente (si la compartió) como lugar con id.', parameters: { type: 'OBJECT', properties: {} } },
+  { name: 'cotizar', description: 'Calcula distancia, tiempo y precio estimado entre dos lugares (ids de buscar_lugar o mi_ubicacion).',
+    parameters: { type: 'OBJECT', properties: { recogida_id: { type: 'STRING' }, destino_id: { type: 'STRING' } }, required: ['recogida_id', 'destino_id'] } },
+  { name: 'pedir_carrera', description: 'Pide la carrera. Solo después de que el cliente confirmó el precio.',
+    parameters: { type: 'OBJECT', properties: { recogida_id: { type: 'STRING' }, destino_id: { type: 'STRING' }, referencia: { type: 'STRING' } }, required: ['recogida_id', 'destino_id'] } }
+] }];
+
+async function conversar(env, historial, estado, yo, codigo) {
+  if (!env.GEMINI_KEY) throw new Error('sin clave');
+  const modelo = env.CHAT_MODEL || env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+  const contenidos = historial.map(m => ({ role: m.de === 'cliente' ? 'user' : 'model', parts: [{ text: m.texto }] }));
+  let opciones = null, tarjeta = null;
+  for (let vuelta = 0; vuelta < 5; vuelta++) {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: INSTRUCCIONES_BOT }] }, contents: contenidos, tools: HERRAMIENTAS, generationConfig: { temperature: 0.3 } })
+    });
+    if (!r.ok) throw new Error('gemini ' + r.status);
+    const j = await r.json(), partes = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    const llamadas = partes.filter(p => p.functionCall);
+    if (!llamadas.length) {
+      const txt = partes.map(p => p.text || '').join('').trim() || '¿Me repites, por favor?';
+      return { texto: txt, opciones, tarjeta };
+    }
+    contenidos.push({ role: 'model', parts: partes });
+    const respuestas = [];
+    for (const p of llamadas) {
+      const f = p.functionCall, a = f.args || {};
+      let res;
+      try {
+        if (f.name === 'buscar_lugar') {
+          const lista = await buscarLugar(env, String(a.texto || ''), yo);
+          lista.forEach(x => { estado.lugares[x.id] = x; });
+          res = { opciones: lista.map(x => ({ id: x.id, nombre: x.nombre, zona: x.detalle })) };
+          opciones = lista.length > 1 ? lista.slice(0, 4).map(x => x.nombre + (x.detalle ? ' · ' + x.detalle : '')) : null;
+        } else if (f.name === 'mi_ubicacion') {
+          if (!yo) res = { error: 'El cliente no compartió su ubicación. Pídele que toque el botón de ubicación o que escriba dónde está.' };
+          else { const x = { id: 'yo', nombre: 'Tu ubicación actual', detalle: '', lat: yo.lat, lng: yo.lng }; estado.lugares.yo = x; res = { id: 'yo', nombre: x.nombre }; }
+        } else if (f.name === 'cotizar') {
+          const o = estado.lugares[a.recogida_id], d = estado.lugares[a.destino_id];
+          if (!o || !d) res = { error: 'id de lugar no válido' };
+          else { const q = await cotizarViaje(env, o, d); estado.cotizacion = { o: a.recogida_id, d: a.destino_id, km: q.km, min: q.min, precioC: q.precioC };
+            res = { km: q.km, minutos: q.min, precio_estimado: '$' + (q.precioC / 100).toFixed(2) };
+            tarjeta = { tipo: 'cotizacion', o: o.nombre, od: o.detalle || '', d: d.nombre, dd: d.detalle || '', km: q.km, min: q.min, precio: '$' + (q.precioC / 100).toFixed(2) }; opciones = null; }
+        } else if (f.name === 'pedir_carrera') {
+          const o = estado.lugares[a.recogida_id], d = estado.lugares[a.destino_id];
+          if (!o || !d) res = { error: 'id de lugar no válido' };
+          else { const q = estado.cotizacion && estado.cotizacion.o === a.recogida_id && estado.cotizacion.d === a.destino_id ? estado.cotizacion : await cotizarViaje(env, o, d);
+            const idc = clave(Date.now());
+            await db(env, 'PUT', 'chatbotPruebas/' + idc, { chat: codigo, t: Date.now(), o: { nombre: o.nombre, detalle: o.detalle || '', lat: o.lat, lng: o.lng }, d: { nombre: d.nombre, detalle: d.detalle || '', lat: d.lat, lng: d.lng }, referencia: String(a.referencia || '').slice(0, 200), km: q.km, precioC: q.precioC, estado: 'prueba' });
+            await guardarEnLibreta(env, [o, d]);
+            estado.carrera = idc;
+            res = { ok: true, aviso: 'ES UNA PRUEBA: la carrera quedó guardada pero NO se envía a conductores. Díselo al cliente.' };
+            tarjeta = { tipo: 'pedido', o: o.nombre, d: d.nombre, precio: '$' + (q.precioC / 100).toFixed(2) }; opciones = null; }
+        } else res = { error: 'herramienta desconocida' };
+      } catch (e) { res = { error: String(e && e.message || e) }; }
+      respuestas.push({ functionResponse: { name: f.name, response: res } });
+    }
+    contenidos.push({ role: 'user', parts: respuestas });
+  }
+  return { texto: 'Perdón, me enredé. ¿Me dices otra vez desde dónde y a dónde vas?' };
+}
+
+// ---------- Buscar lugares: libreta propia -> paquete propio (OpenStreetMap) -> buscador público ----------
+function normTxt(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+const VACIAS = new Set(['el', 'la', 'los', 'las', 'de', 'del', 'en', 'al', 'y', 'a', 'por', 'calle', 'av', 'avenida', 'cdla', 'ciudadela', 'centro', 'comercial', 'cc']);
+async function paqueteDe(pref) {
+  const r = await fetch(CHAT_WEB + '/mapas/paquetes/' + CHAT_PAIS + '/' + pref + '.json', { cf: { cacheTtl: 86400, cacheEverything: true } });
+  return r.ok ? r.json() : [];
+}
+async function buscarLugar(env, texto, yo) {
+  const q = normTxt(texto), palabras = q.split(' ').filter(w => w.length >= 2), utiles = palabras.filter(w => !VACIAS.has(w));
+  const usar = (utiles.length ? utiles : palabras);
+  if (!usar.length) return [];
+  const centro = yo || CHAT_CENTRO, hall = new Map();
+  const puntuar = (nombre, zona, ciudad, lat, lng, extra) => {
+    const nn = normTxt(nombre).split(' '), zz = normTxt(zona + ' ' + ciudad).split(' ');
+    let p = 0;
+    usar.forEach(w => { if (nn.some(x => x === w)) p += 3; else if (nn.some(x => x.startsWith(w))) p += 2; else if (zz.some(x => x.startsWith(w))) p += 1.2; });
+    if (p < usar.length * 1.5) return -1;
+    const dk = km(centro.lat, centro.lng, lat, lng);
+    return p + extra - Math.min(3, dk / 15);
+  };
+  // 1) Libreta propia (lugares ya usados por clientes y la central)
+  try {
+    const lib = (await db(env, 'GET', 'libretaLugares')) || {};
+    Object.keys(lib).forEach(k => { const x = lib[k]; const s = puntuar(x.nombre, x.detalle || '', '', x.lat, x.lng, 1.5 + Math.min(1, (x.usos || 0) / 10));
+      if (s > 0) hall.set('L' + k, { id: 'L' + k, nombre: x.nombre, detalle: x.detalle || '', lat: x.lat, lng: x.lng, s }); });
+  } catch (e) { }
+  // 2) Paquete propio de OpenStreetMap (solo baja el archivito de la palabra más larga)
+  try {
+    const clave2 = usar.slice().sort((a, b) => b.length - a.length)[0].slice(0, 2);
+    const filas = await paqueteDe(clave2);
+    for (const f of filas) {
+      const [nombre, lat, lng, tipo, zona, ciudad] = f;
+      const bonus = /^(ciudad|aeropuerto|sector|barrio)/.test(tipo) ? 0.6 : (tipo === 'calle' ? -0.3 : 0.3);
+      const s = puntuar(nombre, zona, ciudad, lat, lng, bonus);
+      if (s > 0) { const id = 'P' + lat.toFixed(5) + ',' + lng.toFixed(5); const det = [zona, ciudad].filter(Boolean).join(', ');
+        if (!hall.has(id) || hall.get(id).s < s) hall.set(id, { id, nombre, detalle: det, lat, lng, s }); }
+    }
+  } catch (e) { }
+  let lista = Array.from(hall.values()).sort((a, b) => b.s - a.s);
+  // quita repetidos con el mismo nombre muy cerca
+  const fuera = []; lista.forEach(x => { if (!fuera.some(y => normTxt(y.nombre) === normTxt(x.nombre) && km(y.lat, y.lng, x.lat, x.lng) < 1.5)) fuera.push(x); });
+  lista = fuera.slice(0, 5);
+  // 3) Solo si no encontramos nada: buscador público gratuito
+  if (!lista.length) {
+    try {
+      const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&countrycodes=' + CHAT_PAIS + '&accept-language=es&q=' + encodeURIComponent(texto);
+      const r = await fetch(u, { headers: { 'user-agent': 'AutoAmigo/1.0 (autoamigoec.github.io)' } });
+      const j = r.ok ? await r.json() : [];
+      lista = j.map(x => { const lat = +x.lat, lng = +x.lon, partes = String(x.display_name || '').split(','); return { id: 'P' + lat.toFixed(5) + ',' + lng.toFixed(5), nombre: partes[0].trim(), detalle: partes.slice(1, 3).join(',').trim(), lat, lng }; });
+    } catch (e) { }
+  }
+  return lista.map(x => ({ id: x.id, nombre: x.nombre, detalle: x.detalle, lat: x.lat, lng: x.lng }));
+}
+async function guardarEnLibreta(env, lugares) {
+  for (const x of lugares) {
+    if (!x || x.id === 'yo') continue;
+    const k = (await huella('lib|' + normTxt(x.nombre) + '|' + x.lat.toFixed(4) + ',' + x.lng.toFixed(4)));
+    const prev = await db(env, 'GET', 'libretaLugares/' + k);
+    await db(env, 'PUT', 'libretaLugares/' + k, { nombre: x.nombre, detalle: x.detalle || '', lat: x.lat, lng: x.lng, usos: ((prev && prev.usos) || 0) + 1, t: Date.now() });
+  }
+}
+function km(a, b, c, d) { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(x)); }
+
+async function cotizarViaje(env, o, d) {
+  let kmR = null, min = null;
+  try {
+    const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + o.lng + ',' + o.lat + ';' + d.lng + ',' + d.lat + '?overview=false', { headers: { 'user-agent': 'AutoAmigo/1.0' } });
+    const j = r.ok ? await r.json() : null;
+    if (j && j.routes && j.routes[0]) { kmR = j.routes[0].distance / 1000; min = Math.round(j.routes[0].duration / 60); }
+  } catch (e) { }
+  if (kmR == null) { kmR = km(o.lat, o.lng, d.lat, d.lng) * 1.3; min = Math.round(kmR / 0.42); }
+  let cfg = {};
+  try { cfg = (await db(env, 'GET', 'config')) || {}; } catch (e) { }
+  const n = k => (isFinite(+cfg[k]) && cfg[k] !== null && cfg[k] !== '' ? +cfg[k] : CFG_DEF[k]);
+  const precioC = Math.max(n('minimaC'), n('arranqueC') + Math.floor(kmR * 10) * Math.round(n('kmC') / 10));
+  return { km: Math.round(kmR * 10) / 10, min: Math.max(1, min), precioC };
+}

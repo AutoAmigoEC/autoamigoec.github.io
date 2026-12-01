@@ -105,11 +105,12 @@ def main():
     h.apply_file(pbf, locations=True, idx='flex_mem')
     for (nombre, _, _), (sl, sg, n) in h.calles.items():
         h.puntos.append((nombre, sl / n, sg / n, 'calle'))
-    ciudades = Rejilla([l for l in h.lugares if l[4] in ('city', 'town', 'village')], 0.25)
-    barrios = Rejilla([l for l in h.lugares if l[4] in ('suburb', 'quarter', 'neighbourhood', 'locality', 'hamlet')], 0.05)
+    ciudades = Rejilla([l for l in h.lugares if l[4] in ('city', 'town')], 0.3)          # primero ciudades de verdad
+    pueblos = Rejilla([l for l in h.lugares if l[4] == 'village'], 0.1)                  # si no hay ciudad cerca, el pueblo
+    barrios = Rejilla([l for l in h.lugares if l[4] in ('suburb', 'quarter', 'neighbourhood')], 0.05)
     vistos = set(); cubos = {}
     for nombre, lat, lng, tipo in h.puntos:
-        ci = ciudades.cerca(lat, lng, 25); ba = barrios.cerca(lat, lng, 4)
+        ci = ciudades.cerca(lat, lng, 30) or pueblos.cerca(lat, lng, 8); ba = barrios.cerca(lat, lng, 3)
         ciudad = ci[0] if ci else ''; zona = ba[0] if ba and ba[0] != nombre else ''
         clave = (norm(nombre), round(lat, 3), round(lng, 3))
         if clave in vistos: continue
