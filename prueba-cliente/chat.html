@@ -68,6 +68,7 @@
     <textarea id="txt" rows="1" placeholder="Escribe tu mensaje…" autocomplete="off"></textarea>
     <button class="env" id="env" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M3.4 20.4 21 12 3.4 3.6 3 10l12 2-12 2z"/></svg></button>
   </div>
+<script src="motor-lugares.js?v=2"></script>
 <script>
 /* AutoAmigo · Chat web para pedir carreras (PRUEBA) — robot COMBINADO aprobado por el dueño:
  * botones para casi todo y la inteligencia artificial SOLO cuando el cliente escribe libre (lee los datos y devuelve JSON).
@@ -168,28 +169,15 @@
 
   // ---------- Lugares: NUESTRO paquete de Ecuador ----------
   var VAC = { el: 1, la: 1, los: 1, las: 1, de: 1, del: 1, en: 1, al: 1, y: 1, a: 1, por: 1, calle: 1, av: 1, avenida: 1, cdla: 1, ciudadela: 1, centro: 1, comercial: 1, cc: 1, quiero: 1, ir: 1, voy: 1, estoy: 1, llevame: 1, porfa: 1, favor: 1, un: 1, una: 1, taxi: 1, carrera: 1, hasta: 1, hacia: 1, desde: 1, mz: 1, manzana: 1, solar: 1, villa: 1, etapa: 1 };
-  function buscar(texto) {
-    var todo = norm(texto).split(' '), nums = todo.filter(function (w) { return /^\d{1,2}$/.test(w); }).slice(0, 2);
-    var ws = todo.filter(function (w) { return w.length >= 2 && !VAC[w] && !/^\d+$/.test(w); });
-    if (!ws.length) return Promise.resolve([]);
-    var larga = ws.slice().sort(function (a, b) { return b.length - a.length; })[0];
-    return fetch('../mapas/paquetes/ec/' + larga.slice(0, 2) + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }).then(function (filas) {
-      var c = YO || { lat: -2.170, lng: -79.922 }, out = [];
-      filas.forEach(function (f) {
-        var nn = norm(f[0]).split(' '), zz = norm(f[4] + ' ' + f[5]).split(' '), p = 0;
-        ws.forEach(function (w) { if (nn.indexOf(w) >= 0) p += 3; else if (nn.some(function (x) { return x.indexOf(w) === 0; })) p += 2; else if (zz.some(function (x) { return x.indexOf(w) === 0; })) p += 1.2; });
-        if (p < ws.length * 1.5) return;
-        nums.forEach(function (d) { if (nn.indexOf(d) >= 0) p += 2.5; else if (nn.some(function (x) { return /^\d+$/.test(x); })) p -= 1; });
-        if (ws.some(function (w) { return f[3].indexOf(w) >= 0; })) p += 1.5;
-        if (/parking|parqueadero/.test(f[3])) p -= 1.5;
-        p -= Math.min(1.2, Math.max(0, nn.length - ws.length - nums.length) * 0.2);
-        p += (/^(ciudad|aeropuerto|sector|barrio)/.test(f[3]) ? 0.6 : f[3] === 'calle' ? -0.3 : 0.3) - Math.min(3, kmE(c.lat, c.lng, f[1], f[2]) / 15);
-        out.push({ nombre: f[0], detalle: [f[4], f[5]].filter(Boolean).join(', '), lat: f[1], lng: f[2], s: p });
-      });
-      out.sort(function (a, b) { return b.s - a.s; });
-      var u = []; out.forEach(function (x) { if (!u.some(function (y) { return norm(y.nombre) === norm(x.nombre) && kmE(y.lat, y.lng, x.lat, x.lng) < 1.5; })) u.push(x); });
-      return u.slice(0, 4);
-    });
+  function buscar(texto) {   // NUESTRO motor de lugares (motor-lugares.js) sobre el paquete de Ecuador
+    var pl = MotorLugares.planes(texto), k = 0;
+    function intento() {
+      if (k >= pl.length) return Promise.resolve([]);
+      var q = pl[k++], c = MotorLugares.clave(q, 2);
+      return (c ? fetch('../mapas/paquetes/ec/' + c + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }) : Promise.resolve([]))
+        .then(function (filas) { var r = MotorLugares.buscarEn(filas, q, YO, 4); return r.length ? r : intento(); });
+    }
+    return intento();
   }
   function cotizar(o, d) {
     return fetch('https://router.project-osrm.org/route/v1/driving/' + o.lng + ',' + o.lat + ';' + d.lng + ',' + d.lat + '?overview=false').then(function (r) { return r.json(); })
@@ -230,6 +218,15 @@
     var n = t.search(/\b(?:mz|manzana|solar|villa|bloque)\b/i);
     return n > 1 ? { sector: t.slice(0, n).replace(/[,\s]+$/, ''), detalle: t.slice(n).trim() } : { sector: t.trim(), detalle: null };
   }
+  // "de X a Y": toma el PRIMER "de/desde/estoy en" y el "a/hasta/hacia/para" que separa el destino
+  function partirDeA(t) {
+    var o = t.match(/(?:^|\s)(desde|del|de|estoy en|me encuentro en|recogeme en|recojeme en|recogerme en|en)\s+/i); if (!o) return null;
+    var resto = t.slice(o.index + o[0].length), d = resto.match(/\s(?:hasta|hacia|para)\s+/i) || null;
+    if (!d) { var re = /\s(?:a|al)\s+/gi, x, ult = null; while ((x = re.exec(resto))) ult = x; d = ult; }
+    if (!d) return null;
+    var dest = resto.slice(d.index + d[0].length); if (/^al\b/i.test(d[0].trim())) dest = dest;
+    return [null, resto.slice(0, d.index).replace(/[,\s]+(y\s+)?(voy|vamos|me voy|ir)?\s*$/i, '').trim(), dest];
+  }
   function lectorPropio(t) {
     var n = norm(t), j = { intencion: 'pedir' }, limpio = t.replace(/[¿?¡!]+/g, '').trim();
     if (/\b(cancel\w*|ya no|olvidalo|no quiero)\b/.test(n)) return { intencion: 'cancelar' };
@@ -247,7 +244,7 @@
     if (cot) j.intencion = 'cotizar';
     limpio = limpio.replace(/^(cuanto (me )?(cuesta|vale|cobran|sale)|precio|cotiza(me)?|quiero|necesito|me (puedes )?(mandar|enviar)|mandame|enviame)\b[^a-záéíóúñ]*(una? )?(unidad|taxi|carrera)?\s*/i, '');
     var mv = limpio.match(/^(?:.*?\b)?(?:de|del|desde|estoy en|me encuentro en|recogeme en|recojeme en|recogerme en|en)\s+(.+?)[,\s]+(?:y\s+)?(?:voy|vamos|me voy|quiero ir|para ir|ir)\s+(?:a|al|hasta|hacia|para)\s+(.+)$/i);
-    var m = mv || limpio.match(/^(?:.*?\b)?(?:de|del|desde|estoy en|me encuentro en|recogeme en|recojeme en|recogerme en|en)\s+(.+?)\s*(?:,\s*)?(?:\by\s+)?\b(?:voy|vamos|me voy|ir)?\s*\b(?:a|al|hasta|hacia|para)\s+(.+)$/i);
+    var m = mv || partirDeA(limpio);
     var d = !m && limpio.match(/^(?:.*?\b)?(?:voy|vamos|me voy|llevame|ir|quiero ir|para ir)\s+(?:a|al|hasta|hacia|para)\s+(.+)$/i);
     var o = !m && !d && limpio.match(/^(?:.*?\b)?(?:estoy en|me encuentro en|recogeme en|recojeme en|recogerme en|vivo en|desde)\s+(.+)$/i);
     if (m) { var r = sacarRef(m[1]), pl = partirLugar(r.resto); j.sector = pl.sector; j.detalle = pl.detalle; j.referencia = r.ref; j.destino = m[2].replace(/[.]+$/, '').trim(); }

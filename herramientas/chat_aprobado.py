@@ -189,28 +189,28 @@ script = r'''<script>
   // ---------- Mapa: NUESTRO paquete de lugares + rutas por calle (OSRM), con la misma respuesta que daba el mapa del simulador ----------
   function norm(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function kmE(a, b, c, d){ var r = Math.PI / 180, x = Math.pow(Math.sin((c - a) * r / 2), 2) + Math.cos(a * r) * Math.cos(c * r) * Math.pow(Math.sin((d - b) * r / 2), 2); return 2 * 6371 * Math.asin(Math.sqrt(x)); }
-  var VAC = { el:1, la:1, los:1, las:1, de:1, del:1, en:1, al:1, y:1, a:1, por:1, calle:1, av:1, avenida:1, cdla:1, ciudadela:1, centro:1, comercial:1, cc:1, mz:1, manzana:1, solar:1, villa:1, etapa:1, via:1 };
+  // Buscador: NUESTRO motor (motor-lugares.js) sobre el paquete de lugares + los lugares conocidos del simulador aprobado;
+  // si no encuentra nada, prueba el buscador público (el mismo que usa el panel).
+''' + open(os.path.join(RAIZ, 'prueba-cliente/motor-lugares.js')).read().replace('if (typeof module', '// if (typeof module') + r'''
+  var CONOCIDOS = DIST.g.map(function(x){ return [x[0], x[1], x[2], 'conocido', '', 'Guayaquil']; });
+  var cacheL = {};
+  function archivo(letra){ if (!cacheL[letra]) cacheL[letra] = fetch('lugares/' + letra + '.json').then(function(r){ return r.ok ? r.json() : []; }, function(){ return []; }); return cacheL[letra]; }
+  function nominatim(texto){
+    var ctl = new AbortController(); setTimeout(function(){ ctl.abort(); }, 5000);
+    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&countrycodes=ec&accept-language=es&viewbox=-80.15,-1.85,-79.75,-2.35&q=' + encodeURIComponent(texto), { signal: ctl.signal })
+      .then(function(r){ return r.json(); }).then(function(j){ return j.map(function(x){ var pt = String(x.display_name || '').split(','); return { nombre: pt[0].trim(), detalle: pt.slice(1, 3).join(',').trim(), lat: +x.lat, lng: +x.lon }; }); }, function(){ return []; });
+  }
   function buscar(texto){
-    var todo = norm(texto).split(' '), nums = todo.filter(function(w){ return /^\d{1,2}$/.test(w); }).slice(0, 2);
-    var ws = todo.filter(function(w){ return w.length >= 2 && !VAC[w] && !/^\d+$/.test(w); });
-    if (!ws.length) return Promise.resolve([]);
-    var larga = ws.slice().sort(function(a, b){ return b.length - a.length; })[0];
-    return fetch('lugares/' + larga[0] + '.json').then(function(r){ return r.ok ? r.json() : []; }, function(){ return []; }).then(function(filas){
-      var out = [];
-      filas.forEach(function(f){
-        var nn = norm(f[0]).split(' '), zz = norm(f[4] + ' ' + f[5]).split(' '), p = 0;
-        ws.forEach(function(w){ if (nn.indexOf(w) >= 0) p += 3; else if (nn.some(function(x){ return x.indexOf(w) === 0; })) p += 2; else if (zz.some(function(x){ return x.indexOf(w) === 0; })) p += 1.2; });
-        if (p < ws.length * 1.5) return;
-        nums.forEach(function(d){ if (nn.indexOf(d) >= 0) p += 2.5; else if (nn.some(function(x){ return /^\d+$/.test(x); })) p -= 1; });
-        if (ws.some(function(w){ return f[3].indexOf(w) >= 0; })) p += 1.5;
-        if (/parking|parqueadero/.test(f[3])) p -= 1.5;
-        p -= Math.min(1.2, Math.max(0, nn.length - ws.length - nums.length) * 0.2);
-        p += (/^(ciudad|aeropuerto|sector|barrio)/.test(f[3]) ? 0.6 : f[3] === 'calle' ? -0.3 : 0.3) - Math.min(3, kmE(-2.17, -79.92, f[1], f[2]) / 15);
-        out.push({ nombre: f[0] + (f[4] ? ', ' + f[4] : '') + (f[5] ? ', ' + f[5] : ''), lat: f[1], lng: f[2], s: p });
+    var pl = MotorLugares.planes(texto), k = 0;
+    function intento(){
+      if (k >= pl.length) return nominatim(texto);
+      var q = pl[k++], letra = MotorLugares.clave(q, 1);
+      return (letra ? archivo(letra) : Promise.resolve([])).then(function(filas){
+        var r = MotorLugares.buscarEn(CONOCIDOS.concat(filas), q, null, 5);
+        return r.length ? r : intento();
       });
-      out.sort(function(a, b){ return b.s - a.s; });
-      return out.slice(0, 5);
-    });
+    }
+    return intento();
   }
   function punto(t){
     var m = String(t).match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
@@ -221,7 +221,7 @@ script = r'''<script>
   }
   function consultarMapa(params){
     var q = new URLSearchParams(params);
-    if (q.has('buscar')) return buscar(q.get('buscar')).then(function(l){ return { lugares: l.map(function(x){ return { nombre: x.nombre, lat: x.lat, lng: x.lng }; }) }; });
+    if (q.has('buscar')) return buscar(q.get('buscar')).then(function(l){ return { lugares: l.map(function(x){ return { nombre: x.nombre + (x.detalle ? ' (' + x.detalle + ')' : ''), lat: x.lat, lng: x.lng }; }) }; });
     return Promise.all([punto(q.get('o') || ''), punto(q.get('d') || '')]).then(function(p){
       var o = p[0], d = p[1];
       if (!o || !d) return { error: 'no_encontrado', origen: o, destino: d };
@@ -249,7 +249,7 @@ script = r'''<script>
   $('#sim').addEventListener('click', function(ev){
     var b = ev.target.closest('[data-a]'); if (!b) return;
     var c = S.carreras[+b.dataset.i]; if (!c) return;
-''' + acciones + '''    pintarPanel(); pintarChat();
+''' + acciones + r'''    pintarPanel(); pintarChat();
   });
   $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos() }; pintarChat(); pintarPanel(); };
   pintarChat(); pintarPanel();
