@@ -28,7 +28,15 @@ jobs:
       - name: Bajar el mapa del país
         run: |
           RUTA="${{ github.event.inputs.geofabrik || 'south-america/ecuador' }}"
-          curl -sSfL -o pais.osm.pbf "https://download.geofabrik.de/${RUTA}-latest.osm.pbf"
+          # Varias fuentes gratuitas del mismo mapa: si una no responde, se usa la siguiente
+          for URL in "https://download.geofabrik.de/${RUTA}-latest.osm.pbf" \
+                     "https://download.openstreetmap.fr/extracts/${RUTA}-latest.osm.pbf" \
+                     "https://osm-internal.download.geofabrik.de/${RUTA}-latest.osm.pbf"; do
+            echo "Probando $URL"
+            if curl -sSfL --retry 3 --retry-delay 10 --connect-timeout 30 -o pais.osm.pbf "$URL"; then break; fi
+            rm -f pais.osm.pbf
+          done
+          test -s pais.osm.pbf
           ls -la pais.osm.pbf
       - name: Armar el paquete
         run: python3 herramientas/paquete_lugares.py pais.osm.pbf "${{ github.event.inputs.pais || 'ec' }}" mapas/paquetes
