@@ -49,13 +49,25 @@
   }
   function estado(t){ var e = $('#ll-est'); if (e) e.textContent = t; }
   function hablar(texto){
-    var t = paraVoz(texto); if (!t) return Promise.resolve();
-    LL.hablando = true; estado('El robot está hablando…'); parcial(''); clearTimeout(LL.tEnv); finalDict = '';
+    var t = paraVoz(texto), gen = LL.gen || 0; if (!t || gen !== (LL.gen || 0) || !S.llamada) return Promise.resolve();
+    LL.hablando = true; LL.diciendo = MotorLugares.norm(t); estado('El robot está hablando… (puedes interrumpirlo)');
     if (LL.rec) { try { LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; }
     var dictando = LL.dict && LL.dict.active();
     var p = (LL.voz && !dictando) ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
-    function fin(){ LL.hablando = false; LL.sordoHasta = Date.now() + 800; finalDict = ''; parcial(''); }
+    function fin(){ if (gen === (LL.gen || 0)) { LL.hablando = false; LL.sordoHasta = Date.now() + 500; } }
     return p.then(fin, fin);
+  }
+  // El cliente habló encima del robot: el robot se calla y lo escucha (como una persona)
+  function interrumpir(){
+    LL.gen = (LL.gen || 0) + 1; LL.hablando = false; LL.sordoHasta = 0;
+    try { speechSynthesis.cancel(); } catch (e) { } try { if (LL.voz) LL.voz.stop(); } catch (e) { }
+    cola = Promise.resolve(); estado('Te escucho…');
+  }
+  // ¿Lo que oye el micrófono es la voz del propio robot saliendo por los parlantes?
+  function esEco(txt){
+    var w = MotorLugares.norm(txt).split(' ').filter(function(x){ return x.length > 2; }); if (!w.length) return true;
+    var dentro = w.filter(function(x){ return (' ' + (LL.diciendo || '') + ' ').indexOf(' ' + x) >= 0; }).length;
+    return dentro / w.length >= 0.6;
   }
   function vozNavegador(t){
     return new Promise(function(ok){
@@ -73,7 +85,8 @@
     if (!S.llamada) return;
     var nuevos = S.msgs.slice(LL.hablados).filter(function(m){ return m.de === 'robot' || m.de === 'auto'; });
     LL.hablados = S.msgs.length;
-    nuevos.forEach(function(m){ cola = cola.then(function(){ return hablar(m.texto); }); });
+    var g = LL.gen || 0;
+    nuevos.forEach(function(m){ cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(m.texto) : null; }); });
     if (S.pensando) { estado('Pensando…'); return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
@@ -84,8 +97,8 @@
   function escuchar(){
     if (!S.llamada || LL.hablando || S.pensando || LL.escuchando) return;
     if (LL.dict) {
-      if (LL.dict.active()) { estado('Te escucho… habla ahora'); botonHablar(false); }
-      else { estado('Toca "Hablar" para que el robot te escuche'); botonHablar(true); }
+      if (LL.dict.active()) estado('Te escucho…');
+      else estado('Toca la pantalla una vez para activar el micrófono');
       return;
     }
     if (RecNav) {   // Chrome: escucha sola, sin tocar nada (como una llamada de verdad)
@@ -94,12 +107,12 @@
       r.onresult = function(e){ var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; final = t; parcial(t); };
       r.onend = function(){ LL.escuchando = false; LL.rec = null; if (!S.llamada) return;
         if (final.trim()) { parcial(''); enviar(final.trim()); }
-        else if (++silencio < 3) setTimeout(escuchar, 150); else { estado('No te escucho. Toca "Hablar" cuando quieras.'); botonHablar(true); } };
+        else if (++silencio < 3) setTimeout(escuchar, 150); else { estado('No te escucho. Toca la pantalla para volver a intentar.'); } };
       r.onerror = function(ev){ if (ev && /not-allowed|service-not-allowed/.test(ev.error)) { silencio = 9; estado('El navegador no deja usar el micrófono aquí. Dale permiso al micrófono o abre la prueba en la app de Claude.'); } };
-      try { r.start(); LL.escuchando = true; estado('Te escucho… habla ahora'); botonHablar(false); } catch (e) { botonHablar(true); }
+      try { r.start(); LL.escuchando = true; estado('Te escucho…'); } catch (e) { }
       return;
     }
-    estado('Toca "Hablar" y di tu mensaje'); botonHablar(true);   // App de Claude: se toca para hablar
+    estado('Este navegador no puede escucharte. Abre la prueba en Chrome o en la app de Claude en la computadora.');
   }
   function pararEscucha(){ try { if (LL.rec) LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; clearTimeout(LL.tEnv); try { if (LL.dict && LL.dict.active()) LL.dict.stop(); } catch (e) { } }
   function parcial(t){ var p = $('#ll-parcial'); if (p) p.textContent = t ? '“' + t + '”' : ''; }
@@ -108,8 +121,8 @@
   function arrancarDictado(){   // se llama directo desde un toque (sin esperar nada antes)
     if (!LL.dict) return false;
     if (LL.dict.active()) return true;
-    LL.dict.start({ language: 'es' }).then(function(){ if (S.llamada && !LL.hablando && !S.pensando) { estado('Te escucho… habla ahora'); botonHablar(false); } },
-      function(e){ estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página.' : 'No pude abrir el micrófono. Toca "Hablar" otra vez.'); botonHablar(true); });
+    LL.dict.start({ language: 'es' }).then(function(){ if (S.llamada && !LL.hablando && !S.pensando) estado('Te escucho…'); },
+      function(e){ estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página (candado arriba) y vuelve a llamar.' : 'No pude abrir el micrófono. Toca la pantalla para volver a intentar.'); });
     return true;
   }
   function hablarDictado(){
@@ -117,6 +130,7 @@
     if (RecNav) { botonHablar(false); escuchar(); return; }
     estado('Este navegador no puede escucharte. Abre la prueba en Chrome o en la app de Claude en la computadora.');
   }
+  document.addEventListener('click', function(e){ if (S.llamada && !e.target.closest('#ll-colgar') && LL.dict && !LL.dict.active()) arrancarDictado(); }, true);
   function iniciarLlamada(){
     if (S.pensando) return;
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
@@ -136,16 +150,26 @@
   function prepararLlamada(){
     if (LL.dict) {
       // Mientras el robot habla o piensa, lo que se oye se ignora (para que no se escuche a sí mismo)
-      function sordo(){ return !S.llamada || LL.hablando || S.pensando || Date.now() < (LL.sordoHasta || 0); }
-      LL.dict.onPartial(function(e){ if (sordo()) return; clearTimeout(LL.tEnv); parcial((finalDict + ' ' + e.text).trim()); });
-      LL.dict.onFinal(function(e){
-        if (sordo()) return;
-        finalDict = (finalDict + ' ' + e.text).trim(); parcial(finalDict);
+      function oir(txt, esFinal){
+        if (!S.llamada) return;
+        if (LL.hablando) {                               // habla encima del robot
+          if (Date.now() < (LL.sordoHasta || 0) || esEco(txt) || MotorLugares.norm(txt).split(' ').length < 2) return;
+          interrumpir();
+        } else if (Date.now() < (LL.sordoHasta || 0) && esEco(txt)) return;
         clearTimeout(LL.tEnv);
-        LL.tEnv = setTimeout(function(){ if (sordo() || !finalDict) return; var t = finalDict; finalDict = ''; parcial(''); enviar(t); }, 1300);   // 1,3 s de silencio = terminó de hablar
-      });
+        if (esFinal) finalDict = (finalDict + ' ' + txt).trim();
+        parcial(esFinal ? finalDict : (finalDict + ' ' + txt).trim());
+        if (esFinal) LL.tEnv = setTimeout(mandar, 1000);   // 1 segundo de silencio = terminó de hablar
+      }
+      function mandar(){
+        if (!S.llamada || !finalDict) return;
+        if (S.pensando || LL.hablando) { LL.tEnv = setTimeout(mandar, 400); return; }   // si el robot está pensando, espera y luego lo manda
+        var t = finalDict; finalDict = ''; parcial(''); enviar(t);
+      }
+      LL.dict.onPartial(function(e){ oir(e.text, false); });
+      LL.dict.onFinal(function(e){ oir(e.text, true); });
       LL.dict.onState(function(e){
-        if (e.state === 'idle' && S.llamada) { estado(e.reason === 'not_granted' ? 'No diste permiso al micrófono.' : 'El micrófono se cerró. Toca "Hablar" para seguir.'); botonHablar(true); }
+        if (e.state === 'idle' && S.llamada) estado(e.reason === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página y vuelve a llamar.' : 'El micrófono se pausó. Toca la pantalla para seguir hablando.');
         if (e.state === 'listening' && S.llamada && !LL.hablando && !S.pensando) { estado('Te escucho… habla ahora'); botonHablar(false); }
       });
     }
