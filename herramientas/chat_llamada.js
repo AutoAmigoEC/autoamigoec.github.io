@@ -56,11 +56,11 @@
   }
   function hablar(texto){
     var t = paraVoz(texto), gen = LL.gen || 0; if (!t || gen !== (LL.gen || 0) || !S.llamada) return Promise.resolve();
-    LL.hablando = true; LL.diciendo = MotorLugares.norm(t); estado('El robot está hablando… (puedes interrumpirlo)');
+    LL.hablando = true; LL.diciendo = MotorLugares.norm(t); LL.diciendoTodo = (LL.diciendoTodo || []).concat([LL.diciendo]).slice(-3); LL.ecoHasta = Infinity; estado('El robot está hablando… (puedes interrumpirlo)');
     if (LL.rec) { try { LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; }
-    var dictando = LL.dict && LL.dict.active();
+    var dictando = LL.dict && (LL.dictOn || LL.dict.active());
     var p = (LL.voz && !dictando) ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
-    function fin(){ if (gen === (LL.gen || 0)) { LL.hablando = false; LL.sordoHasta = Date.now() + 500; } }
+    function fin(){ if (gen === (LL.gen || 0)) { LL.hablando = false; LL.sordoHasta = Date.now() + 500; LL.ecoHasta = Date.now() + 6000; } }
     return p.then(fin, fin);
   }
   // El cliente habló encima del robot: el robot se calla y lo escucha (como una persona)
@@ -71,10 +71,14 @@
   }
   // ¿Lo que oye el micrófono es la voz del propio robot saliendo por los parlantes?
   function esEco(txt){
-    var w = MotorLugares.norm(txt).split(' ').filter(function(x){ return x.length > 2; }); if (!w.length) return true;
-    var dentro = w.filter(function(x){ return (' ' + (LL.diciendo || '') + ' ').indexOf(' ' + x) >= 0; }).length;
+    var oido = MotorLugares.norm(txt); if (!oido) return true;
+    var dicho = (LL.diciendoTodo || []).join(' '), junto = dicho.replace(/ /g, ''), w = oido.split(' ').filter(function(x){ return x.length > 2; });
+    if (!w.length) return true;
+    if (oido.length > 8 && junto.indexOf(oido.replace(/ /g, '')) >= 0) return true;          // lo oído está dentro de lo que dijo el robot
+    var dentro = w.filter(function(x){ return (' ' + dicho + ' ').indexOf(' ' + x) >= 0 || junto.indexOf(x) >= 0; }).length;
     return dentro / w.length >= 0.6;
   }
+
   function vozNavegador(t){
     return new Promise(function(ok){
       if (!window.speechSynthesis) return ok();
@@ -103,7 +107,7 @@
   function escuchar(){
     if (!S.llamada || LL.hablando || S.pensando || LL.escuchando) return;
     if (LL.dict) {
-      if (LL.dict.active()) estado('Te escucho…');
+      if (LL.dictOn || LL.dict.active()) estado('Te escucho…');
       else estado('Toca la pantalla una vez para activar el micrófono');
       return;
     }
@@ -127,8 +131,9 @@
   function arrancarDictado(){   // se llama directo desde un toque (sin esperar nada antes)
     if (!LL.dict) return false;
     if (LL.dict.active()) return true;
+    LL.dictOn = true;
     LL.dict.start({ language: 'es' }).then(function(){ if (S.llamada && !LL.hablando && !S.pensando) estado('Te escucho…'); },
-      function(e){ LL.errMic = (e && (e.code || e.message)) || 'desconocido'; estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página (candado arriba) y vuelve a llamar.' : 'No pude abrir el micrófono. Toca la pantalla para volver a intentar.'); });
+      function(e){ LL.dictOn = false; LL.errMic = (e && (e.code || e.message)) || 'desconocido'; estado(e && e.code === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página (candado arriba) y vuelve a llamar.' : 'No pude abrir el micrófono. Toca la pantalla para volver a intentar.'); });
     return true;
   }
   function hablarDictado(){
@@ -159,23 +164,26 @@
       function oir(txt, esFinal){
         diag((esFinal ? 'final' : 'parcial') + ' "' + String(txt).slice(0, 30) + '"');
         if (!S.llamada) return;
+        var eco = Date.now() < (LL.ecoHasta || 0) && esEco(txt);
         if (LL.hablando) {                               // habla encima del robot
-          if (Date.now() < (LL.sordoHasta || 0) || esEco(txt) || MotorLugares.norm(txt).split(' ').length < 2) return;
+          if (Date.now() < (LL.sordoHasta || 0) || eco || MotorLugares.norm(txt).split(' ').length < 2) return;
           interrumpir();
-        } else if (Date.now() < (LL.sordoHasta || 0) && esEco(txt)) return;
+        } else if (eco) return;                          // es la voz del robot que llegó tarde al micrófono
         clearTimeout(LL.tEnv);
-        if (esFinal) finalDict = (finalDict + ' ' + txt).trim();
-        parcial(esFinal ? finalDict : (finalDict + ' ' + txt).trim());
-        if (esFinal) LL.tEnv = setTimeout(mandar, 1000);   // 1 segundo de silencio = terminó de hablar
+        if (esFinal) { finalDict = (finalDict + ' ' + txt).trim(); LL.parcialTxt = ''; } else LL.parcialTxt = txt;
+        parcial((finalDict + ' ' + (LL.parcialTxt || '')).trim());
+        LL.tEnv = setTimeout(mandar, esFinal ? 1000 : 1600);   // silencio = terminó de hablar
       }
       function mandar(){
-        if (!S.llamada || !finalDict) return;
+        var t = (finalDict + ' ' + (LL.parcialTxt || '')).trim();
+        if (!S.llamada || !t) return;
         if (S.pensando || LL.hablando) { LL.tEnv = setTimeout(mandar, 400); return; }   // si el robot está pensando, espera y luego lo manda
-        var t = finalDict; finalDict = ''; parcial(''); enviar(t);
+        finalDict = ''; LL.parcialTxt = ''; parcial(''); enviar(t);
       }
       LL.dict.onPartial(function(e){ oir(e.text, false); });
       LL.dict.onFinal(function(e){ oir(e.text, true); });
       LL.dict.onState(function(e){
+        if (e.state === 'idle') LL.dictOn = false; if (e.state === 'listening' || e.state === 'starting') LL.dictOn = true;
         if (e.reason && e.state === 'idle') LL.errMic = 'se cerró: ' + e.reason;
         diag();
         if (e.state === 'idle' && S.llamada) estado(e.reason === 'not_granted' ? 'No diste permiso al micrófono. Revisa los permisos de la página y vuelve a llamar.' : 'El micrófono se pausó. Toca la pantalla para seguir hablando.');
