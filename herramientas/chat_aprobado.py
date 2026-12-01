@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Arma la prueba del chat con EL ROBOT APROBADO (simulador-aprobado.html del 2-nov-2026, "La IA redacta", nivel económico).
+Se copian TAL CUAL del simulador aprobado: las instrucciones (estilo, saludo oficial, conversación modelo), las herramientas,
+el saludo, el resumen, la cotización, el "sí" que confirma, el mensaje final y los arreglos de palabras.
+Lo único que cambia:
+  - la pantalla: es nuestro chat (no el teléfono de WhatsApp ni el panel simulado);
+  - el mapa: en vez del navegador de Claude, busca en NUESTRO paquete de lugares y mide con OSRM
+    (primero usa la misma tabla de distancias por calle del simulador aprobado);
+  - "comparte tu ubicación con el clip 📎 → Ubicación" dice "con el botón 📍", porque en nuestro chat es ese botón.
+Uso: python3 herramientas/chat_aprobado.py RUTA_DEL_SIMULADOR_APROBADO CARPETA_SALIDA
+"""
+import os, re, subprocess, sys
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sim = open(sys.argv[1]).read()
+sal = sys.argv[2]
+os.makedirs(sal, exist_ok=True)
+
+def entre(a, b):
+    i = sim.index(a); j = sim.index(b, i)
+    return sim[i:j]
+
+# Piezas del simulador aprobado, tal cual
+referencias = entre("  var REFERENCIAS = [", "  var sample = null")
+tabla = entre("  // Distancias POR CALLE", "  // Buscar y medir IGUAL que el panel")
+aprobado = entre("  function instrucciones(){", "  // ================= CAMINO 1")
+sies = entre("  function esSi(t){", "  function responder(){")
+responder = entre("  function responder(){", "  function mostrarSinIA(){")
+for txt in (aprobado, responder):
+    assert 'consultarMapa' in aprobado
+aprobado = aprobado.replace("$('#c-nombre').value", "''").replace("$('#c-tel').value", "''")
+responder = responder.replace("    if ($('#c-modo').value === 'plantillas') { responderPlantillas(); return; }\n", "")
+responder = responder.replace("$('#c-nivel').value || 'quick'", "'quick'")
+CLIP = 'el clip 📎 → Ubicación'
+cuerpo = (referencias + tabla + aprobado + sies + responder).replace(CLIP, 'el botón 📍')
+assert '$(\'#c-' not in cuerpo, 'quedó un campo del simulador'
+
+html = open(os.path.join(RAIZ, 'prueba-cliente/chat.html')).read()
+html = html[:html.index('<script>')]
+html = html.replace('<small id="est">Asistente · responde al instante</small>', '<small id="est">en línea</small>')
+html = html.replace('<span class="prueba">PRUEBA</span>', '<button class="prueba" id="nueva" style="border:0;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer">NUEVA CONVERSACIÓN</button>')
+
+script = r'''<script>
+/* AutoAmigo · prueba del chat con EL ROBOT APROBADO (2-nov-2026). Claude hace de inteligencia, como en el simulador aprobado. */
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {} };
+''' + cuerpo.split("  var sample = null")[0] + r'''
+  function escogerEjemplos(){ var a = REFERENCIAS.slice().sort(function(){ return Math.random() - 0.5; }); return [a[0], a[1]]; }
+  S.ej = escogerEjemplos();
+  try { var g = JSON.parse(localStorage.getItem('aa_chat_aprobado') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; } } catch (e) { }
+  var sample = null;
+  var iaLista = Promise.resolve(null);
+  try { iaLista = window.claude.use('sample').then(function(x){ sample = x; }, function(){ }); } catch (e) { }
+
+  function hora(t){ var d = new Date(t || Date.now()); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function negritas(s){ return esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'); }
+  function dinero(c){ return '$' + (c/100).toFixed(2); }
+  function pintarPanel(){ }
+  function carreraActiva(){
+    return S.carreras.filter(function(c){ return c.estado === 'buscando' || c.estado === 'aceptada' || c.estado === 'viaje'; })[0] || null;
+  }
+
+  // ---------- Pantalla (nuestro chat) ----------
+  function pintarChat(){
+    var h = '<div class="dia">Hoy</div>';
+    S.msgs.forEach(function(m){
+      if (m.de === 'cliente' && m.ubi) h += '<div class="m cli">📍 <b>Ubicación compartida</b><span class="h">' + hora(m.t) + '</span></div>';
+      else if (m.de === 'cliente') h += '<div class="m cli">' + esc(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
+      else h += '<div class="m bot">' + negritas(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
+    });
+    if (!S.msgs.length) h += '<div class="chips">' + ['Hola, necesito un taxi', 'Estoy en el Mall del Sol, voy a Urdesa', '¿Cuánto cuesta de Isla Mocolí a Puerto Seymour?'].map(function(t){ return '<button>' + esc(t) + '</button>'; }).join('') + '</div>';
+    if (S.pensando) h += '<div class="escribe"><i></i><i></i><i></i></div>';
+    var c = $('#msgs'); c.innerHTML = h; c.scrollTop = c.scrollHeight;
+    $('#est').textContent = S.pensando ? 'escribiendo…' : 'en línea';
+    $('#env').disabled = S.pensando;
+    if (!S.pensando) { try { localStorage.setItem('aa_chat_aprobado', JSON.stringify(S)); } catch (e) { } }
+  }
+  function enviar(texto, ubi){
+    if (S.pensando) return;
+    if (!ubi && !texto.trim()) return;
+    S.msgs.push(ubi ? { de: 'cliente', ubi: ubi, texto: '[Ubicación compartida por WhatsApp: ' + ubi.nombre + ' (' + ubi.lat + ', ' + ubi.lng + ')]', t: Date.now() }
+                    : { de: 'cliente', texto: texto.trim(), t: Date.now() });
+    pintarChat();
+    S.pensando = true; pintarChat();
+    iaLista.then(function(){ S.pensando = false; responder(); });
+  }
+  function mostrarSinIA(){
+    S.msgs.push({ de: 'robot', texto: 'La inteligencia artificial no está disponible aquí (o no diste permiso). Abre esta página dentro de Claude y permite el uso de Claude cuando te lo pregunte.', t: Date.now() });
+    S.pensando = false; pintarChat();
+  }
+
+  // ---------- Mapa: NUESTRO paquete de lugares + rutas por calle (OSRM), con la misma respuesta que daba el mapa del simulador ----------
+  function norm(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function kmE(a, b, c, d){ var r = Math.PI / 180, x = Math.pow(Math.sin((c - a) * r / 2), 2) + Math.cos(a * r) * Math.cos(c * r) * Math.pow(Math.sin((d - b) * r / 2), 2); return 2 * 6371 * Math.asin(Math.sqrt(x)); }
+  var VAC = { el:1, la:1, los:1, las:1, de:1, del:1, en:1, al:1, y:1, a:1, por:1, calle:1, av:1, avenida:1, cdla:1, ciudadela:1, centro:1, comercial:1, cc:1, mz:1, manzana:1, solar:1, villa:1, etapa:1, via:1 };
+  function buscar(texto){
+    var todo = norm(texto).split(' '), nums = todo.filter(function(w){ return /^\d{1,2}$/.test(w); }).slice(0, 2);
+    var ws = todo.filter(function(w){ return w.length >= 2 && !VAC[w] && !/^\d+$/.test(w); });
+    if (!ws.length) return Promise.resolve([]);
+    var larga = ws.slice().sort(function(a, b){ return b.length - a.length; })[0];
+    return fetch('lugares/' + larga[0] + '.json').then(function(r){ return r.ok ? r.json() : []; }, function(){ return []; }).then(function(filas){
+      var out = [];
+      filas.forEach(function(f){
+        var nn = norm(f[0]).split(' '), zz = norm(f[4] + ' ' + f[5]).split(' '), p = 0;
+        ws.forEach(function(w){ if (nn.indexOf(w) >= 0) p += 3; else if (nn.some(function(x){ return x.indexOf(w) === 0; })) p += 2; else if (zz.some(function(x){ return x.indexOf(w) === 0; })) p += 1.2; });
+        if (p < ws.length * 1.5) return;
+        nums.forEach(function(d){ if (nn.indexOf(d) >= 0) p += 2.5; else if (nn.some(function(x){ return /^\d+$/.test(x); })) p -= 1; });
+        if (ws.some(function(w){ return f[3].indexOf(w) >= 0; })) p += 1.5;
+        if (/parking|parqueadero/.test(f[3])) p -= 1.5;
+        p -= Math.min(1.2, Math.max(0, nn.length - ws.length - nums.length) * 0.2);
+        p += (/^(ciudad|aeropuerto|sector|barrio)/.test(f[3]) ? 0.6 : f[3] === 'calle' ? -0.3 : 0.3) - Math.min(3, kmE(-2.17, -79.92, f[1], f[2]) / 15);
+        out.push({ nombre: f[0] + (f[4] ? ', ' + f[4] : '') + (f[5] ? ', ' + f[5] : ''), lat: f[1], lng: f[2], s: p });
+      });
+      out.sort(function(a, b){ return b.s - a.s; });
+      return out.slice(0, 5);
+    });
+  }
+  function punto(t){
+    var m = String(t).match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+    if (m) return Promise.resolve({ nombre: 'tu ubicación', lat: +m[1], lng: +m[2] });
+    var i = ubicar(t);   // primero los lugares conocidos del simulador aprobado
+    if (i >= 0) return Promise.resolve({ nombre: DIST.g[i][0], lat: DIST.g[i][1], lng: DIST.g[i][2], idx: i });
+    return buscar(t).then(function(l){ return l[0] || null; });
+  }
+  function consultarMapa(params){
+    var q = new URLSearchParams(params);
+    if (q.has('buscar')) return buscar(q.get('buscar')).then(function(l){ return { lugares: l.map(function(x){ return { nombre: x.nombre, lat: x.lat, lng: x.lng }; }) }; });
+    return Promise.all([punto(q.get('o') || ''), punto(q.get('d') || '')]).then(function(p){
+      var o = p[0], d = p[1];
+      if (!o || !d) return { error: 'no_encontrado', origen: o, destino: d };
+      if (o.idx != null && d.idx != null && kmPorCalle(o.idx, d.idx) != null) { var k0 = kmPorCalle(o.idx, d.idx); return { origen: o, destino: d, km: k0, valor: dinero(tarifaEstimadaC(k0)), valorC: tarifaEstimadaC(k0) }; }
+      return fetch('https://router.project-osrm.org/route/v1/driving/' + o.lng + ',' + o.lat + ';' + d.lng + ',' + d.lat + '?overview=false').then(function(r){ return r.json(); })
+        .then(function(j){ return j.routes[0].distance / 1000; }, function(){ return kmE(o.lat, o.lng, d.lat, d.lng) * 1.3; })
+        .then(function(km){ return { origen: o, destino: d, km: km, valor: dinero(tarifaEstimadaC(km)), valorC: tarifaEstimadaC(km) }; });
+    });
+  }
+
+  // ---------- Botones de la página ----------
+  var txt = $('#txt');
+  function ajustar(){ txt.style.height = 'auto'; txt.style.height = Math.min(120, txt.scrollHeight) + 'px'; }
+  $('#env').onclick = function(){ var t = txt.value; txt.value = ''; ajustar(); enviar(t); };
+  txt.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#env').click(); } });
+  txt.addEventListener('input', ajustar);
+  $('#msgs').addEventListener('click', function(e){ var b = e.target.closest('.chips button'); if (b) enviar(b.textContent); });
+  $('#ub').onclick = function(){
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function(p){
+      var la = Math.round(p.coords.latitude * 1e5) / 1e5, lo = Math.round(p.coords.longitude * 1e5) / 1e5;
+      enviar('', { nombre: 'Ubicación compartida', lat: la, lng: lo });
+    }, function(){ }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+  $('#nueva').onclick = function(){ if (S.pensando) return; S = { msgs: [], carreras: [], numero: 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos() }; pintarChat(); };
+  pintarChat();
+})();
+</script>
+</body>
+</html>
+'''
+# Los avisos que el simulador ponía en su panel lateral no existen en nuestro chat
+open(os.path.join(sal, 'index.html'), 'w').write(html + script)
+print('listo')
