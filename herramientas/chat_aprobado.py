@@ -28,6 +28,12 @@ sies = entre("  function esSi(t){", "  function responder(){")
 conductores = entre("  var CONDUCTORES = [", "  var S = {")
 etq = entre("  var ETQ = {", "  function pintarPanel(){")
 acciones = entre("    if (b.dataset.a === 'acepta') {", "    pintarPanel(); pintarChat();")
+V1 = "    } else if (b.dataset.a === 'viaje') {\n      c.estado = 'viaje';\n"
+assert V1 in acciones
+acciones = acciones.replace(V1, "    } else if (b.dataset.a === 'llego') {\n      c.llego = true;\n      S.msgs.push({ de: 'auto', t: Date.now(), texto: AVISO_LLEGO(c) });\n" + V1 + "      S.msgs.push({ de: 'auto', t: Date.now(), texto: AVISO_VIAJE });\n")
+V2 = "¡Que tengas un excelente día!' });\n"
+assert V2 in acciones
+acciones = acciones.replace(V2, V2 + "      S.msgs.push({ de: 'auto', t: Date.now() + 1, estrellas: true, texto: AVISO_CALIFICA }); S.califica = { numero: c.numero };\n")
 responder = entre("  function responder(){", "  function mostrarSinIA(){")
 for txt in (aprobado, responder):
     assert 'consultarMapa' in aprobado
@@ -60,6 +66,8 @@ html = html.replace('<small id="est">Asistente · responde al instante</small>',
 html = html.replace('<div class="pie">', '<div class="sim" id="sim" hidden></div>\n  <div class="pie">')
 html = html.replace('</style>', '''  .m.auto{align-self:flex-start;background:#fff;border-bottom-left-radius:6px;border-left:3px solid var(--rojo)}
   .m.auto .et{display:block;font-size:10.5px;font-weight:800;color:var(--rojo);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+  .estrellas{align-self:flex-start;display:flex;gap:6px}
+  .estrellas button{border:0;background:#fff;border-radius:12px;width:44px;height:44px;font-size:22px;color:#F5B301;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
   .sim{flex:none;background:#FFF8E6;border-top:1px dashed #E7B54A;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
   .sim .t{flex:1 1 150px;color:#7A4B00;font-weight:600;line-height:1.3}
   .sim button{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -84,15 +92,31 @@ script = r'''<script>
   function negritas(s){ return esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>'); }
   function dinero(c){ return '$' + (c/100).toFixed(2); }
   // Barra de simulación de la prueba: hace de conductor, igual que los botones del panel del simulador aprobado
+  // Avisos nuevos (30-nov, por aprobar): llegó, inicia el taxímetro y calificación
+  function AVISO_LLEGO(c){ return '*AutoAmigo llegó*\nLa unidad *' + c.cond[0] + '* (' + c.cond[3] + ', placa *' + c.cond[2] + '*) te espera en el punto de recogida.'; }
+  var AVISO_VIAJE = '*Tu viaje empezó*\nEl taxímetro ya está en marcha. Te deseamos un excelente viaje.';
+  var AVISO_CALIFICA = '¿Cómo calificarías tu viaje? Elige de 1 a 5 estrellas. Tu opinión nos ayuda a mejorar.';
+  function calificacion(){
+    var u = S.msgs[S.msgs.length - 1]; if (!u || u.de !== 'cliente' || u.ubi) return false;
+    if (S.comenta) { S.comenta = false; S.msgs.push({ de: 'robot', t: Date.now(), texto: 'Gracias por tu comentario. Lo revisaremos para darte un mejor servicio.' }); return true; }
+    if (!S.califica) return false;
+    var t = u.texto.trim(), n = (t.match(/★/g) || []).length || (/^[1-5]( estrellas?)?$/i.test(t) ? +t[0] : 0);
+    if (!n) return false;
+    S.carreras.forEach(function(c){ if (c.numero === S.califica.numero) c.estrellas = n; });
+    S.califica = null;
+    if (n >= 4) S.msgs.push({ de: 'robot', t: Date.now(), texto: 'Gracias por tu calificación. Nos alegra que hayas tenido un buen viaje con AutoAmigo.' });
+    else { S.comenta = true; S.msgs.push({ de: 'robot', t: Date.now(), texto: 'Gracias por tu calificación. ¿Qué podemos mejorar? Tu comentario nos ayuda a darte un mejor servicio.' }); }
+    return true;
+  }
   function pintarPanel(){
     var el = $('#sim'), i = S.carreras.findIndex(function(c){ return c.estado === 'buscando' || c.estado === 'aceptada' || c.estado === 'viaje'; });
     if (i < 0) { el.hidden = true; el.innerHTML = ''; return; }
     var c = S.carreras[i], e = ETQ[c.estado], b = '';
     if (c.estado === 'buscando') b = '<button data-a="acepta" data-i="' + i + '">Simular: un conductor acepta</button>';
-    if (c.estado === 'aceptada') b = '<button data-a="viaje" data-i="' + i + '">Simular: recoge al cliente</button>';
+    if (c.estado === 'aceptada') b = c.llego ? '<button data-a="viaje" data-i="' + i + '">Simular: inicia el taxímetro</button>' : '<button data-a="llego" data-i="' + i + '">Simular: el conductor llegó</button>';
     if (c.estado === 'viaje') b = '<button data-a="fin" data-i="' + i + '">Simular: finaliza la carrera</button>';
     el.hidden = false;
-    el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ': ' + e[0] + (c.cond ? ' (U' + c.cond[0] + ')' : '') + '</span>' + b;
+    el.innerHTML = '<span class="t">Prueba · carrera #' + c.numero + ': ' + (c.llego && c.estado === 'aceptada' ? 'Conductor esperando' : e[0]) + (c.cond ? ' (U' + c.cond[0] + ')' : '') + '</span>' + b;
   }
   // Lo que el cliente ya dio en la carrera que se está armando (desde la última carrera creada)
   function yaDados(){
@@ -137,7 +161,7 @@ script = r'''<script>
     S.msgs.forEach(function(m){
       if (m.de === 'cliente' && m.ubi) h += '<div class="m cli">📍 <b>Ubicación compartida</b><span class="h">' + hora(m.t) + '</span></div>';
       else if (m.de === 'cliente') h += '<div class="m cli">' + esc(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
-      else if (m.de === 'auto') h += '<div class="m auto"><span class="et">Mensaje automático</span>' + negritas(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
+      else if (m.de === 'auto') h += '<div class="m auto"><span class="et">Mensaje automático</span>' + negritas(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>' + (m.estrellas && S.califica ? '<div class="estrellas">' + [1,2,3,4,5].map(function(n){ return '<button data-n="' + n + '" aria-label="' + n + ' estrellas">★</button>'; }).join('') + '</div>' : '');
       else h += '<div class="m bot">' + negritas(m.texto) + '<span class="h">' + hora(m.t) + '</span></div>';
     });
     if (!S.msgs.length) h += '<div class="chips">' + ['Hola, necesito un taxi', 'Estoy en el Mall del Sol, voy a Urdesa', '¿Cuánto cuesta de Isla Mocolí a Puerto Seymour?'].map(function(t){ return '<button>' + esc(t) + '</button>'; }).join('') + '</div>';
@@ -154,6 +178,7 @@ script = r'''<script>
                     : { de: 'cliente', texto: texto.trim(), t: Date.now() });
     pintarChat();
     S.pensando = true; pintarChat();
+    if (calificacion()) { S.pensando = false; pintarChat(); return; }
     iaLista.then(function(){ S.pensando = false; responder(); });
   }
   function mostrarSinIA(){
@@ -213,7 +238,7 @@ script = r'''<script>
   $('#env').onclick = function(){ var t = txt.value; txt.value = ''; ajustar(); enviar(t); };
   txt.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#env').click(); } });
   txt.addEventListener('input', ajustar);
-  $('#msgs').addEventListener('click', function(e){ var b = e.target.closest('.chips button'); if (b) enviar(b.textContent); });
+  $('#msgs').addEventListener('click', function(e){ var st = e.target.closest('.estrellas button'); if (st) { enviar('★★★★★'.slice(0, +st.dataset.n)); return; } var b = e.target.closest('.chips button'); if (b) enviar(b.textContent); });
   $('#ub').onclick = function(){
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function(p){
