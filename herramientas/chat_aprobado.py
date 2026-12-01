@@ -41,6 +41,14 @@ responder = responder.replace(A1, "    var ya = yaDados();\n    var prompt = ins
 A2 = "      if (S.recienCreada) final ="
 assert A2 in responder
 responder = responder.replace(A2, "      final = sinRepetir(final);\n" + A2)
+# Arreglo pedido por el dueño (30-nov): si el cliente solo dice "gracias", "está bien", "ok"… y ya se le explicó, respuesta corta
+A3 = "    if (!sample) { mostrarSinIA(); return; }\n    S.turno = {};"
+assert A3 in responder
+responder = responder.replace(A3, "    if (respuestaCorta()) return;\n" + A3)
+A4 = "\\n\\nCONVERSACIÓN HASTA AHORA:\\n' + conversacion() +"
+assert A4 in responder
+responder = responder.replace(A4, "\\nRESPUESTAS CORTAS: si el cliente solo agradece o responde \"ok\", \"está bien\", \"listo\" o \"perfecto\" y no pide nada nuevo, NO repitas información que ya le diste: responde solo con una frase muy corta, por ejemplo \"Listo.\" o \"Con gusto.\"" + A4)
+
 
 CLIP = 'el clip 📎 → Ubicación'
 cuerpo = (conductores + etq + referencias + tabla + aprobado + sies + responder).replace(CLIP, 'el botón 📍')
@@ -97,6 +105,17 @@ script = r'''<script>
     });
     var out = []; if (r) out.push('referencia "' + r + '"'); if (d) out.push('destino "' + d + '"');
     out.ref = !!r; out.dest = !!d; return out;
+  }
+  function respuestaCorta(){
+    var n = S.msgs.length, u = S.msgs[n - 1], ant = S.msgs[n - 2];
+    if (!u || u.de !== 'cliente' || u.ubi || S.pendiente) return false;
+    var t = quitarTildes(u.texto).replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!/^((si|ok|okey|okay|listo|perfecto|ya|bueno|vale|excelente|genial|chevere|dale|esta bien|si esta bien|ok esta bien|todo bien|entendido)( (gracias|muchas gracias))?|(muchas )?gracias)$/.test(t)) return false;
+    if (!ant || ant.de !== 'robot') return false;
+    if (/\?/.test(ant.texto)) return false;   // si el robot preguntó algo, el "sí" es una respuesta: lo lee la IA   // solo si el robot ya le respondió justo antes (la primera vez la IA explica)
+    var r = /gracias/.test(t) ? 'Con gusto.' : 'Listo.';
+    if (ant.texto === r) r = r === 'Listo.' ? 'Perfecto.' : 'A ti.';
+    S.msgs.push({ de: 'robot', texto: r, t: Date.now() }); pintarChat(); return true;
   }
   function sinRepetir(t){
     var ya = yaDados(); if (!ya.ref && !ya.dest) return t;
