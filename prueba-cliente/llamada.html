@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AutoAmigo · Llamada</title>
+<style>
+  :root{--navy:#0A0F3C;--rojo:#E5252A;--verde:#12B76A;--txt:#101828;--gris:#667085}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--navy);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .app{height:100svh;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px calc(env(safe-area-inset-bottom,0px) + 24px)}
+  .marca{font-weight:800;font-size:22px;letter-spacing:-.3px}.marca b{color:var(--rojo)}
+  .sub{margin-top:6px;font-size:14px;color:#B8BEDF;min-height:20px;text-align:center}
+  .orbe{margin:auto 0;width:200px;height:200px;border-radius:50%;position:relative;display:grid;place-items:center}
+  .orbe::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8FA2FF,#3346D3 55%,#1B237A);transform:scale(var(--s,1));transition:transform .09s linear;box-shadow:0 0 60px rgba(90,110,255,.45)}
+  .orbe.cli::before{background:radial-gradient(circle at 35% 30%,#9BF2C6,#12B76A 55%,#0B6B40);box-shadow:0 0 60px rgba(18,183,106,.45)}
+  .orbe span{position:relative;font-weight:900;font-size:44px;letter-spacing:-1px}.orbe span b{color:#FFD5D6}
+  .texto{width:100%;max-width:520px;height:132px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:15px;line-height:1.35;mask-image:linear-gradient(transparent,#000 45%)}
+  .texto p{margin:0}.texto .r{color:#fff}.texto .c{color:#9BF2C6;text-align:right}
+  .botones{margin-top:18px;display:flex;gap:18px}
+  .b{border:0;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff}
+  .b.llamar{background:var(--verde);width:auto;border-radius:999px;padding:0 34px;font:inherit;font-weight:800;font-size:18px;height:64px}
+  .b.colgar{background:var(--rojo)} .b[hidden]{display:none}
+  .tarjeta{width:100%;max-width:520px;background:#fff;color:var(--txt);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:10px}
+  .tarjeta b{display:block;font-size:15px;margin-bottom:4px}
+  .nota{font-size:12px;color:#8C93BF;margin-top:12px;text-align:center;max-width:420px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="marca">Auto<b>Amigo</b></div>
+  <div class="sub" id="sub">Prueba del robot de llamadas</div>
+  <div class="orbe" id="orbe"><span>A<b>A</b></span></div>
+  <div class="texto" id="texto"></div>
+  <div id="tarj"></div>
+  <div class="botones">
+    <button class="b llamar" id="llamar">📞 Llamar</button>
+    <button class="b colgar" id="colgar" hidden aria-label="Colgar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 0 1 0 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9z"/></svg></button>
+  </div>
+  <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
+</div>
+<script src="motor-lugares.js?v=2"></script>
+<script>
+/* AutoAmigo · Prueba del robot de llamadas con Gemini en vivo (escucha y habla directo, se deja interrumpir).
+ * Las reglas de forma de hablar salen de robot/estilo-aprobado.md (la misma ley del chat). */
+(function () {
+  var $ = function (q) { return document.querySelector(q); };
+  var SRV = '', ws = null, ctx = null, micNodo = null, micStream = null, fuentes = [], proximo = 0, t0 = 0, reloj = null, enLlamada = false, colgarAlTerminar = false;
+  var EMPRESA = {
+    'Servicio': 'unidades de transporte en Guayaquil, Samborondón, Daule (La Aurora), Durán y vía a la costa',
+    'Horario': 'atendemos las 24 horas, todos los días',
+    'Formas de pago': 'por el momento solo efectivo; próximamente tarjeta de débito, crédito y transferencia (todavía NO se aceptan)',
+    'Tarifa': 'taxímetro: arranque $0.50, $0.50 por km, $0.05 cada 30 segundos de espera; carrera mínima $2.50',
+    'Mascotas': 'sí, se suman $2.00 a la carrera',
+    'Equipaje grande (maletas)': 'sí, sin costo adicional; se envía una unidad grande',
+    'Coche de bebé o silla de ruedas': 'sí, se suman $2.00 y se envía una unidad grande',
+    'Niños solos': 'no se llevan niños sin un adulto',
+    'Unidades grandes (más de 4 pasajeros)': 'sí hay',
+    'Carreras a otras ciudades, factura, trabajar como conductor, reclamos': 'los atiende un operador: usa pasar_a_operador',
+    'Seguridad': 'los conductores están registrados y verificados por AutoAmigo; cada carrera queda registrada con la unidad, la placa y el conductor'
+  };
+  var CFG = { arranqueC: 50, kmC: 50, minimaC: 250 };
+
+  function saludo() { var h = new Date().getHours(); return 'AutoAmigo, ' + (h < 12 ? 'buenos días' : h < 19 ? 'buenas tardes' : 'buenas noches') + '. Con gusto te ayudamos con tu carrera. ¿Desde dónde te recogemos?'; }
+  function instrucciones(estilo) {
+    var d = new Date();
+    return [
+      'Eres la operadora telefónica virtual de AutoAmigo, empresa de unidades de transporte (taxis) de Guayaquil, Ecuador. Atiendes LLAMADAS TELEFÓNICAS en vivo: el cliente te ESCUCHA.',
+      'Habla en español de Ecuador, con voz cálida, natural y segura, como una operadora con experiencia. Ritmo ágil. Frases cortas (una o dos), nunca discursos.',
+      'Conversa como una persona real: puedes usar confirmaciones breves y naturales ("ya", "perfecto", "ajá") cuando el cliente da un dato, y si el cliente te interrumpe, déjalo hablar.',
+      '',
+      'TU FORMA DE HABLAR ES LEY (reglas aprobadas por el dueño; en una llamada ignora lo que se refiere a negritas, emojis o botones):',
+      estilo,
+      '',
+      'CÓMO SE ATIENDE UNA LLAMADA:',
+      '1. Al contestar di exactamente: "' + saludo() + '"',
+      '2. Pide los datos de uno en uno, en este orden: dirección de recogida (sector o urbanización, etapa, manzana y solar), una referencia, y el destino (si no lo sabe, va con taxímetro).',
+      '3. Usa buscar_lugar para ubicar la recogida y el destino. Si hay varios lugares parecidos, pregunta cuál, nombrando la zona. Si no aparece, pide un lugar conocido cercano.',
+      '4. Cuando tengas todo, repite el resumen en voz alta: "Confirmo tu carrera. Te recogemos en …, referencia …, destino … ¿Está todo bien para enviarte tu unidad?"',
+      '5. SOLO si el cliente confirma, usa crear_carrera y di: "Tu carrera ya fue enviada y estamos buscando la unidad más cercana a tu ubicación." Luego despídete: "Gracias por llamar a AutoAmigo. Que tengas una excelente ' + (d.getHours() < 12 ? 'mañana' : d.getHours() < 19 ? 'tarde' : 'noche') + '." y usa terminar_llamada.',
+      '6. Mientras la carrera no esté enviada, cada respuesta termina con una pregunta clara de lo que falta. Nunca digas algo que suene a que la carrera ya se envió si el cliente no confirmó.',
+      '7. Si pregunta el precio, usa cotizar y di el valor aproximado; aclara que el valor final lo marca el taxímetro.',
+      '8. Para algo que no puedas resolver, o si pide hablar con una persona, usa pasar_a_operador y di: "Te comunico con un operador de la central."',
+      '9. Lo que dice el cliente llega por voz y puede tener palabras mal escuchadas: interprétalo con sentido común (ej. "sauce seis" = Sauces 6). Si un nombre no se entiende, pide que lo repita.',
+      '',
+      'DATOS DE AUTOAMIGO (usa solo esto; si algo no está, di que un operador se lo confirma):',
+      Object.keys(EMPRESA).map(function (k) { return '- ' + k + ': ' + EMPRESA[k]; }).join('\n'),
+      '',
+      'Hoy es ' + d.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' }) + ', hora ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' en Guayaquil.',
+      'Nunca digas que eres una inteligencia artificial de Google ni el nombre del modelo: eres la operadora virtual de AutoAmigo. Nunca inventes precios, unidades, placas ni datos.'
+    ].join('\n');
+  }
+  var HERRAMIENTAS = [{ functionDeclarations: [
+    { name: 'buscar_lugar', description: 'Busca un lugar de Guayaquil y alrededores (urbanización, sector, centro comercial, calle) y devuelve las opciones con su zona.',
+      parameters: { type: 'OBJECT', properties: { texto: { type: 'STRING' } }, required: ['texto'] } },
+    { name: 'cotizar', description: 'Calcula la distancia y el valor aproximado de una carrera entre dos lugares.',
+      parameters: { type: 'OBJECT', properties: { origen: { type: 'STRING' }, destino: { type: 'STRING' } }, required: ['origen', 'destino'] } },
+    { name: 'crear_carrera', description: 'Envía la carrera SOLO después de que el cliente confirmó el resumen.',
+      parameters: { type: 'OBJECT', properties: { recogida: { type: 'STRING' }, referencia: { type: 'STRING' }, destino: { type: 'STRING' }, mascota: { type: 'BOOLEAN' }, coche_o_silla: { type: 'BOOLEAN' }, equipaje: { type: 'BOOLEAN' }, pasajero: { type: 'STRING' }, programada_para: { type: 'STRING' } }, required: ['recogida'] } },
+    { name: 'cancelar_carrera', description: 'Cancela la carrera que se acaba de crear, si el cliente lo pide.',
+      parameters: { type: 'OBJECT', properties: { motivo: { type: 'STRING' } } } },
+    { name: 'pasar_a_operador', description: 'Pasa la llamada a un operador humano de la central.',
+      parameters: { type: 'OBJECT', properties: { motivo: { type: 'STRING' } }, required: ['motivo'] } },
+    { name: 'terminar_llamada', description: 'Cuelga la llamada después de despedirte.', parameters: { type: 'OBJECT', properties: {} } }
+  ] }];
+
+  // ---------- Herramientas (se ejecutan aquí, gratis) ----------
+  function buscar(texto) {
+    var pl = MotorLugares.planes(texto), k = 0;
+    function intento() {
+      if (k >= pl.length) return Promise.resolve([]);
+      var q = pl[k++], c = MotorLugares.clave(q, 2);
+      return (c ? fetch('../mapas/paquetes/ec/' + c + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }) : Promise.resolve([]))
+        .then(function (filas) { var r = MotorLugares.buscarEn(filas, q, null, 4); return r.length ? r : intento(); });
+    }
+    return intento();
+  }
+  function cotizar(o, d) {
+    return Promise.all([buscar(o), buscar(d)]).then(function (l) {
+      var a = l[0][0], b = l[1][0];
+      if (!a || !b) return { error: 'No encuentro ' + (!a ? o : d) + ' en el mapa. Pide un lugar conocido cercano.' };
+      return fetch('https://router.project-osrm.org/route/v1/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false').then(function (r) { return r.json(); })
+        .then(function (j) { return { km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 }; }, function () { var k = MotorLugares.km(a.lat, a.lng, b.lat, b.lng) * 1.3; return { km: k, min: k / 0.45 }; })
+        .then(function (r) {
+          var c = Math.max(CFG.minimaC, CFG.arranqueC + Math.floor(r.km * 10) * Math.round(CFG.kmC / 10));
+          return { desde: a.nombre, hasta: b.nombre, km: Math.round(r.km * 10) / 10, minutos: Math.round(r.min * 1.2), valor_aproximado: '$' + (c / 100).toFixed(2), nota: 'El valor final lo marca el taxímetro.' };
+        });
+    });
+  }
+  var carrera = null;
+  function ejecutar(n, a) {
+    if (n === 'buscar_lugar') return buscar(a.texto || '').then(function (l) { return { lugares: l.map(function (x) { return x.nombre + (x.detalle ? ' (' + x.detalle + ')' : ''); }) }; });
+    if (n === 'cotizar') return cotizar(a.origen || '', a.destino || '');
+    if (n === 'crear_carrera') {
+      var extra = (a.mascota ? 200 : 0) + (a.coche_o_silla ? 200 : 0);
+      carrera = { numero: 30000 + Math.floor(Math.random() * 900), recogida: a.recogida, referencia: a.referencia || '', destino: a.destino || 'Con taxímetro', extra: extra, grande: !!(a.coche_o_silla || a.equipaje), pasajero: a.pasajero || '', programada: a.programada_para || '' };
+      mostrarCarrera();
+      return Promise.resolve({ enviada: true, numero: carrera.numero, nota: 'Prueba: no se envía a ningún conductor.' });
+    }
+    if (n === 'cancelar_carrera') { if (carrera) { carrera.cancelada = true; mostrarCarrera(); } return Promise.resolve({ cancelada: !!carrera }); }
+    if (n === 'pasar_a_operador') { linea('r', '[Prueba: aquí la llamada pasaría a un operador · ' + (a.motivo || '') + ']'); return Promise.resolve({ ok: true }); }
+    if (n === 'terminar_llamada') { colgarAlTerminar = true; return Promise.resolve({ ok: true }); }
+    return Promise.resolve({ error: 'Herramienta desconocida' });
+  }
+  function mostrarCarrera() {
+    var c = carrera; if (!c) return;
+    $('#tarj').innerHTML = '';
+    var d = document.createElement('div'); d.className = 'tarjeta';
+    var b = document.createElement('b'); b.textContent = c.cancelada ? 'Carrera #' + c.numero + ' cancelada' : 'Carrera #' + c.numero + ' creada (prueba)'; d.appendChild(b);
+    [['Recogida', c.recogida], ['Referencia', c.referencia], ['Destino', c.destino], ['Pasajero', c.pasajero], ['Hora', c.programada], ['Unidad', c.grande ? 'grande' : ''], ['Adicional', c.extra ? '+$' + (c.extra / 100).toFixed(2) : '']]
+      .forEach(function (f) { if (!f[1]) return; var p = document.createElement('div'); p.textContent = f[0] + ': ' + f[1]; d.appendChild(p); });
+    $('#tarj').appendChild(d);
+  }
+
+  // ---------- Pantalla ----------
+  var lineas = { r: null, c: null };
+  function linea(quien, txt, sumar) {
+    var cont = $('#texto');
+    if (sumar && lineas[quien] && cont.lastChild === lineas[quien]) { lineas[quien].textContent += txt; return; }
+    var p = document.createElement('p'); p.className = quien; p.textContent = txt; cont.appendChild(p); lineas[quien] = p;
+    while (cont.children.length > 8) cont.removeChild(cont.firstChild);
+  }
+  function sub(t) { $('#sub').textContent = t; }
+
+  // ---------- Audio ----------
+  var WORKLET = 'class M extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.a=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.a+=1;if(this.a>=this.r){this.a-=this.r;this.b.push(c[k])}}if(this.b.length>=1600){const o=new Int16Array(this.b.length);let e=0;for(let k=0;k<this.b.length;k++){const s=Math.max(-1,Math.min(1,this.b[k]));o[k]=s*32767;e+=s*s}this.port.postMessage({pcm:o.buffer,nivel:Math.sqrt(e/this.b.length)},[o.buffer]);this.b=[]}}return true}}registerProcessor("mic16k",M)';
+  function b64(buf) { var s = '', u = new Uint8Array(buf); for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  function deB64(t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+  function reproducir(buf) {
+    var pcm = new Int16Array(buf), f = new Float32Array(pcm.length), e = 0;
+    for (var i = 0; i < pcm.length; i++) { f[i] = pcm[i] / 32768; e += f[i] * f[i]; }
+    var ab = ctx.createBuffer(1, f.length, 24000); ab.copyToChannel(f, 0);
+    var s = ctx.createBufferSource(); s.buffer = ab; s.connect(ctx.destination);
+    proximo = Math.max(proximo, ctx.currentTime + 0.03); s.start(proximo); proximo += ab.duration;
+    fuentes.push(s); s.onended = function () { fuentes = fuentes.filter(function (x) { return x !== s; }); if (!fuentes.length) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
+    orbe(Math.sqrt(e / f.length), false);
+  }
+  function callarRobot() { fuentes.forEach(function (s) { try { s.stop(); } catch (e) { } }); fuentes = []; proximo = 0; }
+  function orbe(nivel, cliente) { var o = $('#orbe'); o.classList.toggle('cli', !!cliente); o.style.setProperty('--s', (1 + Math.min(0.35, nivel * 3)).toFixed(3)); }
+
+  // ---------- Llamada ----------
+  function llamar() {
+    if (enLlamada) return;
+    if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
+    enLlamada = true; colgarAlTerminar = false; carrera = null; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
+    $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+    var estilo = fetch('../robot/estilo-aprobado.md?v=' + Date.now()).then(function (r) { return r.text(); }, function () { return ''; });
+    var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })))]).then(function (r) {
+      micStream = r[1];
+      ws = new WebSocket(SRV.replace(/^http/, 'ws') + '/voz/ws');
+      ws.onopen = function () {
+        ws.send(JSON.stringify({ setup: {
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } },
+          systemInstruction: { parts: [{ text: instrucciones(r[0]) }] },
+          tools: HERRAMIENTAS,
+          realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: 600, prefixPaddingMs: 100 } }
+        } }));
+      };
+      ws.onmessage = function (ev) { (typeof ev.data === 'string' ? Promise.resolve(ev.data) : ev.data.text()).then(mensaje); };
+      ws.onclose = function (e) { if (enLlamada) colgar(e.reason || 'Se cortó la conexión.'); };
+      ws.onerror = function () { sub('No se pudo conectar con el servidor de voz.'); };
+    }).catch(function (e) { sub(/Permission|NotAllowed/i.test(String(e && e.name || e)) ? 'Necesito permiso para usar el micrófono.' : 'No se pudo iniciar la llamada: ' + (e && e.message || e)); terminar(); });
+  }
+  function empezarMicrofono() {
+    var src = ctx.createMediaStreamSource(micStream);
+    micNodo = new AudioWorkletNode(ctx, 'mic16k');
+    micNodo.port.onmessage = function (e) {
+      if (!ws || ws.readyState !== 1) return;
+      ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data.pcm), mimeType: 'audio/pcm;rate=16000' } } }));
+      if (!fuentes.length) orbe(e.data.nivel, e.data.nivel > 0.02);
+    };
+    src.connect(micNodo);
+  }
+  function mensaje(txt) {
+    var m; try { m = JSON.parse(txt); } catch (e) { return; }
+    if (m.setupComplete) {
+      t0 = Date.now(); reloj = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); sub('En llamada · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); }, 1000);
+      empezarMicrofono();
+      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Entra una llamada. Contesta con el saludo exacto.)' }] }], turnComplete: true } }));
+      return;
+    }
+    var sc = m.serverContent;
+    if (sc) {
+      if (sc.interrupted) callarRobot();
+      if (sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && /audio/.test(p.inlineData.mimeType || '')) reproducir(deB64(p.inlineData.data)); });
+      if (sc.outputTranscription && sc.outputTranscription.text) linea('r', sc.outputTranscription.text, true);
+      if (sc.inputTranscription && sc.inputTranscription.text) linea('c', sc.inputTranscription.text, true);
+      if (sc.turnComplete) { lineas.r = null; lineas.c = null; }
+    }
+    if (m.toolCall && m.toolCall.functionCalls) {
+      Promise.all(m.toolCall.functionCalls.map(function (fc) {
+        return ejecutar(fc.name, fc.args || {}).catch(function (e) { return { error: String(e && e.message || e) }; }).then(function (res) { return { id: fc.id, name: fc.name, response: res }; });
+      })).then(function (rs) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: rs } })); });
+    }
+    if (m.goAway) sub('La llamada de prueba está por terminar.');
+  }
+  function terminar() {
+    enLlamada = false; clearInterval(reloj); callarRobot();
+    try { if (micNodo) micNodo.disconnect(); } catch (e) { } try { if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+    try { if (ws) ws.close(); } catch (e) { } ws = null;
+    $('#llamar').hidden = false; $('#colgar').hidden = true; orbe(0, false);
+  }
+  function colgar(motivo) { if (!enLlamada) return; terminar(); sub('Llamada terminada' + (motivo ? ': ' + motivo : '.')); }
+
+  $('#llamar').onclick = llamar;
+  $('#colgar').onclick = function () { colgar('colgaste.'); };
+  fetch('llamada-servidor.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (j) {
+    SRV = String(j.url || '').replace(/\/+$/, '');
+    if (!SRV) sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).');
+  });
+})();
+</script>
+</body>
+</html>
