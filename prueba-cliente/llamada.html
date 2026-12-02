@@ -23,6 +23,7 @@
   .b.colgar{background:var(--rojo)} .b[hidden]{display:none}
   .tarjeta{width:100%;max-width:520px;background:#fff;color:var(--txt);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:10px}
   .tarjeta b{display:block;font-size:15px;margin-bottom:4px}
+  .voz{margin-top:14px;font-size:14px;color:#C9CDE6}.voz select{margin-left:6px;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:0}
   .nota{font-size:12px;color:#8C93BF;margin-top:12px;text-align:center;max-width:420px}
 </style>
 </head>
@@ -37,6 +38,7 @@
     <button class="b llamar" id="llamar">📞 Llamar</button>
     <button class="b colgar" id="colgar" hidden aria-label="Colgar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 0 1 0 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9z"/></svg></button>
   </div>
+  <label class="voz">Voz de la operadora: <select id="voz"></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
 </div>
 <script src="motor-lugares.js?v=2"></script>
@@ -192,7 +194,7 @@
       ws = new WebSocket(SRV.replace(/^http/, 'ws') + '/voz/ws');
       ws.onopen = function () {
         ws.send(JSON.stringify({ setup: {
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } },
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vozElegida() } } } },
           systemInstruction: { parts: [{ text: instrucciones(r[0]) }] },
           tools: HERRAMIENTAS,
           realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: 600, prefixPaddingMs: 100 } }
@@ -244,6 +246,13 @@
   }
   function colgar(motivo) { if (!enLlamada) return; terminar(); sub('Llamada terminada' + (motivo ? ': ' + motivo : '.')); }
 
+  // Voces de Gemini en vivo para probar (todas hablan español; se elige la que más guste)
+  var VOCES = ['Kore', 'Aoede', 'Leda', 'Zephyr', 'Callirrhoe', 'Autonoe', 'Despina', 'Erinome', 'Laomedeia', 'Achernar', 'Gacrux', 'Pulcherrima', 'Vindemiatrix', 'Sulafat', 'Puck', 'Charon', 'Fenrir', 'Orus', 'Enceladus', 'Iapetus', 'Umbriel', 'Algieba', 'Algenib', 'Rasalgethi', 'Achird', 'Zubenelgenubi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Alnilam'];
+  var sel = $('#voz'), guardada = ''; try { guardada = localStorage.getItem('aa_voz') || ''; } catch (e) { }
+  VOCES.forEach(function (v, i) { var o = document.createElement('option'); o.value = v; o.textContent = v + (i < 14 ? ' (femenina)' : ' (masculina)'); sel.appendChild(o); });
+  sel.value = VOCES.indexOf(guardada) >= 0 ? guardada : 'Kore';
+  sel.onchange = function () { try { localStorage.setItem('aa_voz', sel.value); } catch (e) { } };
+  function vozElegida() { return sel.value || 'Kore'; }
   $('#llamar').onclick = llamar;
   $('#colgar').onclick = function () { colgar('colgaste.'); };
   fetch('llamada-servidor.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (j) {
