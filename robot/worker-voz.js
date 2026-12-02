@@ -38,16 +38,24 @@ export default {
         if (!/AutoAmigo/.test(txt) || txt.length > 60000) { yo.close(1008, 'Configuración no válida'); return; }
         const setup = { model: MODELO, generationConfig: s.generationConfig || { responseModalities: ['AUDIO'] }, systemInstruction: s.systemInstruction,
           tools: s.tools, inputAudioTranscription: {}, outputAudioTranscription: {}, realtimeInputConfig: s.realtimeInputConfig };
-        g.send(JSON.stringify({ setup }));
+        try { g.send(JSON.stringify({ setup })); aviso('setup enviado a Gemini'); } catch (e) { aviso('no se pudo enviar el setup: ' + e.message); }
         return;
       }
       if (!configurado) return;
-      if (m.realtimeInput || m.toolResponse || m.clientContent) g.send(JSON.stringify(m));   // solo audio, respuestas de herramientas y texto
+      if (m.realtimeInput || m.toolResponse || m.clientContent) { try { g.send(JSON.stringify(m)); } catch (e) { aviso('no se pudo enviar a Gemini: ' + e.message); } }   // solo audio, respuestas de herramientas y texto
     });
-    g.addEventListener('message', ev => { try { yo.send(typeof ev.data === 'string' ? ev.data : new TextDecoder().decode(ev.data)); } catch (e) { } });
-    const cerrar = () => { clearTimeout(cortar); try { yo.close(); } catch (e) { } try { g.close(); } catch (e) { } };
-    g.addEventListener('close', cerrar); yo.addEventListener('close', cerrar);
-    g.addEventListener('error', cerrar); yo.addEventListener('error', cerrar);
+    // Avisos para saber qué pasa (se ven en la página de prueba)
+    function aviso(t) { try { yo.send(JSON.stringify({ aaAviso: String(t).slice(0, 500) })); } catch (e) { } }
+    aviso('conectado con Gemini (' + arriba.status + ')');
+    g.addEventListener('message', ev => { try { yo.send(typeof ev.data === 'string' ? ev.data : new TextDecoder().decode(ev.data)); } catch (e) { aviso('mensaje raro de Gemini: ' + e.message); } });
+    let cerrado = false;
+    const cerrar = (quien, ev) => { if (cerrado) return; cerrado = true; clearTimeout(cortar);
+      const motivo = ((ev && ev.reason) || '').slice(0, 110);
+      if (quien === 'gemini') { aviso('Gemini cerró: ' + (ev && ev.code) + ' ' + motivo); try { yo.close(4000, ('Gemini: ' + motivo).slice(0, 120)); } catch (e) { } }
+      else { try { yo.close(); } catch (e) { } }
+      try { g.close(); } catch (e) { } };
+    g.addEventListener('close', ev => cerrar('gemini', ev)); yo.addEventListener('close', ev => cerrar('cliente', ev));
+    g.addEventListener('error', ev => { aviso('error con Gemini: ' + ((ev && ev.message) || '')); cerrar('gemini', ev); }); yo.addEventListener('error', ev => cerrar('cliente', ev));
     return new Response(null, { status: 101, webSocket: cliente });
   }
 };

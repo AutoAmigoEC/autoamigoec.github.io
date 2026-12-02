@@ -237,6 +237,8 @@
       })).then(function (rs) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: rs } })); });
     }
     if (m.goAway) sub('La llamada de prueba está por terminar.');
+    if (m.aaAviso) { console.log('[servidor]', m.aaAviso); if (/cerró|error|no se pudo/.test(m.aaAviso)) sub(m.aaAviso); }
+    if (m.error) sub('Error: ' + JSON.stringify(m.error).slice(0, 160));
   }
   function terminar() {
     enLlamada = false; clearInterval(reloj); callarRobot();
