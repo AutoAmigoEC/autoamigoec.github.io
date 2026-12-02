@@ -1,0 +1,11 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copiar servidor de voz</title>
+<style>body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0A0F3C;color:#fff;display:flex;min-height:100svh;align-items:center;justify-content:center;text-align:center;padding:20px}
+button{border:0;background:#12B76A;color:#fff;font:inherit;font-weight:800;font-size:20px;padding:18px 28px;border-radius:999px;cursor:pointer}p{color:#C9CDE6;max-width:340px;margin:16px auto}b{color:#fff}</style></head>
+<body><div><h2>Código del servidor de voz</h2><button id="b">📋 Copiar código</button><p id="m">Toca el botón y luego pégalo en Cloudflare (Edit code).</p></div>
+<script>
+var codigo=null;fetch('../robot/worker-voz.js?v='+Date.now()).then(function(r){return r.text()}).then(function(t){codigo=t});
+document.getElementById('b').onclick=function(){if(!codigo)return;var ok=function(){document.getElementById('m').innerHTML='<b>¡Copiado!</b> Ahora ve a Cloudflare, borra todo en "Edit code" y pega.'};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(codigo).then(ok,function(){fallback()});else fallback();
+function fallback(){var t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();t.setSelectionRange(0,t.value.length);document.execCommand('copy');t.remove();ok()}};
+</script></body></html>
