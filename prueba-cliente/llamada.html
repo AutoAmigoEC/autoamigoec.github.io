@@ -274,7 +274,7 @@
     if (afina) { var tn = tonoDe(f);
       if (tn) { if (turnos === 0) { tonosSaludo.push(tn); tonosSaludo.sort(function (a, b) { return a - b; }); }
         var meta = tonosSaludo.length >= 3 ? tonosSaludo[tonosSaludo.length >> 1] : 240;
-        afina.port.postMessage({ t: proximo, r: tn < meta * 0.93 ? Math.min(1.35, meta * 0.97 / tn) : 1 }); } }
+        afina.port.postMessage({ t: proximo, r: tn < meta * 0.98 ? Math.min(1.4, meta / tn) : 1 }); } }
     tramos.push({ ini: proximo, fin: proximo + ab.duration, rms: Math.sqrt(e / f.length) }); if (tramos.length > 400) tramos.shift();
     proximo += ab.duration;
     fuentes.push(s); s.onended = function () { fuentes = fuentes.filter(function (x) { return x !== s; }); if (!fuentes.length) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
