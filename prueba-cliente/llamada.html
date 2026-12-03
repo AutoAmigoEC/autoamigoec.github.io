@@ -97,6 +97,7 @@
       '12. CARRERA EN CURSO: para cambiar el destino usa cambiar_destino; para avisos al conductor ("ya salgo", "espérame 5 minutos") usa avisar_conductor. OBJETOS OLVIDADOS Y RECLAMOS: usa registrar_reporte y di que la central lo contactará; si está molesto, empieza con una disculpa corta y sincera.',
       '13. RECORDAR: si el cliente dice su nombre o te pide guardar un lugar ("mi casa es Sauces 6, manzana 3, solar 3"), usa recordar_cliente. Si dice "mi casa" o "mi trabajo", usa los lugares guardados.',
       '14. AVISOS DEL SISTEMA: si recibes un mensaje que empieza con "(Aviso del sistema", díselo al cliente con tus palabras, corto.',
+      '16. INTERRUPCIONES: si el cliente te interrumpe, te callas y respondes a lo que dijo, como una persona: corto, sin repetir la frase que estabas diciendo ni empezar de nuevo. Si lo que dijo fue solo "ajá", "sí" u "ok", sigue con lo que faltaba en una frase corta.',
       '15. ENTIENDE AL CLIENTE COMO EL BOT DE MENSAJES: lo que dice llega escrito por un reconocedor de voz y trae errores de ortografía, palabras mal escuchadas o pegadas (ej. "aveges" = "a veces", "sauce seis" = "Sauces 6", "pierto seimur" = "Puerto Seymour", "mocoli" = "Isla Mocolí"). A veces llegan otras posibles palabras entre corchetes: escoge la que tenga sentido. Entiende lo que QUISO decir por el contexto, nunca lo corrijas ni se lo menciones. Solo si de verdad no se entiende un nombre, pide que lo repita.',
       '',
       'DATOS DE AUTOAMIGO (usa solo esto; si algo no está, di que un operador se lo confirma):',
@@ -401,7 +402,7 @@
         if (n > Math.max(0.035, esperado * 2.8, piso * 4)) seguidos++;
         else { seguidos = 0; if (rb.rms > 0.01) eco = Math.max(0.05, Math.min(3, eco * 0.97 + (n / rb.rms) * 0.03)); }   // aprende cuánto eco hay
         voz = seguidos >= 2;                                          // al menos 0,2 s de voz fuerte seguida
-        if (voz) callarRobot();                                       // la interrumpieron: se calla al instante
+        if (voz) { callarRobot(); interrumpida = true; }             // la interrumpieron: se calla al instante
       } else {
         if (n < piso * 2.5) piso = piso * 0.95 + n * 0.05; else piso = piso * 0.999 + n * 0.001;   // ruido de fondo (se adapta solo)
         piso = Math.max(0.003, Math.min(0.05, piso));
@@ -464,12 +465,12 @@
         if (suena && esEco(t)) continue;                                   // su propio eco: se ignora
         var cerca = Date.now() - vozCerca < 2500;                          // ¿habló fuerte y cerca del micrófono? (la voz de quien llama)
         if (!cerca) { if (r.isFinal) ruidoDeFondo(t); continue; }          // voces de fondo (otras personas, TV): no se le pasan
-        if (suena && t.split(' ').length >= 2) callarRobot();               // el cliente la interrumpe: se calla
+        if (suena && /\S{3,}/.test(t)) { callarRobot(); interrumpida = true; }   // apenas se oye una palabra del cliente: se calla al instante, como Gemini
         if (r.isFinal) {
           lineas.c = null; linea('c', t);
           var otras = []; for (var a = 1; a < r.length; a++) { var x = (r[a].transcript || '').trim(); if (x && x.toLowerCase() !== t.toLowerCase()) otras.push(x); }
-          if (ws && ws.readyState === 1) nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t + (otras.length ? ' [también pudo decir: ' + otras.join(' | ') + ']' : '') }] }], turnComplete: true } }));
-          dichoRobot = '';
+          if (ws && ws.readyState === 1) nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t + (otras.length ? ' [también pudo decir: ' + otras.join(' | ') + ']' : '') + (interrumpida ? ' (Te interrumpió mientras hablabas: no repitas lo que estabas diciendo; responde directo a esto, corto y natural.)' : '') }] }], turnComplete: true } }));
+          dichoRobot = ''; interrumpida = false;
         }
       }
     };
@@ -477,7 +478,7 @@
     oido.onerror = function (e) { if (e.error === 'not-allowed') sub('Necesito permiso para usar el micrófono.'); };
     try { oido.start(); } catch (e) { }
   }
-  var vozCerca = 0, fondo = [], avisoRuido = 0;
+  var vozCerca = 0, fondo = [], avisoRuido = 0, interrumpida = false;
   function ruidoDeFondo(t) {
     var ahora = Date.now(); fondo = fondo.filter(function (x) { return ahora - x < 25000; }); fondo.push(ahora);
     linea('c', '(ruido de fondo, ignorado: ' + t.slice(0, 40) + ')');
