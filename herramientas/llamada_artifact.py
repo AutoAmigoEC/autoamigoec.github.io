@@ -27,7 +27,7 @@ cuerpo = re.search(r'<body>(.*)</body>', s, re.S).group(1)
 s = cab + '\n' + est + '\n' + cuerpo
 
 # Módulos en línea
-for src, archivo in (('motor-lugares.js?v=2', 'prueba-cliente/motor-lugares.js'), ('lugares-aprobados.js?v=1', 'prueba-cliente/lugares-aprobados.js'),
+for src, archivo in (('motor-lugares.js?v=3', 'prueba-cliente/motor-lugares.js'), ('lugares-aprobados.js?v=1', 'prueba-cliente/lugares-aprobados.js'),
                      ('../robot/revisor-estilo.js?v=3', 'robot/revisor-estilo.js')):
     R('<script src="%s"></script>' % src, '<script>\n' + leer(archivo).replace('if (typeof module', '// if (typeof module') + '\n</script>')
 R("var estilo = fetch('../robot/estilo-aprobado.md?v=' + Date.now()).then(function (r) { return r.text(); }, function () { return ''; });",

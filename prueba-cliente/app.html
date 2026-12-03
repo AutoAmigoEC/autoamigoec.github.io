@@ -900,6 +900,8 @@
 <script src="../mapas.js?v=202610301400"></script>
 <script src="../app/encuadre.js?v=5"></script>
 <script src="seguridad.js?v=23"></script>
+<script src="motor-lugares.js?v=3"></script>
+<script src="buscador-propio.js?v=1"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
@@ -1623,7 +1625,14 @@
   $('#nav-salir').addEventListener('click', salirNav);
 
   // ---------- Servicios (los mismos del panel) ----------
+  // Sugerencias: primero NUESTRO paquete de lugares (gratis, sin límite, con la zona por límites reales); si no encuentra nada, el buscador público
   function buscarLugares(q) {
+    return BuscadorPropio.buscar(q, { lat: CENTRO[0], lng: CENTRO[1] }, 7).then(function (l) {
+      if (!l.length) return buscarLugaresPublico(q);
+      return l.map(function (x) { return { nombre: x.nombre, ref: x.detalle, lat: x.lat, lng: x.lng }; });
+    }, function () { return buscarLugaresPublico(q); });
+  }
+  function buscarLugaresPublico(q) {
     var vb = [CENTRO[1] - 0.4, CENTRO[0] + 0.4, CENTRO[1] + 0.4, CENTRO[0] - 0.4].join(',');
     return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=7&accept-language=es&countrycodes=ec&viewbox=' + vb + '&q=' + encodeURIComponent(q))
       .then(function (r) { return r.json(); }).then(function (res) {
