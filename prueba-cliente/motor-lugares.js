@@ -88,17 +88,20 @@ var MotorLugares = (function () {
   // el paquete ahora las saca de los LÍMITES reales de OpenStreetMap (urbanización/barrio/parroquia y cantón que CONTIENEN el punto).
   // Si no había límite, vienen con "~" = aproximado, y se dicen como "cerca de …", nunca como si fueran exactas.
   function parte(t) { t = String(t || ''); return t.charAt(0) === '~' ? 'cerca de ' + t.slice(1) : t; }
-  function detalle(f) {
+  // Cada lugar: [nombre, lat, lng, tipo, zona, ciudad, provincia, calle] (provincia y calle desde el 3-dic-2026)
+  function sinRepetir(partes) { var out = []; partes.forEach(function (t) { if (t && !out.some(function (x) { return norm(x.replace(/^cerca de /, '')) === norm(t.replace(/^cerca de /, '')); })) out.push(t); }); return out; }
+  function detalle(f) {          // corto, para decirlo: calle, zona, cantón
     if (f._d !== undefined) return f._d;
-    var a = parte(f[4]), b = parte(f[5]);
-    if (a && b && norm(a).indexOf(norm(b.replace(/^cerca de /, ''))) >= 0) b = '';
-    return (f._d = [a, b].filter(Boolean).join(', '));
+    return (f._d = sinRepetir([f[7] || '', parte(f[4]), parte(f[5])]).join(', '));
+  }
+  function direccion(f) {        // completo, como el buscador público: calle, zona, cantón, provincia, Ecuador
+    return sinRepetir([f[7] || '', parte(f[4]), parte(f[5]), f[6] || '', 'Ecuador']).join(', ');
   }
   // Busca en filas ya cargadas. Devuelve [{nombre, detalle, lat, lng, s}]
   function buscarEn(filas, texto, cerca, max) {
     var q = typeof texto === 'string' ? separar(texto) : texto, out = [];
     if (q.zonas.length && q.palabras.every(function (w) { return SUAVES[w]; })) { var z = ZONAS[q.zonas[0]], cz = centro(z); return [{ nombre: z[1], detalle: '', lat: cz.lat, lng: cz.lng, s: 9 }]; }
-    filas.forEach(function (f) { var s = puntuar(f, q, cerca); if (s > -1) out.push({ nombre: f[0], detalle: detalle(f), lat: f[1], lng: f[2], s: s }); });
+    filas.forEach(function (f) { var s = puntuar(f, q, cerca); if (s > -1) out.push({ nombre: f[0], detalle: detalle(f), completo: direccion(f), lat: f[1], lng: f[2], s: s }); });
     out.sort(function (a, b) { return b.s - a.s; });
     var u = []; out.forEach(function (x) { if (!u.some(function (y) { return norm(y.nombre) === norm(x.nombre) && km(y.lat, y.lng, x.lat, x.lng) < 1.5; })) u.push(x); });
     // El nombre de la zona sale como la dice la gente (el mapa a veces la nombra distinto)
@@ -122,6 +125,6 @@ var MotorLugares = (function () {
     var fuertes = q.palabras.filter(function (w) { return !SUAVES[w] && !ZONA_PALABRA[w]; });
     return (fuertes.length ? fuertes : q.palabras).slice().sort(function (a, b) { return b.length - a.length; })[0].slice(0, letras || 2);
   }
-  return { detalle: detalle, planes: planes, norm: norm, km: km, separar: separar, buscarEn: buscarEn, clave: clave, ZONAS: ZONAS };
+  return { detalle: detalle, direccion: direccion, planes: planes, norm: norm, km: km, separar: separar, buscarEn: buscarEn, clave: clave, ZONAS: ZONAS };
 })();
 if (typeof module !== 'undefined') module.exports = MotorLugares;

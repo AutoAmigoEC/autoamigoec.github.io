@@ -16,8 +16,14 @@ y así salían lugares en el sector equivocado (Plaza Lagos como "La Aurora"). A
   - ciudad = el cantón (admin_level 6) que lo contiene.
 Si no hay un límite que lo contenga, se usa el barrio o la ciudad más cercanos pero marcados con "~" (= "cerca de"),
 para que nadie los diga como si fueran exactos.
+PROVINCIA y CALLE (3-dic-2026, para que las apps muestren lo mismo que el buscador público, pero con lo nuestro):
+  - provincia = la provincia (admin_level 4) que contiene el punto;
+  - calle     = la que el lugar tiene anotada (addr:street); si no tiene, la calle con nombre MÁS CERCANA medida contra
+                la línea real de la calle, solo si está a 50 m o menos (como hace el buscador público); si no, ninguna.
+Cada lugar: [nombre, lat, lng, tipo, zona, ciudad, provincia, calle]
 """
 import json, math, os, re, sys, unicodedata, time
+from array import array
 try:
     import osmium
     _Base = osmium.SimpleHandler
@@ -55,6 +61,7 @@ def tipo_area(t):
     if t.get('boundary') == 'administrative':
         try: lv = int(t.get('admin_level', '0'))
         except ValueError: return None
+        if lv == 4: return 'provincia'
         if lv == 6: return 'canton'
         if lv >= 8: return 'zona'          # parroquia, barrio
         return None
@@ -110,6 +117,7 @@ def ubicar(nombre, lat, lng, zonas, barrios, ciudades, pueblos):
     """[zona, ciudad] de un lugar: por límites reales; si no hay, lo más cercano marcado con "~"."""
     dentro = zonas.en(lat, lng) if zonas else []
     canton = next((n for _, n, ti in dentro if ti == 'canton'), '')
+    provincia = next((n for _, n, ti in dentro if ti == 'provincia'), '')
     zona = next((n for _, n, ti in dentro if ti == 'zona' and norm(n) not in (norm(nombre), norm(canton))), '')
     if not zona:
         ba = barrios.cerca(lat, lng, 0.6)
@@ -118,7 +126,44 @@ def ubicar(nombre, lat, lng, zonas, barrios, ciudades, pueblos):
     if not ciudad:
         ci = ciudades.cerca(lat, lng, 15) or pueblos.cerca(lat, lng, 5)
         ciudad = '~' + ci[0] if ci and ci[0] != nombre else ''
-    return zona, ciudad
+    return zona, ciudad, provincia
+
+
+class Calles:
+    """Líneas reales de las calles con nombre, para saber en qué calle está un lugar (a 50 m o menos)."""
+    PASO = 0.001      # ~110 m
+
+    def __init__(self):
+        self.nombres = []; self.lineas = []; self.celdas = {}
+
+    def agregar(self, nombre, nodos):
+        k = len(self.nombres); self.nombres.append(nombre)
+        a = array('d'); [a.extend(q) for q in nodos]; self.lineas.append(a)
+        vistas = set()
+        for i in range(len(nodos)):
+            (la1, lo1) = nodos[i]; (la2, lo2) = nodos[i + 1] if i + 1 < len(nodos) else nodos[i]
+            pasos = max(1, int(max(abs(la2 - la1), abs(lo2 - lo1)) / (self.PASO / 2)))
+            for j in range(pasos + 1):
+                c = (int((la1 + (la2 - la1) * j / pasos) // self.PASO), int((lo1 + (lo2 - lo1) * j / pasos) // self.PASO))
+                if c not in vistas: vistas.add(c); self.celdas.setdefault(c, []).append(k)
+
+    def cerca(self, lat, lng, max_m=50):
+        cy, cx = int(lat // self.PASO), int(lng // self.PASO); mejor = ''; md = max_m
+        fx = 111320 * math.cos(lat * math.pi / 180); fy = 110540
+        vistos = set()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                for k in self.celdas.get((cy + dy, cx + dx), ()):
+                    if k in vistos: continue
+                    vistos.add(k); a = self.lineas[k]
+                    for i in range(0, len(a) - 2, 2) if len(a) > 2 else [0]:
+                        x1 = (a[i + 1] - lng) * fx; y1 = (a[i] - lat) * fy
+                        x2 = ((a[i + 3] if len(a) > 2 else a[i + 1]) - lng) * fx; y2 = ((a[i + 2] if len(a) > 2 else a[i]) - lat) * fy
+                        dx2, dy2 = x2 - x1, y2 - y1; L = dx2 * dx2 + dy2 * dy2
+                        t = 0 if L == 0 else max(0, min(1, -(x1 * dx2 + y1 * dy2) / L))
+                        d = math.hypot(x1 + t * dx2, y1 + t * dy2)
+                        if d < md: md = d; mejor = self.nombres[k]
+        return mejor
 
 
 class Lector(_Base):
@@ -128,6 +173,8 @@ class Lector(_Base):
         self.lugares = []     # (nombre, lat, lng, tipo) solo place=*, para asignar zona/ciudad
         self.calles = {}      # nombre -> [suma_lat, suma_lng, n]
         self.areas = []       # (nombre, tipo, [(anillo_exterior, [huecos])]) para saber en qué zona ESTÁ cada lugar
+        self.vias = Calles()  # líneas reales de las calles con nombre
+        self.dir = {}         # (nombre, lat, lng) redondeado -> calle anotada (addr:street)
 
     def area(self, a):
         t = a.tags; nombre = t.get('name')
@@ -149,6 +196,7 @@ class Lector(_Base):
         nombre = t.get('name')
         if not nombre or not n.location.valid(): return
         lat, lng = n.location.lat, n.location.lon
+        if t.get('addr:street'): self.dir[(nombre, round(lat, 4), round(lng, 4))] = t['addr:street']
         if 'place' in t and t['place'] in TIPOS_LUGAR:
             ti = TIPOS_LUGAR[t['place']]
             self.lugares.append((nombre, lat, lng, ti, t['place']))
@@ -166,7 +214,9 @@ class Lector(_Base):
             return
         if not nodos: return
         lat = sum(a for a, _ in nodos) / len(nodos); lng = sum(b for _, b in nodos) / len(nodos)
+        if t.get('addr:street'): self.dir[(nombre, round(lat, 4), round(lng, 4))] = t['addr:street']
         if 'highway' in t:
+            self.vias.agregar(nombre, nodos)
             # Calles: se juntan los tramos con el mismo nombre que estén cerca (una calle por ciudad)
             k = (nombre, round(lat, 1), round(lng, 1))
             c = self.calles.setdefault(k, [0.0, 0.0, 0])
@@ -210,12 +260,15 @@ def main():
     zonas = Zonas(h.areas)
     print('áreas con nombre:', len(zonas.areas))
     vistos = set(); cubos = {}
+    print('calles con línea:', len(h.vias.nombres), '| lugares con calle anotada:', len(h.dir))
     for nombre, lat, lng, tipo in h.puntos:
-        zona, ciudad = ubicar(nombre, lat, lng, zonas, barrios, ciudades, pueblos)
+        zona, ciudad, provincia = ubicar(nombre, lat, lng, zonas, barrios, ciudades, pueblos)
+        calle = '' if tipo == 'calle' else (h.dir.get((nombre, round(lat, 4), round(lng, 4))) or h.vias.cerca(lat, lng, 50))
+        if calle and norm(calle) == norm(nombre): calle = ''
         clave = (norm(nombre), round(lat, 3), round(lng, 3))
         if clave in vistos: continue
         vistos.add(clave)
-        fila = [nombre, round(lat, 6), round(lng, 6), tipo, zona, ciudad]
+        fila = [nombre, round(lat, 6), round(lng, 6), tipo, zona, ciudad, provincia if provincia != ciudad else '', calle]
         prefijos = {p[:2] for p in norm(nombre).split() if len(p) >= 2}
         for p in prefijos: cubos.setdefault(p, []).append(fila)
     dest = os.path.join(salida, pais); os.makedirs(dest, exist_ok=True)

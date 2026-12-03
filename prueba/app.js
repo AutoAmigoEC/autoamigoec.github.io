@@ -1122,7 +1122,7 @@
       '&countrycodes=' + encodeURIComponent(AJ.pais) + '&viewbox=' + vb + '&q=' + encodeURIComponent(q);
     // Sugerencias: primero NUESTRO paquete de lugares (gratis, sin límite, zona por límites reales); si no encuentra, el buscador público
     var propio = (window.BuscadorPropio && AJ.pais === 'ec') ? BuscadorPropio.buscar(q, { lat: c.lat, lng: c.lng }, 6, '../mapas/paquetes/ec/').then(function (l) {
-      return l.map(function (x) { return { display_name: x.nombre + (x.detalle ? ', ' + x.detalle : ''), lat: x.lat, lon: x.lng }; });
+      return l.map(function (x) { return { display_name: x.nombre + ', ' + (x.completo || x.detalle || 'Ecuador'), lat: x.lat, lon: x.lng }; });
     }, function () { return []; }) : Promise.resolve([]);
     propio.then(function (l) { return l.length ? l : fetch(url).then(function (r) { return r.json(); }); }).then(function (res) {
       if (!res.length) {
