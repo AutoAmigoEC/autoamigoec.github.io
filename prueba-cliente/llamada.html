@@ -402,7 +402,7 @@
         if (n > Math.max(0.035, esperado * 2.8, piso * 4)) seguidos++;
         else { seguidos = 0; if (rb.rms > 0.01) eco = Math.max(0.05, Math.min(3, eco * 0.97 + (n / rb.rms) * 0.03)); }   // aprende cuánto eco hay
         voz = seguidos >= 2;                                          // al menos 0,2 s de voz fuerte seguida
-        if (voz) { callarRobot(); interrumpida = true; }             // la interrumpieron: se calla al instante
+        if (voz && Date.now() > ajaHasta) { callarRobot(); interrumpida = true; }   // la interrumpieron: se calla al instante (no cuenta su propio "ajá")
       } else {
         if (n < piso * 2.5) piso = piso * 0.95 + n * 0.05; else piso = piso * 0.999 + n * 0.001;   // ruido de fondo (se adapta solo)
         piso = Math.max(0.003, Math.min(0.05, piso));
@@ -410,6 +410,7 @@
         seguidos = 0;
       }
       if (voz) vozCerca = ahora;
+      if (vozNav) escuchando(voz && !rb.suena, rb.suena, ahora);
       if (voz) { if (ahora > abiertoHasta) previo.forEach(function (b) { mandarAudio(b); }); abiertoHasta = ahora + 600; }
       var buf = (ahora <= abiertoHasta && (voz || !rb.suena)) ? e.data.pcm : new ArrayBuffer(e.data.pcm.byteLength);   // eco o fondo: silencio
       previo.push(e.data.pcm); if (previo.length > 2) previo.shift();
@@ -465,7 +466,8 @@
         if (suena && esEco(t)) continue;                                   // su propio eco: se ignora
         var cerca = Date.now() - vozCerca < 2500;                          // ¿habló fuerte y cerca del micrófono? (la voz de quien llama)
         if (!cerca) { if (r.isFinal) ruidoDeFondo(t); continue; }          // voces de fondo (otras personas, TV): no se le pasan
-        if (suena && /\S{3,}/.test(t)) { callarRobot(); interrumpida = true; }   // apenas se oye una palabra del cliente: se calla al instante, como Gemini
+        oyeCliente = Date.now();
+        if (suena && Date.now() > ajaHasta && /\S{3,}/.test(t)) { callarRobot(); interrumpida = true; }   // apenas se oye una palabra del cliente: se calla al instante, como Gemini
         if (r.isFinal) {
           lineas.c = null; linea('c', t);
           var otras = []; for (var a = 1; a < r.length; a++) { var x = (r[a].transcript || '').trim(); if (x && x.toLowerCase() !== t.toLowerCase()) otras.push(x); }
@@ -479,6 +481,23 @@
     try { oido.start(); } catch (e) { }
   }
   var vozCerca = 0, fondo = [], avisoRuido = 0, interrumpida = false;
+  // "Ajá / mm / sí" mientras el cliente habla (pedido del dueño): con la misma voz, bajito, solo si habla un rato y hace una pausita
+  var inicioHabla = 0, ultimaVoz = 0, ultimoAja = 0, ajaHasta = 0, oyeCliente = 0, ultPalabra = '';
+  var AJA = ['Ajá.', 'Mm.', 'Sí.', 'Ya.', 'Claro.', 'Ajá.', 'Mm, sí.'];
+  function escuchando(voz, roboHabla, ahora) {
+    if (roboHabla) { inicioHabla = 0; return; }
+    if (voz) { if (!inicioHabla || ahora - ultimaVoz > 1500) inicioHabla = ahora; ultimaVoz = ahora; return; }
+    var pausa = ahora - ultimaVoz;
+    if (inicioHabla && ultimaVoz - inicioHabla >= 3000 && pausa >= 300 && pausa < 450 && ahora - ultimoAja > 7000 && ahora - oyeCliente < 1500 && Math.random() < 0.7) {
+      ultimoAja = ahora; inicioHabla = ahora;   // cuenta otra vez desde aquí
+      var w; do { w = AJA[Math.floor(Math.random() * AJA.length)]; } while (w === ultPalabra); ultPalabra = w;
+      var u = new SpeechSynthesisUtterance(w);
+      if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
+      u.rate = 1.3; u.pitch = 1.15; u.volume = 0.6;
+      ajaHasta = ahora + 1200; dichoRobot = (dichoRobot + ' ' + w).slice(-600);
+      try { speechSynthesis.speak(u); } catch (e) { }
+    }
+  }
   function ruidoDeFondo(t) {
     var ahora = Date.now(); fondo = fondo.filter(function (x) { return ahora - x < 25000; }); fondo.push(ahora);
     linea('c', '(ruido de fondo, ignorado: ' + t.slice(0, 40) + ')');
