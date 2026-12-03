@@ -128,6 +128,8 @@
     { name: 'recordar_cliente', description: 'Guarda el nombre del cliente o uno de sus lugares (casa, trabajo…).',
       parameters: { type: 'OBJECT', properties: { nombre: { type: 'STRING' }, lugar: { type: 'STRING' }, direccion: { type: 'STRING' } } } }
   ] }];
+  // Que espere la respuesta de la herramienta antes de seguir (si no, al interrumpirla se perdía el precio)
+  HERRAMIENTAS[0].functionDeclarations.forEach(function (f) { f.behavior = 'BLOCKING'; });
 
   // ---------- Herramientas (se ejecutan aquí, gratis) ----------
   function buscar(texto) {
