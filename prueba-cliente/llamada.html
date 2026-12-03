@@ -40,6 +40,7 @@
     <button class="b colgar" id="colgar" hidden aria-label="Colgar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 0 1 0 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9z"/></svg></button>
   </div>
   <label class="voz">Voz de la operadora: <select id="voz"></select></label>
+  <label class="voz" id="vozFijaCaja">Voz: <select id="vozFija"></select></label>
   <label class="voz" id="cerebroCaja">Cerebro Claude: <select id="cerebro"><option value="claude-sonnet-5-5">Sonnet 5.5 (recomendado)</option><option value="claude-haiku-5-5">Haiku 5.5 (más barato y rápido)</option><option value="claude-opus-5-5">Opus 5.5 (el más inteligente)</option></select></label>
   <label class="voz">Modo: <select id="modo"><option value="claude">Claude · voz siempre igual</option><option value="igual">Voz siempre igual (voz del navegador)</option><option value="fija">Voz de Gemini (cambia de tono)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
@@ -307,10 +308,25 @@
     function p(v) { var n = v.name.toLowerCase(), k = 0;
       if (/google/.test(n)) k += 4; if (/natural|online|neural/.test(n)) k += 5;
       if (/paloma|elvira|dalia|camila|andrea|ximena|elena|sabina|helena|laura|monica|paulina|google español de estados unidos/.test(n)) k += 3;
-      if (/es-(ec|co|mx|us|419)/i.test(v.lang)) k += 2; return k; }
+      if (/es-(ec|co|mx|us|419)/i.test(v.lang)) k += 2; if (/es-ec/i.test(v.lang)) k += 2; return k; }
     vs.sort(function (a, b) { return p(b) - p(a); }); return vs[0] || null;
   }
-  try { speechSynthesis.onvoiceschanged = function () { vozFijaElegida = elegirVozFija(); }; vozFijaElegida = elegirVozFija(); } catch (e) { }
+  // Selector de voz (pedido del dueño: "una voz más humana"): todas las voces en español del navegador, la más natural primero.
+  // En Microsoft Edge aparecen las voces "Natural" de Microsoft (ej. Andrea, de Ecuador), que suenan mucho más humanas.
+  function pintarVoces() {
+    var sel = document.getElementById('vozFija'); if (!sel) return;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }), mejor = elegirVozFija(), guardada = '';
+    try { guardada = localStorage.getItem('aa_voz_fija') || ''; } catch (e) { }
+    sel.innerHTML = '';
+    vs.sort(function (a, b) { return (b === mejor) - (a === mejor) || (/natural|online/i.test(b.name) - /natural|online/i.test(a.name)); })
+      .forEach(function (v) { var o = document.createElement('option'); o.value = v.name; o.textContent = v.name.replace(/^Microsoft /, '').replace(/ - Spanish/, ' ·') + (/natural/i.test(v.name) ? ' ★' : ''); sel.appendChild(o); });
+    if (!vs.length) { var o = document.createElement('option'); o.textContent = 'Sin voces en español'; sel.appendChild(o); }
+    if (guardada && vs.some(function (v) { return v.name === guardada; })) sel.value = guardada;
+    vozFijaElegida = vs.filter(function (v) { return v.name === sel.value; })[0] || mejor;
+    sel.onchange = function () { vozFijaElegida = vs.filter(function (v) { return v.name === sel.value; })[0] || mejor; try { localStorage.setItem('aa_voz_fija', sel.value); } catch (e) { }
+      try { speechSynthesis.cancel(); hablar('Hola, te habla AutoAmigo.'); } catch (e) { } };
+  }
+  try { speechSynthesis.onvoiceschanged = pintarVoces; pintarVoces(); } catch (e) { }
   // Sin pausas entre frases (pedido del dueño): la voz del navegador tarda en arrancar cada frase nueva,
   // así que se dice la PRIMERA frase apenas llega y TODO lo demás junto, de corrido, en una sola tirada.
   var primeraDicha = false, textoCompleto = false;
@@ -338,7 +354,7 @@
     var u = new SpeechSynthesisUtterance(t);
     if (!vozFijaElegida) vozFijaElegida = elegirVozFija();
     if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
-    u.rate = 1.3; u.pitch = 1.15; u.volume = 1;
+    var nat = vozFijaElegida && /natural|online/i.test(vozFijaElegida.name); u.rate = nat ? 1.15 : 1.3; u.pitch = nat ? 1 : 1.15; u.volume = 1;   // las voces naturales suenan mejor con su tono propio
     u.onend = function () { if (vozNav && porDecir.trim() && !speechSynthesis.pending) soltarResto(); if (!speechSynthesis.speaking && !speechSynthesis.pending) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
     orbe(0.08, false); speechSynthesis.speak(u);
   }
@@ -556,7 +572,7 @@
       var w; do { w = AJA[Math.floor(Math.random() * AJA.length)]; } while (w === ultPalabra); ultPalabra = w;
       var u = new SpeechSynthesisUtterance(w);
       if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
-      u.rate = 1.3; u.pitch = 1.15; u.volume = 0.6;
+      var nat2 = vozFijaElegida && /natural|online/i.test(vozFijaElegida.name); u.rate = nat2 ? 1.15 : 1.3; u.pitch = nat2 ? 1 : 1.15; u.volume = 0.6;
       ajaHasta = ahora + 1200; dichoRobot = (dichoRobot + ' ' + w).slice(-600);
       try { speechSynthesis.speak(u); } catch (e) { }
     }
