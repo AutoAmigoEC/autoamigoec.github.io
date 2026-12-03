@@ -195,7 +195,7 @@
         var n = ' ' + MotorLugares.norm(f[0]) + ' ';
         if (!claves.some(function(w){ return n.indexOf(' ' + w) >= 0; })) return;
         var d = MotorLugares.km(c.lat, c.lng, f[1], f[2]); if (d > 3) return;
-        out.push({ nombre: f[0], zona: [f[4], f[5]].filter(Boolean).join(', '), a_km: Math.round(d * 10) / 10 });
+        out.push({ nombre: f[0], zona: MotorLugares.detalle(f), a_km: Math.round(d * 10) / 10 });
       }); });
       out.sort(function(a, b){ return a.a_km - b.a_km; });
       var u = []; out.forEach(function(x){ if (!u.some(function(y){ return y.nombre === x.nombre && Math.abs(y.a_km - x.a_km) < 0.2; })) u.push(x); });

@@ -965,7 +965,7 @@ async function buscarLugar(env, texto, yo) {
       const [nombre, lat, lng, tipo, zona, ciudad] = f;
       const bonus = /^(ciudad|aeropuerto|sector|barrio)/.test(tipo) ? 0.6 : (tipo === 'calle' ? -0.3 : 0.3);
       const s = puntuar(nombre, zona, ciudad, lat, lng, bonus);
-      if (s > 0) { const id = 'P' + lat.toFixed(5) + ',' + lng.toFixed(5); const det = [zona, ciudad].filter(Boolean).join(', ');
+      if (s > 0) { const id = 'P' + lat.toFixed(5) + ',' + lng.toFixed(5); const det = [zona, ciudad].filter(Boolean).map(t => t[0] === '~' ? 'cerca de ' + t.slice(1) : t).join(', ');   // "~" = aproximado (no hay límite que lo contenga)
         if (!hall.has(id) || hall.get(id).s < s) hall.set(id, { id, nombre, detalle: det, lat, lng, s }); }
     }
   } catch (e) { }
