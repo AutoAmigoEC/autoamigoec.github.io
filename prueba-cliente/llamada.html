@@ -332,6 +332,7 @@
   var primeraDicha = false, textoCompleto = false;
   function decir(txt, fin) {
     porDecir += txt; if (fin) textoCompleto = true;
+    if (!primeraDicha && textoCompleto) { primeraDicha = true; soltarResto(); return; }   // respuesta completa: de corrido, sin pausas
     if (!primeraDicha) {
       var m = porDecir.match(/^[\s\S]*?[.!?](?=\s|$)/);
       if (m) { primeraDicha = true; hablar(m[0]); porDecir = porDecir.slice(m[0].length); if (textoCompleto) soltarResto(); return; }
@@ -344,17 +345,17 @@
     if (!porDecir.trim()) return;
     var t = porDecir; porDecir = '';
     // trozos de hasta ~220 letras, cortados en un punto (Chrome corta las frases muy largas)
-    while (t.length > 300) { var k = t.lastIndexOf('. ', 300); if (k < 120) k = t.indexOf(' ', 300); if (k < 0) break; hablar(t.slice(0, k + 1)); t = t.slice(k + 1); }
+    while (t.length > 300) { var k = Math.max(t.lastIndexOf('. ', 300), t.lastIndexOf(', ', 300)); if (k < 120) k = t.indexOf(' ', 300); if (k < 0) break; hablar(t.slice(0, k + 1)); t = t.slice(k + 1); }
     hablar(t);
   }
   function nuevaRespuesta() { primeraDicha = false; textoCompleto = false; porDecir = ''; }
   function hablar(t) {
     t = String(t).replace(/[*_#]/g, '').replace(/\s+/g, ' ').trim(); if (!t) return;
-    t = t.replace(/([^.])\.\s+(?=\S)/g, '$1, ');   // menos puntos (pedido del dueño): entre frases va una coma, así no hace pausa larga
+    t = t.replace(/([^.])\.\s+(\S)/g, function (x, a, c) { return a + ', ' + c.toLowerCase(); }).replace(/\.\s*$/, '');   // siempre comas, nunca puntos (pedido del dueño): sin pausas largas ni acelerones   // menos puntos (pedido del dueño): entre frases va una coma, así no hace pausa larga
     var u = new SpeechSynthesisUtterance(t);
     if (!vozFijaElegida) vozFijaElegida = elegirVozFija();
     if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
-    var nat = vozFijaElegida && /natural|online/i.test(vozFijaElegida.name); u.rate = nat ? 1.15 : 1.3; u.pitch = nat ? 1 : 1.15; u.volume = 1;   // las voces naturales suenan mejor con su tono propio
+    var nat = vozFijaElegida && /natural|online/i.test(vozFijaElegida.name); u.rate = nat ? 1.1 : 1.22; u.pitch = nat ? 1 : 1.15; u.volume = 1;   // las voces naturales suenan mejor con su tono propio
     u.onend = function () { if (vozNav && porDecir.trim() && !speechSynthesis.pending) soltarResto(); if (!speechSynthesis.speaking && !speechSynthesis.pending) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
     orbe(0.08, false); speechSynthesis.speak(u);
   }
@@ -572,7 +573,7 @@
       var w; do { w = AJA[Math.floor(Math.random() * AJA.length)]; } while (w === ultPalabra); ultPalabra = w;
       var u = new SpeechSynthesisUtterance(w);
       if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
-      var nat2 = vozFijaElegida && /natural|online/i.test(vozFijaElegida.name); u.rate = nat2 ? 1.15 : 1.3; u.pitch = nat2 ? 1 : 1.15; u.volume = 0.6;
+      var nat2 = vozFijaElegida && /natural|online/i.test(vozFijaElegida.name); u.rate = nat2 ? 1.1 : 1.22; u.pitch = nat2 ? 1 : 1.15; u.volume = 0.6;
       ajaHasta = ahora + 1200; dichoRobot = (dichoRobot + ' ' + w).slice(-600);
       try { speechSynthesis.speak(u); } catch (e) { }
     }
