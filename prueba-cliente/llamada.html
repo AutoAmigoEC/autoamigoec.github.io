@@ -40,12 +40,13 @@
     <button class="b colgar" id="colgar" hidden aria-label="Colgar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 0 1 0 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9z"/></svg></button>
   </div>
   <label class="voz">Voz de la operadora: <select id="voz"></select></label>
-  <label class="voz">Modo: <select id="modo"><option value="igual">Voz siempre igual (voz del navegador)</option><option value="fija">Voz de Gemini (cambia de tono)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
+  <label class="voz">Modo: <select id="modo"><option value="claude">Claude Haiku · voz siempre igual</option><option value="igual">Voz siempre igual (voz del navegador)</option><option value="fija">Voz de Gemini (cambia de tono)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
 </div>
 <audio id="audio" playsinline autoplay></audio>
 <script src="motor-lugares.js?v=2"></script>
 <script src="lugares-aprobados.js?v=1"></script>
+<script src="../robot/revisor-estilo.js?v=3"></script>
 <script>
 /* AutoAmigo · Prueba del robot de llamadas con Gemini en vivo (escucha y habla directo, se deja interrumpir).
  * Las reglas de forma de hablar salen de robot/estilo-aprobado.md (la misma ley del chat). */
@@ -165,7 +166,7 @@
       var a = l[0], b = l[1];
       if (!a || !b) return { error: 'No encuentro ' + (!a ? o : d) + ' en el mapa. Pide un lugar conocido cercano.' };
       var k0 = (a.idx != null && b.idx != null) ? LA.kmPorCalle(a.idx, b.idx) : null;
-      if (k0 != null) { var c0 = LA.tarifaEstimadaC(k0); return { desde: a.nombre, hasta: b.nombre, km: Math.round(k0 * 10) / 10, minutos: Math.round(k0 / 0.45 * 1.2), valor_aproximado: '$' + (c0 / 100).toFixed(2), nota: 'El valor final lo marca el taxímetro.' }; }
+      if (k0 != null) { var c0 = LA.tarifaEstimadaC(k0); return { desde: a.nombre, hasta: b.nombre, km: Math.round(k0 * 10) / 10, minutos: Math.round(k0 / 0.75), valor_aproximado: '$' + (c0 / 100).toFixed(2), nota: 'El valor final lo marca el taxímetro.' }; }
       return fetch('https://router.project-osrm.org/route/v1/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false').then(function (r) { return r.json(); })
         .then(function (j) { return { km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 }; }, function () { var k = MotorLugares.km(a.lat, a.lng, b.lat, b.lng) * 1.3; return { km: k, min: k / 0.45 }; })
         .then(function (r) {
@@ -247,7 +248,7 @@
       viaje: 'Tu viaje empezó. El taxímetro ya está en marcha.',
       fin: 'Gracias por viajar con AutoAmigo. Total de tu carrera: ' + total + '.' }[e];
     linea('r', '[Mensaje al cliente] ' + aviso);
-    if (enLlamada && ws && ws.readyState === 1) nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema para que se lo digas al cliente: ' + aviso + ')' }] }], turnComplete: true } }));
+    if (enLlamada && cerebroListo()) alCerebro('(Aviso del sistema para que se lo digas al cliente: ' + aviso + ')');
     mostrarCarrera();
   }
 
@@ -316,7 +317,7 @@
     porDecir += txt; if (fin) textoCompleto = true;
     if (!primeraDicha) {
       var m = porDecir.match(/^[\s\S]*?[.!?](?=\s|$)/);
-      if (m) { primeraDicha = true; hablar(m[0]); porDecir = porDecir.slice(m[0].length); return; }
+      if (m) { primeraDicha = true; hablar(m[0]); porDecir = porDecir.slice(m[0].length); if (textoCompleto) soltarResto(); return; }
       if (fin && porDecir.trim()) { primeraDicha = true; hablar(porDecir); porDecir = ''; }
       return;
     }
@@ -357,7 +358,9 @@
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
     vozCerca = 0; fondo = []; avisoRuido = 0;
     var md = $('#modo').value, haySR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-    modoFijo = (md === 'fija' || md === 'igual') && haySR; vozNav = md === 'igual' && haySR && 'speechSynthesis' in window && !!(vozFijaElegida || elegirVozFija());   // si el navegador no tiene voz en español, habla Gemini porDecir = ''; dichoRobot = '';
+    modoClaude = md === 'claude' && haySR; if (modoClaude) md = 'igual'; historia = []; generacion++;
+    modoFijo = (md === 'fija' || md === 'igual') && haySR; vozNav = md === 'igual' && haySR && 'speechSynthesis' in window && !!(vozFijaElegida || elegirVozFija()); porDecir = ''; dichoRobot = '';   // si el navegador no tiene voz en español, habla Gemini
+    if (modoClaude) vozNav = true;   // con Claude siempre habla la voz del navegador
     try { if (vozNav) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } } catch (e) { }   // desbloquea la voz con el toque de Llamar
     enLlamada = true; colgarAlTerminar = false; carrera = null; turnos = 0; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
@@ -366,6 +369,16 @@
     try { salida = ctx.createMediaStreamDestination(); var au = $('#audio'); au.srcObject = salida.stream; au.play().catch(function () { }); } catch (e) { salida = null; }
     var estilo = fetch('../robot/estilo-aprobado.md?v=' + Date.now()).then(function (r) { return r.text(); }, function () { return ''; });
     var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    if (modoClaude) {
+      Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })))]).then(function (r) {
+        micStream = r[1]; afina = null; instrClaude = instrucciones(r[0]) + '\n\n' + REGLAS_VOZ_CLAUDE;
+        t0 = Date.now(); reloj = setInterval(function () { var x = Math.round((Date.now() - t0) / 1000); sub('En llamada · ' + Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0')); }, 1000);
+        empezarMicrofono(); empezarOido();
+        var hola = saludo(); historia.push({ role: 'user', content: '(Entra una llamada.)' }, { role: 'assistant', content: hola });
+        lineas.r = null; linea('r', hola); dichoRobot = hola; nuevaRespuesta(); decir(hola, true);
+      }).catch(function (e) { sub(/Permission|NotAllowed/i.test(String(e && e.name || e)) ? 'Necesito permiso para usar el micrófono.' : 'No se pudo iniciar la llamada: ' + (e && e.message || e)); terminar(); });
+      return;
+    }
     var llave = fetch(SRV + '/voz/token', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j.token) throw new Error(j.error || 'sin llave'); return j; });
     Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))), llave]).then(function (r) {
       micStream = r[1]; tonosSaludo = [];
@@ -393,7 +406,7 @@
     var piso = 0.01, abiertoHasta = 0, previo = [], eco = 0.6, seguidos = 0;
     window.__nivelMic = function () { return { piso: piso }; };
     micNodo.port.onmessage = function (e) {
-      if (!ws || ws.readyState !== 1) return;
+      if (!cerebroListo()) return;
       var n = e.data.nivel, ahora = Date.now(), rb = nivelRobot(), voz;
       if (rb.suena) {
         // La operadora está hablando por los parlantes: lo que oye el micrófono casi todo es SU eco.
@@ -417,7 +430,7 @@
       mandarAudio(buf);
       if (!fuentes.length) orbe(voz ? n : 0, voz);
     };
-    function mandarAudio(b) { if (modoFijo) return; ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(b), mimeType: 'audio/pcm;rate=16000' } } })); }
+    function mandarAudio(b) { if (modoFijo || !ws) return; ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(b), mimeType: 'audio/pcm;rate=16000' } } })); }
     src.connect(micNodo);
   }
   function mensaje(txt) {
@@ -425,7 +438,7 @@
     if (m.setupComplete) {
       t0 = Date.now(); reloj = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); sub('En llamada · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); }, 1000);
       empezarMicrofono(); if (modoFijo) empezarOido();
-      nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Entra una llamada. Contesta con el saludo exacto.)' }] }], turnComplete: true } }));
+      alCerebro('(Entra una llamada. Contesta con el saludo exacto.)');
       return;
     }
     var sc = m.serverContent;
@@ -448,6 +461,48 @@
     if (m.aaAviso) { console.log('[servidor]', m.aaAviso); if (/cerró|error|no se pudo/.test(m.aaAviso)) sub(m.aaAviso); else if (!t0) sub('Conectando con la operadora…'); }
     if (m.error) sub('Error: ' + JSON.stringify(m.error).slice(0, 160));
   }
+  // ---------- Cerebro Claude Haiku 5.5 (pedido del dueño 3-dic-2026) ----------
+  // Chrome escribe lo que dice el cliente → Claude (con nuestras reglas, el mapa y las herramientas) → revisor de estilo → voz siempre igual.
+  var modoClaude = false, historia = [], instrClaude = '', generacion = 0, pedidoClaude = null;
+  var REGLAS_VOZ_CLAUDE = 'TUS RESPUESTAS SE ESCUCHAN POR TELÉFONO: una o dos frases cortas, sin listas, sin negritas, sin emojis, sin asteriscos. Los precios dilos así: "diecinueve dólares con cuarenta y cinco centavos". Usa las herramientas cuando las necesites, sin anunciarlas.';
+  function cerebroListo() { return modoClaude ? enLlamada : !!(ws && ws.readyState === 1); }
+  function aClaude(t) { if (Array.isArray(t)) return t.map(aClaude); if (t && typeof t === 'object') { var o = {}; Object.keys(t).forEach(function (k) { o[k] = k === 'type' && typeof t[k] === 'string' ? t[k].toLowerCase() : aClaude(t[k]); }); return o; } return t; }
+  var HERR_CLAUDE = HERRAMIENTAS[0].functionDeclarations.map(function (f) { return { name: f.name, description: f.description || f.name, input_schema: f.parameters ? aClaude(f.parameters) : { type: 'object', properties: {} } }; });
+  function alCerebro(texto) {
+    nuevaRespuesta();
+    if (!modoClaude) { ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: texto }] }], turnComplete: true } })); return; }
+    // si todavía estaba pensando la respuesta anterior, se descarta y se junta con lo nuevo (como una persona que escucha todo)
+    var g = ++generacion; try { if (pedidoClaude) pedidoClaude.abort(); } catch (e) { }
+    while (historia.length && historia[historia.length - 1].role === 'assistant' && Array.isArray(historia[historia.length - 1].content) && historia[historia.length - 1].content.some(function (c) { return c.type === 'tool_use'; })) historia.pop();
+    var ult = historia[historia.length - 1];
+    if (ult && ult.role === 'user') { if (typeof ult.content === 'string') ult.content += ' ' + texto; else { historia.pop(); historia.push({ role: 'user', content: texto }); } }
+    else historia.push({ role: 'user', content: texto });
+    pensar(g, 0);
+  }
+  function pensar(g, vuelta) {
+    if (g !== generacion || !enLlamada) return;
+    if (vuelta > 5) return;
+    pedidoClaude = new AbortController();
+    fetch(SRV + '/voz/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: pedidoClaude.signal,
+      body: JSON.stringify({ max_tokens: 400, system: [{ type: 'text', text: instrClaude, cache_control: { type: 'ephemeral' } }], tools: HERR_CLAUDE, messages: historia }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (g !== generacion || !enLlamada) return;
+        if (!j || !j.content) { sub('El cerebro no respondió: ' + JSON.stringify(j && (j.error || j)).slice(0, 140)); return; }
+        historia.push({ role: 'assistant', content: j.content });
+        var texto = j.content.filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join(' ').trim();
+        if (texto) {
+          if (window.RevisorEstilo) texto = RevisorEstilo.revisarEstilo(texto).texto;   // la forma de hablar aprobada es ley
+          lineas.r = null; linea('r', texto); dichoRobot = (dichoRobot + ' ' + texto).slice(-600); decir(texto, true);
+        }
+        var usos = j.content.filter(function (c) { return c.type === 'tool_use'; });
+        if (!usos.length) return;
+        var fin = usos.some(function (u) { return u.name === 'terminar_llamada'; });
+        Promise.all(usos.map(function (u) { return ejecutar(u.name, u.input || {}).catch(function (e) { return { error: String(e && e.message || e) }; }).then(function (res) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(res) }; }); }))
+          .then(function (rs) { if (g !== generacion) return; historia.push({ role: 'user', content: rs }); if (fin) return; nuevaRespuesta(); pensar(g, vuelta + 1); });
+      }, function (e) { if (e && e.name === 'AbortError') return; if (g === generacion) sub('Sin conexión con el cerebro: ' + (e && e.message || e)); });
+  }
+
   // ---------- Modo "voz fija": Gemini NO oye el audio del cliente, solo sus palabras ----------
   // Así no imita la voz de quien llama (por eso se ponía grave) y siempre habla con la voz del saludo.
   var modoFijo = false, oido = null, dichoRobot = '';
@@ -471,7 +526,7 @@
         if (r.isFinal) {
           lineas.c = null; linea('c', t);
           var otras = []; for (var a = 1; a < r.length; a++) { var x = (r[a].transcript || '').trim(); if (x && x.toLowerCase() !== t.toLowerCase()) otras.push(x); }
-          if (ws && ws.readyState === 1) nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t + (otras.length ? ' [también pudo decir: ' + otras.join(' | ') + ']' : '') + (interrumpida ? ' (Te interrumpió mientras hablabas: no repitas lo que estabas diciendo; responde directo a esto, corto y natural.)' : '') }] }], turnComplete: true } }));
+          if (cerebroListo()) alCerebro(t + (otras.length ? ' [también pudo decir: ' + otras.join(' | ') + ']' : '') + (interrumpida ? ' (Te interrumpió mientras hablabas: no repitas lo que estabas diciendo; responde directo a esto, corto y natural.)' : ''));
           dichoRobot = ''; interrumpida = false;
         }
       }
@@ -502,17 +557,17 @@
     var ahora = Date.now(); fondo = fondo.filter(function (x) { return ahora - x < 25000; }); fondo.push(ahora);
     linea('c', '(ruido de fondo, ignorado: ' + t.slice(0, 40) + ')');
     var alto = window.__nivelMic && window.__nivelMic().piso > 0.02;
-    if ((fondo.length >= 3 || alto) && ahora - avisoRuido > 60000 && ws && ws.readyState === 1) {
+    if ((fondo.length >= 3 || alto) && ahora - avisoRuido > 60000 && cerebroListo()) {
       avisoRuido = ahora;
-      nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema: se escuchan otras voces y mucho ruido de fondo. Pídele al cliente, con amabilidad y en una sola frase corta, que se acerque al teléfono o vaya a un lugar más silencioso para entenderle bien, y sigue con lo que faltaba.)' }] }], turnComplete: true } }));
+      alCerebro('(Aviso del sistema: se escuchan otras voces y mucho ruido de fondo. Pídele al cliente, con amabilidad y en una sola frase corta, que se acerque al teléfono o vaya a un lugar más silencioso para entenderle bien, y sigue con lo que faltaba.)');
     }
   }
   function pararOido() { var o = oido; oido = null; if (o) try { o.onend = null; o.abort(); } catch (e) { } }
-  var selModo = $('#modo'); try { var mg = localStorage.getItem('aa_modo'); selModo.value = mg === 'natural' || mg === 'fija' ? mg : 'igual'; if (!selModo.value) selModo.value = 'igual'; } catch (e) { }
+  var selModo = $('#modo'); try { var mg = localStorage.getItem('aa_modo'); selModo.value = ['natural', 'fija', 'igual', 'claude'].indexOf(mg) >= 0 ? mg : 'claude'; } catch (e) { }
   selModo.onchange = function () { try { localStorage.setItem('aa_modo', selModo.value); } catch (e) { } };
 
   function terminar() {
-    enLlamada = false; clearInterval(reloj); callarRobot(); pararOido();
+    enLlamada = false; clearInterval(reloj); callarRobot(); pararOido(); generacion++; try { if (pedidoClaude) pedidoClaude.abort(); } catch (e) { }
     try { if (micNodo) micNodo.disconnect(); } catch (e) { } try { if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
     try { if (ws) ws.close(); } catch (e) { } ws = null;
     $('#llamar').hidden = false; $('#colgar').hidden = true; orbe(0, false);

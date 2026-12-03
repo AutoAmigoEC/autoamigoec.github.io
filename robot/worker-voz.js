@@ -1,6 +1,6 @@
 /* AutoAmigo · Servidor de la PRUEBA del robot de llamadas con Gemini en vivo (Cloudflare Worker "autoamigo-voz").
  * Hace de puente entre la página de prueba (prueba-cliente/llamada.html) y Gemini en vivo, guardando la clave en secreto.
- * Secreto que pega el dueño en Cloudflare: GEMINI_KEY. Nada más.
+ * Secretos que pega el dueño en Cloudflare: GEMINI_KEY y ANTHROPIC_KEY (cerebro Claude Haiku 5.5, 3-dic-2026).
  * Seguridad: solo acepta la página de AutoAmigo, fija el modelo, limita la duración de cada llamada y la cantidad por día. */
 const MODELO = 'models/gemini-3.8-live';
 const ORIGENES = ['https://autoamigoec.github.io'];
@@ -24,12 +24,33 @@ async function tokenEfimero(origen, env) {
   return new Response(JSON.stringify({ token: j.name, modelo: MODELO }), { headers: CORS(origen) });
 }
 
+// Cerebro Claude Haiku 5.5 (pedido del dueño 3-dic-2026): la página manda la conversación; aquí se agrega la clave y se fija el modelo.
+const CLAUDE_MODELO = 'claude-haiku-5-5';
+let cuentaC = { dia: '', n: 0 };
+const MAX_TURNOS_DIA = 3000;   // respuestas por día (para no gastar de más en pruebas)
+async function cerebroClaude(req, origen, env) {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: { ...CORS(origen), 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
+  if (!ORIGENES.includes(origen) && !/^http:\/\/localhost(:\d+)?$/.test(origen)) return new Response(JSON.stringify({ error: 'Origen no permitido' }), { status: 403, headers: CORS(origen) });
+  if (!env.ANTHROPIC_KEY) return new Response(JSON.stringify({ error: 'Falta la clave ANTHROPIC_KEY en Cloudflare' }), { status: 500, headers: CORS(origen) });
+  const dia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+  if (cuentaC.dia !== dia) cuentaC = { dia, n: 0 };
+  if (++cuentaC.n > MAX_TURNOS_DIA) return new Response(JSON.stringify({ error: 'Límite de respuestas de hoy' }), { status: 429, headers: CORS(origen) });
+  let b; try { b = await req.json(); } catch (e) { return new Response(JSON.stringify({ error: 'Pedido no válido' }), { status: 400, headers: CORS(origen) }); }
+  const sys = JSON.stringify(b.system || '');
+  if (!/AutoAmigo/.test(sys) || sys.length > 60000 || !Array.isArray(b.messages) || b.messages.length > 80) return new Response(JSON.stringify({ error: 'Pedido no válido' }), { status: 400, headers: CORS(origen) });
+  const cuerpo = { model: CLAUDE_MODELO, max_tokens: Math.min(+b.max_tokens || 400, 600), system: b.system, messages: b.messages, tools: b.tools };
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo) });
+  const txt = await r.text();
+  return new Response(txt, { status: r.status, headers: CORS(origen) });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), origen = req.headers.get('origin') || '';
-    if (url.pathname.endsWith('/voz/estado')) return new Response(JSON.stringify({ ok: true, clave: !!env.GEMINI_KEY, modelo: MODELO }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
+    if (url.pathname.endsWith('/voz/estado')) return new Response(JSON.stringify({ ok: true, clave: !!env.GEMINI_KEY, claude: !!env.ANTHROPIC_KEY, modelo: MODELO, cerebro: CLAUDE_MODELO }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
     // Llave de un solo uso para que la página hable DIRECTO con Gemini (el servidor no pasa el audio: así no se corta por límite de uso)
     if (url.pathname.endsWith('/voz/token')) return tokenEfimero(origen, env);
+    if (url.pathname.endsWith('/voz/claude')) return cerebroClaude(req, origen, env);
     if (!url.pathname.endsWith('/voz/ws')) return new Response('AutoAmigo voz', { status: 404 });
     if (req.headers.get('upgrade') !== 'websocket') return new Response('Se necesita WebSocket', { status: 426 });
     if (!ORIGENES.includes(origen) && !/^http:\/\/localhost(:\d+)?$/.test(origen)) return new Response('Origen no permitido', { status: 403 });
