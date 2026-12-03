@@ -273,15 +273,18 @@
     proximo = Math.max(proximo, ctx.currentTime + 0.03); s.start(proximo);
     if (afina) { var tn = tonoDe(f);
       if (tn) { if (turnos === 0) { tonosSaludo.push(tn); tonosSaludo.sort(function (a, b) { return a - b; }); }
+        if (turnoTono !== turnos) { turnoTono = turnos; tonosTurno = []; }
+        tonosTurno.push(tn); if (tonosTurno.length > 6) tonosTurno.shift();
         var meta = tonosSaludo.length >= 3 ? tonosSaludo[tonosSaludo.length >> 1] : 240;
-        afina.port.postMessage({ t: proximo, r: tn < meta * 0.98 ? Math.min(1.4, meta / tn) : 1 }); } }
+        var ah = tonosTurno.slice().sort(function (a, b) { return a - b; })[tonosTurno.length >> 1];   // tono de esta frase (mediana, sin saltos)
+        afina.port.postMessage({ t: proximo, r: ah < meta * 0.98 ? Math.min(1.4, meta / ah) : 1 }); } }
     tramos.push({ ini: proximo, fin: proximo + ab.duration, rms: Math.sqrt(e / f.length) }); if (tramos.length > 400) tramos.shift();
     proximo += ab.duration;
     fuentes.push(s); s.onended = function () { fuentes = fuentes.filter(function (x) { return x !== s; }); if (!fuentes.length) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
     orbe(Math.sqrt(e / f.length), false);
   }
   // Tono (Hz) de un pedazo de voz de 24 kHz: mediana de la autocorrelación por tramos con voz
-  var afina = null, tonosSaludo = [];
+  var afina = null, tonosSaludo = [], tonosTurno = [], turnoTono = -1;
   function tonoDe(x) {
     var N = 1024, res = [];
     for (var o = 0; o + N < x.length; o += N) {
