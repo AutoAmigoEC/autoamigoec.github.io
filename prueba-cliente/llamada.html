@@ -40,6 +40,7 @@
     <button class="b colgar" id="colgar" hidden aria-label="Colgar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 0 1 0 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9z"/></svg></button>
   </div>
   <label class="voz">Voz de la operadora: <select id="voz"></select></label>
+  <label class="voz">Modo: <select id="modo"><option value="fija">Voz fija (no se pone grave)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
 </div>
 <audio id="audio" playsinline autoplay></audio>
@@ -72,7 +73,7 @@
     return [
       'Eres la operadora telefónica virtual de AutoAmigo, empresa de unidades de transporte (taxis) de Guayaquil, Ecuador. Atiendes LLAMADAS TELEFÓNICAS en vivo: el cliente te ESCUCHA.',
       'Habla en español de Ecuador, con voz cálida, natural y segura, como una operadora con experiencia.',
-      'VOZ (muy importante, pedido del dueño): tu voz es AGUDA, ALEGRE, LUMINOSA y con energía, como cuando saludas al contestar. Mantén EXACTAMENTE esa voz en TODA la llamada, desde la primera hasta la última palabra. Nunca bajes el tono, nunca pongas la voz grave, seria, cansada, ronca, dramática ni susurrada, aunque la conversación sea larga o el cliente esté serio. Si notas que tu voz baja, vuelve de inmediato a la voz aguda y alegre del saludo.',
+      'VOZ (pedido del dueño): habla siempre con la misma voz del saludo: aguda, alegre, luminosa y con energía, de principio a fin de la llamada.',
       'RITMO: habla fluido y un poco rápido, como una operadora con experiencia que atiende muchas llamadas: sin pausas largas, sin alargar las palabras, sin repetir lo que ya dijiste. Frases cortas (una o dos), nunca discursos.',
       'Conversa como una persona real: cuando el cliente te da un dato o te interrumpe, reacciona primero con una expresión corta y natural ("mm", "ya", "sí", "ajá", "claro", "perfecto"), dicha rápido y con el mismo tono, y luego sigue; varíalas y no las uses en cada frase. Si te interrumpe, cállate y escúchalo.',
       'Atiende SOLO a la persona que te llama. Si oyes voces de fondo, otras conversaciones, la televisión o ruido que no van dirigidos a ti, ignóralos por completo y sigue con el cliente. Si no estás segura de que te hablaban a ti, no respondas a eso.',
@@ -132,13 +133,21 @@
   HERRAMIENTAS[0].functionDeclarations.forEach(function (f) { f.behavior = 'BLOCKING'; });
 
   // ---------- Herramientas (se ejecutan aquí, gratis) ----------
+  // Igual que el bot de mensajes: paquete propio → si el nombre es una zona (Isla Mocolí, Puerto Seymour…) da la zona → buscador público gratis
+  var cacheP = {};
+  function paquete(c) { if (!cacheP[c]) cacheP[c] = fetch('../mapas/paquetes/ec/' + c + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }); return cacheP[c]; }
+  function nominatim(texto) {
+    var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 5000);
+    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&countrycodes=ec&accept-language=es&viewbox=-80.15,-1.85,-79.75,-2.35&q=' + encodeURIComponent(texto), { signal: ctl.signal })
+      .then(function (r) { return r.json(); }).then(function (j) { return j.map(function (x) { var pt = String(x.display_name || '').split(','); return { nombre: pt[0].trim(), detalle: pt.slice(1, 3).join(',').trim(), lat: +x.lat, lng: +x.lon }; }); }, function () { return []; });
+  }
   function buscar(texto) {
+    texto = String(texto || '').replace(/\b(pierto|puert)\b/gi, 'puerto').replace(/\b(seymur|seimur|seymor|seimour)\b/gi, 'seymour').replace(/\bmokoli\b/gi, 'mocoli');
     var pl = MotorLugares.planes(texto), k = 0;
     function intento() {
-      if (k >= pl.length) return Promise.resolve([]);
+      if (k >= pl.length) return nominatim(texto);
       var q = pl[k++], c = MotorLugares.clave(q, 2);
-      return (c ? fetch('../mapas/paquetes/ec/' + c + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }) : Promise.resolve([]))
-        .then(function (filas) { var r = MotorLugares.buscarEn(filas, q, null, 4); return r.length ? r : intento(); });
+      return (c ? paquete(c) : Promise.resolve([])).then(function (filas) { var r = MotorLugares.buscarEn(filas, q, null, 4); return r.length ? r : intento(); });
     }
     return intento();
   }
@@ -271,6 +280,7 @@
   function llamar() {
     if (enLlamada) return;
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
+    modoFijo = $('#modo').value === 'fija' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); dichoRobot = '';
     enLlamada = true; colgarAlTerminar = false; carrera = null; turnos = 0; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // iPhone: suena aunque esté en silencio
@@ -325,14 +335,14 @@
       mandarAudio(buf);
       if (!fuentes.length) orbe(voz ? n : 0, voz);
     };
-    function mandarAudio(b) { ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(b), mimeType: 'audio/pcm;rate=16000' } } })); }
+    function mandarAudio(b) { if (modoFijo) return; ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(b), mimeType: 'audio/pcm;rate=16000' } } })); }
     src.connect(micNodo);
   }
   function mensaje(txt) {
     var m; try { m = JSON.parse(txt); } catch (e) { return; }
     if (m.setupComplete) {
       t0 = Date.now(); reloj = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); sub('En llamada · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); }, 1000);
-      empezarMicrofono();
+      empezarMicrofono(); if (modoFijo) empezarOido();
       ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Entra una llamada. Contesta con el saludo exacto.)' }] }], turnComplete: true } }));
       return;
     }
@@ -340,7 +350,7 @@
     if (sc) {
       if (sc.interrupted) callarRobot();
       if (sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && /audio/.test(p.inlineData.mimeType || '')) reproducir(deB64(p.inlineData.data)); });
-      if (sc.outputTranscription && sc.outputTranscription.text) linea('r', sc.outputTranscription.text, true);
+      if (sc.outputTranscription && sc.outputTranscription.text) { linea('r', sc.outputTranscription.text, true); dichoRobot = (dichoRobot + ' ' + sc.outputTranscription.text).slice(-600); }
       if (sc.inputTranscription && sc.inputTranscription.text) linea('c', sc.inputTranscription.text, true);
       if (sc.turnComplete) { lineas.r = null; lineas.c = null; turnos++;
         if (turnos % 2 === 0 && ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Nota interna, no la menciones ni respondas: sigue con tu voz aguda, alegre y con energía, igual que al saludar.)' }] }], turnComplete: false } }));
@@ -355,8 +365,40 @@
     if (m.aaAviso) { console.log('[servidor]', m.aaAviso); if (/cerró|error|no se pudo/.test(m.aaAviso)) sub(m.aaAviso); else if (!t0) sub('Conectando con la operadora…'); }
     if (m.error) sub('Error: ' + JSON.stringify(m.error).slice(0, 160));
   }
+  // ---------- Modo "voz fija": Gemini NO oye el audio del cliente, solo sus palabras ----------
+  // Así no imita la voz de quien llama (por eso se ponía grave) y siempre habla con la voz del saludo.
+  var modoFijo = false, oido = null, dichoRobot = '';
+  function esEco(t) {   // ¿lo que "oyó" el micrófono son palabras que la operadora está diciendo por el parlante?
+    var w = MotorLugares.norm(t).split(' ').filter(function (x) { return x.length > 2; }); if (!w.length) return true;
+    var d = ' ' + MotorLugares.norm(dichoRobot) + ' ', n = w.filter(function (x) { return d.indexOf(' ' + x + ' ') >= 0; }).length;
+    return n / w.length >= 0.6;
+  }
+  function empezarOido() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    oido = new SR(); oido.lang = 'es-EC'; oido.continuous = true; oido.interimResults = true;
+    oido.onresult = function (ev) {
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i], t = r[0].transcript.trim(), suena = nivelRobot().suena;
+        if (!t) continue;
+        if (suena && esEco(t)) continue;                                   // su propio eco: se ignora
+        if (suena && t.split(' ').length >= 2) callarRobot();               // el cliente la interrumpe: se calla
+        if (r.isFinal) {
+          lineas.c = null; linea('c', t);
+          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } }));
+          dichoRobot = '';
+        }
+      }
+    };
+    oido.onend = function () { if (enLlamada && oido) try { oido.start(); } catch (e) { } };
+    oido.onerror = function (e) { if (e.error === 'not-allowed') sub('Necesito permiso para usar el micrófono.'); };
+    try { oido.start(); } catch (e) { }
+  }
+  function pararOido() { var o = oido; oido = null; if (o) try { o.onend = null; o.abort(); } catch (e) { } }
+  var selModo = $('#modo'); try { selModo.value = localStorage.getItem('aa_modo') || 'fija'; } catch (e) { }
+  selModo.onchange = function () { try { localStorage.setItem('aa_modo', selModo.value); } catch (e) { } };
+
   function terminar() {
-    enLlamada = false; clearInterval(reloj); callarRobot();
+    enLlamada = false; clearInterval(reloj); callarRobot(); pararOido();
     try { if (micNodo) micNodo.disconnect(); } catch (e) { } try { if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
     try { if (ws) ws.close(); } catch (e) { } ws = null;
     $('#llamar').hidden = false; $('#colgar').hidden = true; orbe(0, false);
