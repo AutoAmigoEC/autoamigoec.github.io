@@ -259,7 +259,7 @@
   function llamar() {
     if (enLlamada) return;
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
-    enLlamada = true; colgarAlTerminar = false; carrera = null; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
+    enLlamada = true; colgarAlTerminar = false; carrera = null; turnos = 0; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // iPhone: suena aunque esté en silencio
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
