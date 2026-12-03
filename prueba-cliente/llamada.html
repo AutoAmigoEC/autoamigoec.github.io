@@ -41,13 +41,14 @@
   <label class="voz">Voz de la operadora: <select id="voz"></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
 </div>
+<audio id="audio" playsinline autoplay></audio>
 <script src="motor-lugares.js?v=2"></script>
 <script>
 /* AutoAmigo · Prueba del robot de llamadas con Gemini en vivo (escucha y habla directo, se deja interrumpir).
  * Las reglas de forma de hablar salen de robot/estilo-aprobado.md (la misma ley del chat). */
 (function () {
   var $ = function (q) { return document.querySelector(q); };
-  var SRV = '', ws = null, ctx = null, micNodo = null, micStream = null, fuentes = [], proximo = 0, t0 = 0, reloj = null, enLlamada = false, colgarAlTerminar = false;
+  var salida = null, SRV = '', ws = null, ctx = null, micNodo = null, micStream = null, fuentes = [], proximo = 0, t0 = 0, reloj = null, enLlamada = false, colgarAlTerminar = false;
   var EMPRESA = {
     'Servicio': 'unidades de transporte en Guayaquil, Samborondón, Daule (La Aurora), Durán y vía a la costa',
     'Horario': 'atendemos las 24 horas, todos los días',
@@ -172,7 +173,7 @@
     var pcm = new Int16Array(buf), f = new Float32Array(pcm.length), e = 0;
     for (var i = 0; i < pcm.length; i++) { f[i] = pcm[i] / 32768; e += f[i] * f[i]; }
     var ab = ctx.createBuffer(1, f.length, 24000); ab.copyToChannel(f, 0);
-    var s = ctx.createBufferSource(); s.buffer = ab; s.connect(ctx.destination);
+    var s = ctx.createBufferSource(); s.buffer = ab; s.connect(salida || ctx.destination);
     proximo = Math.max(proximo, ctx.currentTime + 0.03); s.start(proximo); proximo += ab.duration;
     fuentes.push(s); s.onended = function () { fuentes = fuentes.filter(function (x) { return x !== s; }); if (!fuentes.length) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
     orbe(Math.sqrt(e / f.length), false);
@@ -186,7 +187,9 @@
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
     enLlamada = true; colgarAlTerminar = false; carrera = null; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // iPhone: suena aunque esté en silencio
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+    try { salida = ctx.createMediaStreamDestination(); var au = $('#audio'); au.srcObject = salida.stream; au.play().catch(function () { }); } catch (e) { salida = null; }
     var estilo = fetch('../robot/estilo-aprobado.md?v=' + Date.now()).then(function (r) { return r.text(); }, function () { return ''; });
     var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })))]).then(function (r) {
@@ -237,7 +240,7 @@
       })).then(function (rs) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: rs } })); });
     }
     if (m.goAway) sub('La llamada de prueba está por terminar.');
-    if (m.aaAviso) { console.log('[servidor]', m.aaAviso); if (/cerró|error|no se pudo/.test(m.aaAviso)) sub(m.aaAviso); }
+    if (m.aaAviso) { console.log('[servidor]', m.aaAviso); if (/cerró|error|no se pudo/.test(m.aaAviso)) sub(m.aaAviso); else if (!t0) sub('Conectando con la operadora…'); }
     if (m.error) sub('Error: ' + JSON.stringify(m.error).slice(0, 160));
   }
   function terminar() {
@@ -257,7 +260,7 @@
   function vozElegida() { return sel.value || 'Kore'; }
   $('#llamar').onclick = llamar;
   $('#colgar').onclick = function () { colgar('colgaste.'); };
-  fetch('llamada-servidor.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (j) {
+  fetch('llamada-servidor.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; }).then(function (j) {
     SRV = String(j.url || '').replace(/\/+$/, '');
     if (!SRV) sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).');
   });
