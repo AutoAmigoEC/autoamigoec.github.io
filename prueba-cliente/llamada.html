@@ -325,12 +325,13 @@
     if (!porDecir.trim()) return;
     var t = porDecir; porDecir = '';
     // trozos de hasta ~220 letras, cortados en un punto (Chrome corta las frases muy largas)
-    while (t.length > 220) { var k = t.lastIndexOf('. ', 220); if (k < 80) k = t.indexOf(' ', 220); if (k < 0) break; hablar(t.slice(0, k + 1)); t = t.slice(k + 1); }
+    while (t.length > 300) { var k = t.lastIndexOf('. ', 300); if (k < 120) k = t.indexOf(' ', 300); if (k < 0) break; hablar(t.slice(0, k + 1)); t = t.slice(k + 1); }
     hablar(t);
   }
   function nuevaRespuesta() { primeraDicha = false; textoCompleto = false; porDecir = ''; }
   function hablar(t) {
     t = String(t).replace(/[*_#]/g, '').replace(/\s+/g, ' ').trim(); if (!t) return;
+    t = t.replace(/([^.])\.\s+(?=\S)/g, '$1, ');   // menos puntos (pedido del dueño): entre frases va una coma, así no hace pausa larga
     var u = new SpeechSynthesisUtterance(t);
     if (!vozFijaElegida) vozFijaElegida = elegirVozFija();
     if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
