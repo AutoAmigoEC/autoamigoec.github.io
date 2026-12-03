@@ -339,7 +339,7 @@
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
     vozCerca = 0; fondo = []; avisoRuido = 0;
     var md = $('#modo').value, haySR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-    modoFijo = (md === 'fija' || md === 'igual') && haySR; vozNav = md === 'igual' && haySR && 'speechSynthesis' in window; porDecir = ''; dichoRobot = '';
+    modoFijo = (md === 'fija' || md === 'igual') && haySR; vozNav = md === 'igual' && haySR && 'speechSynthesis' in window && !!(vozFijaElegida || elegirVozFija());   // si el navegador no tiene voz en español, habla Gemini porDecir = ''; dichoRobot = '';
     try { if (vozNav) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } } catch (e) { }   // desbloquea la voz con el toque de Llamar
     enLlamada = true; colgarAlTerminar = false; carrera = null; turnos = 0; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
