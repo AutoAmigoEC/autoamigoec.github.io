@@ -8,10 +8,28 @@ const MAX_MIN = 8;            // minutos máximos por llamada de prueba
 const MAX_LLAMADAS_DIA = 60;  // llamadas de prueba por día (para no gastar de más)
 let cuenta = { dia: '', n: 0 };   // contador simple por instancia (suficiente para pruebas)
 
+const CORS = o => ({ 'content-type': 'application/json', 'access-control-allow-origin': o || '*' });
+async function tokenEfimero(origen, env) {
+  if (!ORIGENES.includes(origen) && !/^http:\/\/localhost(:\d+)?$/.test(origen)) return new Response(JSON.stringify({ error: 'Origen no permitido' }), { status: 403, headers: CORS(origen) });
+  if (!env.GEMINI_KEY) return new Response(JSON.stringify({ error: 'Falta la clave GEMINI_KEY en Cloudflare' }), { status: 500, headers: CORS(origen) });
+  const dia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+  if (cuenta.dia !== dia) cuenta = { dia, n: 0 };
+  if (++cuenta.n > MAX_LLAMADAS_DIA) return new Response(JSON.stringify({ error: 'Límite de llamadas de prueba de hoy' }), { status: 429, headers: CORS(origen) });
+  const ahora = Date.now();
+  const cuerpo = { uses: 1, expireTime: new Date(ahora + MAX_MIN * 60e3).toISOString(), newSessionExpireTime: new Date(ahora + 60e3).toISOString(),
+    bidiGenerateContentSetup: { model: MODELO }, fieldMask: 'model' };   // el modelo lo fija el servidor; lo demás (nuestras instrucciones) lo manda la página
+  const r = await fetch('https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=' + env.GEMINI_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.name) return new Response(JSON.stringify({ error: 'Gemini no dio la llave: ' + JSON.stringify(j).slice(0, 300) }), { status: 502, headers: CORS(origen) });
+  return new Response(JSON.stringify({ token: j.name, modelo: MODELO }), { headers: CORS(origen) });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), origen = req.headers.get('origin') || '';
     if (url.pathname.endsWith('/voz/estado')) return new Response(JSON.stringify({ ok: true, clave: !!env.GEMINI_KEY, modelo: MODELO }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
+    // Llave de un solo uso para que la página hable DIRECTO con Gemini (el servidor no pasa el audio: así no se corta por límite de uso)
+    if (url.pathname.endsWith('/voz/token')) return tokenEfimero(origen, env);
     if (!url.pathname.endsWith('/voz/ws')) return new Response('AutoAmigo voz', { status: 404 });
     if (req.headers.get('upgrade') !== 'websocket') return new Response('Se necesita WebSocket', { status: 426 });
     if (!ORIGENES.includes(origen) && !/^http:\/\/localhost(:\d+)?$/.test(origen)) return new Response('Origen no permitido', { status: 403 });

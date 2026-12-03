@@ -70,7 +70,8 @@
     return [
       'Eres la operadora telefónica virtual de AutoAmigo, empresa de unidades de transporte (taxis) de Guayaquil, Ecuador. Atiendes LLAMADAS TELEFÓNICAS en vivo: el cliente te ESCUCHA.',
       'Habla en español de Ecuador, con voz cálida, natural y segura, como una operadora con experiencia. Ritmo ágil. Frases cortas (una o dos), nunca discursos.',
-      'Conversa como una persona real: puedes usar confirmaciones breves y naturales ("ya", "perfecto", "ajá") cuando el cliente da un dato, y si el cliente te interrumpe, déjalo hablar.',
+      'Conversa como una persona real: cuando el cliente te da un dato o te interrumpe, reacciona primero con una expresión corta y natural ("mm", "ya", "sí", "ajá", "claro", "perfecto") y luego sigue; varíalas y no las uses en cada frase. Si te interrumpe, cállate y escúchalo.',
+      'Atiende SOLO a la persona que te llama. Si oyes voces de fondo, otras conversaciones, la televisión o ruido que no van dirigidos a ti, ignóralos por completo y sigue con el cliente. Si no estás segura de que te hablaban a ti, no respondas a eso.',
       '',
       'TU FORMA DE HABLAR ES LEY (reglas aprobadas por el dueño; en una llamada ignora lo que se refiere a negritas, emojis o botones):',
       estilo,
@@ -192,30 +193,43 @@
     try { salida = ctx.createMediaStreamDestination(); var au = $('#audio'); au.srcObject = salida.stream; au.play().catch(function () { }); } catch (e) { salida = null; }
     var estilo = fetch('../robot/estilo-aprobado.md?v=' + Date.now()).then(function (r) { return r.text(); }, function () { return ''; });
     var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })))]).then(function (r) {
+    var llave = fetch(SRV + '/voz/token', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j.token) throw new Error(j.error || 'sin llave'); return j; });
+    Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))), llave]).then(function (r) {
       micStream = r[1];
-      ws = new WebSocket(SRV.replace(/^http/, 'ws') + '/voz/ws');
+      ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(r[3].token));
       ws.onopen = function () {
         ws.send(JSON.stringify({ setup: {
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vozElegida() } } } },
+          model: r[3].modelo,
+          generationConfig: { responseModalities: ['AUDIO'], enableAffectiveDialog: true, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vozElegida() } } } },
           systemInstruction: { parts: [{ text: instrucciones(r[0]) }] },
           tools: HERRAMIENTAS,
-          realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: 600, prefixPaddingMs: 100 } }
+          inputAudioTranscription: {}, outputAudioTranscription: {},
+          proactivity: { proactiveAudio: true },   // Gemini puede ignorar lo que no va dirigido a él (voces de fondo)
+          realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: 'START_SENSITIVITY_LOW', endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', silenceDurationMs: 700, prefixPaddingMs: 200 } }
         } }));
       };
       ws.onmessage = function (ev) { (typeof ev.data === 'string' ? Promise.resolve(ev.data) : ev.data.text()).then(mensaje); };
-      ws.onclose = function (e) { if (enLlamada) colgar(e.reason || 'Se cortó la conexión.'); };
-      ws.onerror = function () { sub('No se pudo conectar con el servidor de voz.'); };
-    }).catch(function (e) { sub(/Permission|NotAllowed/i.test(String(e && e.name || e)) ? 'Necesito permiso para usar el micrófono.' : 'No se pudo iniciar la llamada: ' + (e && e.message || e)); terminar(); });
+      ws.onclose = function (e) { if (enLlamada) colgar('se cortó (' + e.code + (e.reason ? ': ' + e.reason.slice(0, 120) : '') + ')'); };
+      ws.onerror = function () { sub('No se pudo conectar con Gemini.'); };
+    }).catch(function (e) { if (enLlamada && !/Permission|NotAllowed/i.test(String(e && e.name || e))) { sub('No se pudo iniciar: ' + (e && e.message || e)); return terminar(); } sub(/Permission|NotAllowed/i.test(String(e && e.name || e)) ? 'Necesito permiso para usar el micrófono.' : 'No se pudo iniciar la llamada: ' + (e && e.message || e)); terminar(); });
   }
   function empezarMicrofono() {
     var src = ctx.createMediaStreamSource(micStream);
     micNodo = new AudioWorkletNode(ctx, 'mic16k');
+    var piso = 0.01, abiertoHasta = 0, previo = [];
     micNodo.port.onmessage = function (e) {
       if (!ws || ws.readyState !== 1) return;
-      ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data.pcm), mimeType: 'audio/pcm;rate=16000' } } }));
-      if (!fuentes.length) orbe(e.data.nivel, e.data.nivel > 0.02);
+      var n = e.data.nivel, ahora = Date.now();
+      if (n < piso * 2.5) piso = piso * 0.95 + n * 0.05; else piso = piso * 0.999 + n * 0.001;   // ruido de fondo (se adapta solo)
+      piso = Math.max(0.003, Math.min(0.05, piso));
+      var voz = n > Math.max(0.02, piso * 3.2);                     // voz cercana: bastante más fuerte que el fondo
+      if (voz) { if (ahora > abiertoHasta) previo.forEach(function (b) { mandarAudio(b); }); abiertoHasta = ahora + 600; }
+      var buf = ahora <= abiertoHasta ? e.data.pcm : new ArrayBuffer(e.data.pcm.byteLength);   // fuera de la voz: silencio
+      previo.push(e.data.pcm); if (previo.length > 2) previo.shift();
+      mandarAudio(buf);
+      if (!fuentes.length) orbe(voz ? n : 0, voz);
     };
+    function mandarAudio(b) { ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(b), mimeType: 'audio/pcm;rate=16000' } } })); }
     src.connect(micNodo);
   }
   function mensaje(txt) {
