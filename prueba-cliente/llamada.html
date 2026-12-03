@@ -200,7 +200,7 @@
       ws.onopen = function () {
         ws.send(JSON.stringify({ setup: {
           model: r[3].modelo,
-          generationConfig: { responseModalities: ['AUDIO'], enableAffectiveDialog: true, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vozElegida() } } } },
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vozElegida() } } } },
           systemInstruction: { parts: [{ text: instrucciones(r[0]) }] },
           tools: HERRAMIENTAS,
           inputAudioTranscription: {}, outputAudioTranscription: {},
