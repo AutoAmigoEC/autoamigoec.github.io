@@ -45,6 +45,7 @@
 </div>
 <audio id="audio" playsinline autoplay></audio>
 <script src="motor-lugares.js?v=2"></script>
+<script src="lugares-aprobados.js?v=1"></script>
 <script>
 /* AutoAmigo · Prueba del robot de llamadas con Gemini en vivo (escucha y habla directo, se deja interrumpir).
  * Las reglas de forma de hablar salen de robot/estilo-aprobado.md (la misma ley del chat). */
@@ -151,10 +152,19 @@
     }
     return intento();
   }
+  // Igual que el bot: primero los lugares conocidos del robot aprobado (con su distancia por calle), luego el mapa
+  var LA = window.LugaresAprobados;
+  function punto(t) {
+    var i = LA ? LA.ubicar(t) : -1;
+    if (i >= 0) return Promise.resolve({ nombre: LA.DIST.g[i][0], lat: LA.DIST.g[i][1], lng: LA.DIST.g[i][2], idx: i });
+    return buscar(t).then(function (l) { return l[0] || null; });
+  }
   function cotizar(o, d) {
-    return Promise.all([buscar(o), buscar(d)]).then(function (l) {
-      var a = l[0][0], b = l[1][0];
+    return Promise.all([punto(o), punto(d)]).then(function (l) {
+      var a = l[0], b = l[1];
       if (!a || !b) return { error: 'No encuentro ' + (!a ? o : d) + ' en el mapa. Pide un lugar conocido cercano.' };
+      var k0 = (a.idx != null && b.idx != null) ? LA.kmPorCalle(a.idx, b.idx) : null;
+      if (k0 != null) { var c0 = LA.tarifaEstimadaC(k0); return { desde: a.nombre, hasta: b.nombre, km: Math.round(k0 * 10) / 10, minutos: Math.round(k0 / 0.45 * 1.2), valor_aproximado: '$' + (c0 / 100).toFixed(2), nota: 'El valor final lo marca el taxímetro.' }; }
       return fetch('https://router.project-osrm.org/route/v1/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false').then(function (r) { return r.json(); })
         .then(function (j) { return { km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 }; }, function () { var k = MotorLugares.km(a.lat, a.lng, b.lat, b.lng) * 1.3; return { km: k, min: k / 0.45 }; })
         .then(function (r) {
@@ -168,8 +178,8 @@
   function perfilTexto() { var l = Object.keys(perfil.lugares || {}).map(function (k) { return k + ' = ' + perfil.lugares[k]; });
     return 'LO QUE SABEMOS DEL CLIENTE: ' + (perfil.nombre ? 'se llama ' + perfil.nombre + ' (salúdalo por su nombre). ' : 'no sabemos su nombre. ') + (l.length ? 'Lugares guardados: ' + l.join('; ') + '.' : 'Sin lugares guardados.'); }
   function tiempo(o, d) {
-    return Promise.all([buscar(o), buscar(d)]).then(function (l) {
-      var a = l[0][0], b = l[1][0]; if (!a || !b) return { error: 'No encuentro ' + (!a ? o : d) + ' en el mapa.' };
+    return Promise.all([punto(o), punto(d)]).then(function (l) {
+      var a = l[0], b = l[1]; if (!a || !b) return { error: 'No encuentro ' + (!a ? o : d) + ' en el mapa.' };
       return fetch('https://router.project-osrm.org/route/v1/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false').then(function (r) { return r.json(); })
         .then(function (j) { return { km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 }; }, function () { var k = MotorLugares.km(a.lat, a.lng, b.lat, b.lng) * 1.3; return { km: k, min: k / 0.45 }; })
         .then(function (r) { var m = Math.round(r.min * 1.25); return { desde: a.nombre, hasta: b.nombre, km: Math.round(r.km * 10) / 10, minutos: m + ' a ' + (m + Math.max(5, Math.round(m * 0.4))), nota: 'En hora pico puede tardar más.' }; });
@@ -199,7 +209,7 @@
     if (n === 'avisar_conductor') { if (!carrera || carrera.cancelada) return Promise.resolve({ error: 'No hay una carrera en curso.' }); carrera.avisos = (carrera.avisos || []).concat([a.mensaje || '']); mostrarCarrera(); return Promise.resolve({ enviado: true }); }
     if (n === 'registrar_reporte') { var rp = { numero: 'R' + (101 + reportes.length), tipo: a.tipo, detalle: a.detalle || '' }; reportes.push(rp); linea('r', '[Prueba: reporte ' + rp.numero + ' para la central · ' + (a.tipo || '').replace('_', ' ') + ': ' + rp.detalle + ']'); return Promise.resolve({ reporte: rp.numero, nota: 'La central lo contactará.' }); }
     if (n === 'recordar_cliente') { if (a.nombre) perfil.nombre = String(a.nombre).trim(); if (a.lugar && a.direccion) perfil.lugares[String(a.lugar).toLowerCase()] = String(a.direccion); try { localStorage.setItem('aa_perfil_voz', JSON.stringify(perfil)); } catch (e) { } return Promise.resolve({ guardado: true }); }
-    if (n === 'buscar_lugar') return buscar(a.texto || '').then(function (l) { return { lugares: l.map(function (x) { return x.nombre + (x.detalle ? ' (' + x.detalle + ')' : ''); }) }; });
+    if (n === 'buscar_lugar') return buscar(a.texto || '').then(function (l) { var i = LA ? LA.ubicar(a.texto || '') : -1; if (i >= 0 && !l.some(function (x) { return x.nombre === LA.DIST.g[i][0]; })) l.unshift({ nombre: LA.DIST.g[i][0], detalle: '' }); return { lugares: l.map(function (x) { return x.nombre + (x.detalle ? ' (' + x.detalle + ')' : ''); }) }; });
     if (n === 'cotizar') return cotizar(a.origen || '', a.destino || '');
     if (n === 'crear_carrera') {
       var extra = (a.mascota ? 200 : 0) + (a.coche_o_silla ? 200 : 0);
@@ -280,6 +290,7 @@
   function llamar() {
     if (enLlamada) return;
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
+    vozCerca = 0; fondo = []; avisoRuido = 0;
     modoFijo = $('#modo').value === 'fija' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); dichoRobot = '';
     enLlamada = true; colgarAlTerminar = false; carrera = null; turnos = 0; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
@@ -312,6 +323,7 @@
     var src = ctx.createMediaStreamSource(micStream);
     micNodo = new AudioWorkletNode(ctx, 'mic16k');
     var piso = 0.01, abiertoHasta = 0, previo = [], eco = 0.6, seguidos = 0;
+    window.__nivelMic = function () { return { piso: piso }; };
     micNodo.port.onmessage = function (e) {
       if (!ws || ws.readyState !== 1) return;
       var n = e.data.nivel, ahora = Date.now(), rb = nivelRobot(), voz;
@@ -329,6 +341,7 @@
         voz = n > Math.max(0.02, piso * 3.2);                         // voz cercana: bastante más fuerte que el fondo
         seguidos = 0;
       }
+      if (voz) vozCerca = ahora;
       if (voz) { if (ahora > abiertoHasta) previo.forEach(function (b) { mandarAudio(b); }); abiertoHasta = ahora + 600; }
       var buf = (ahora <= abiertoHasta && (voz || !rb.suena)) ? e.data.pcm : new ArrayBuffer(e.data.pcm.byteLength);   // eco o fondo: silencio
       previo.push(e.data.pcm); if (previo.length > 2) previo.shift();
@@ -381,6 +394,8 @@
         var r = ev.results[i], t = r[0].transcript.trim(), suena = nivelRobot().suena;
         if (!t) continue;
         if (suena && esEco(t)) continue;                                   // su propio eco: se ignora
+        var cerca = Date.now() - vozCerca < 2500;                          // ¿habló fuerte y cerca del micrófono? (la voz de quien llama)
+        if (!cerca) { if (r.isFinal) ruidoDeFondo(t); continue; }          // voces de fondo (otras personas, TV): no se le pasan
         if (suena && t.split(' ').length >= 2) callarRobot();               // el cliente la interrumpe: se calla
         if (r.isFinal) {
           lineas.c = null; linea('c', t);
@@ -392,6 +407,16 @@
     oido.onend = function () { if (enLlamada && oido) try { oido.start(); } catch (e) { } };
     oido.onerror = function (e) { if (e.error === 'not-allowed') sub('Necesito permiso para usar el micrófono.'); };
     try { oido.start(); } catch (e) { }
+  }
+  var vozCerca = 0, fondo = [], avisoRuido = 0;
+  function ruidoDeFondo(t) {
+    var ahora = Date.now(); fondo = fondo.filter(function (x) { return ahora - x < 25000; }); fondo.push(ahora);
+    linea('c', '(ruido de fondo, ignorado: ' + t.slice(0, 40) + ')');
+    var alto = window.__nivelMic && window.__nivelMic().piso > 0.02;
+    if ((fondo.length >= 3 || alto) && ahora - avisoRuido > 60000 && ws && ws.readyState === 1) {
+      avisoRuido = ahora;
+      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema: se escuchan otras voces y mucho ruido de fondo. Pídele al cliente, con amabilidad y en una sola frase corta, que se acerque al teléfono o vaya a un lugar más silencioso para entenderle bien, y sigue con lo que faltaba.)' }] }], turnComplete: true } }));
+    }
   }
   function pararOido() { var o = oido; oido = null; if (o) try { o.onend = null; o.abort(); } catch (e) { } }
   var selModo = $('#modo'); try { selModo.value = localStorage.getItem('aa_modo') || 'fija'; } catch (e) { }
