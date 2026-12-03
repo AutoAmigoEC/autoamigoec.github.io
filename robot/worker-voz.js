@@ -24,8 +24,10 @@ async function tokenEfimero(origen, env) {
   return new Response(JSON.stringify({ token: j.name, modelo: MODELO }), { headers: CORS(origen) });
 }
 
-// Cerebro Claude Haiku 5.5 (pedido del dueño 3-dic-2026): la página manda la conversación; aquí se agrega la clave y se fija el modelo.
-const CLAUDE_MODELO = 'claude-haiku-5-5';
+// Cerebro Claude (pedido del dueño 3-dic-2026): la página manda la conversación; aquí se agrega la clave.
+// Solo se permiten estos modelos; por defecto Sonnet 5.5 (el dueño lo eligió por ser más inteligente).
+const CLAUDE_MODELOS = ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'];
+const CLAUDE_MODELO = CLAUDE_MODELOS[0];
 let cuentaC = { dia: '', n: 0 };
 const MAX_TURNOS_DIA = 3000;   // respuestas por día (para no gastar de más en pruebas)
 async function cerebroClaude(req, origen, env) {
@@ -38,7 +40,7 @@ async function cerebroClaude(req, origen, env) {
   let b; try { b = await req.json(); } catch (e) { return new Response(JSON.stringify({ error: 'Pedido no válido' }), { status: 400, headers: CORS(origen) }); }
   const sys = JSON.stringify(b.system || '');
   if (!/AutoAmigo/.test(sys) || sys.length > 60000 || !Array.isArray(b.messages) || b.messages.length > 80) return new Response(JSON.stringify({ error: 'Pedido no válido' }), { status: 400, headers: CORS(origen) });
-  const cuerpo = { model: CLAUDE_MODELO, max_tokens: Math.min(+b.max_tokens || 400, 600), system: b.system, messages: b.messages, tools: b.tools };
+  const cuerpo = { model: CLAUDE_MODELOS.includes(b.modelo) ? b.modelo : CLAUDE_MODELO, max_tokens: Math.min(+b.max_tokens || 400, 600), system: b.system, messages: b.messages, tools: b.tools };
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo) });
   const txt = await r.text();
   return new Response(txt, { status: r.status, headers: CORS(origen) });
