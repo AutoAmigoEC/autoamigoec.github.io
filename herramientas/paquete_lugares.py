@@ -9,9 +9,21 @@ Salida (carpeta_salida/<codigo_pais>/):
                       cada lugar: [nombre, lat, lng, tipo, zona, ciudad]
   - info.json       : cuántos lugares, fecha, prefijos
 Así el buscador solo baja el archivito de las letras que escribió el cliente (rápido y liviano).
+
+ZONA y CIUDAD (corregido el 3-dic-2026, pedido del dueño): antes eran el barrio y la ciudad MÁS CERCANOS (hasta 3 y 30 km),
+y así salían lugares en el sector equivocado (Plaza Lagos como "La Aurora"). Ahora salen de los LÍMITES reales de OpenStreetMap:
+  - zona   = el área con nombre más pequeña que CONTIENE el punto (urbanización, barrio, parroquia);
+  - ciudad = el cantón (admin_level 6) que lo contiene.
+Si no hay un límite que lo contenga, se usa el barrio o la ciudad más cercanos pero marcados con "~" (= "cerca de"),
+para que nadie los diga como si fueran exactos.
 """
 import json, math, os, re, sys, unicodedata, time
-import osmium
+try:
+    import osmium
+    _Base = osmium.SimpleHandler
+except ImportError:          # para probar la parte de zonas sin osmium
+    osmium = None
+    _Base = object
 
 TIPOS_LUGAR = {'city': 'ciudad', 'town': 'ciudad', 'village': 'pueblo', 'suburb': 'sector', 'quarter': 'sector',
                'neighbourhood': 'barrio', 'hamlet': 'pueblo', 'locality': 'sector', 'isolated_dwelling': 'lugar'}
@@ -38,12 +50,99 @@ def tipo_de(tags):
     return 'lugar'
 
 
-class Lector(osmium.SimpleHandler):
+def tipo_area(t):
+    """Qué áreas sirven para decir dónde está un lugar."""
+    if t.get('boundary') == 'administrative':
+        try: lv = int(t.get('admin_level', '0'))
+        except ValueError: return None
+        if lv == 6: return 'canton'
+        if lv >= 8: return 'zona'          # parroquia, barrio
+        return None
+    if t.get('place') in ('suburb', 'quarter', 'neighbourhood', 'city_block', 'borough'): return 'zona'
+    if t.get('landuse') == 'residential': return 'zona'   # urbanizaciones
+    return None
+
+
+def limpio(nombre):
+    return re.sub(r'^(Cant[oó]n|Parroquia)\s+', '', nombre).strip()
+
+
+def dentro_anillo(lat, lng, anillo):
+    """Punto en polígono (rayo)."""
+    d = False; n = len(anillo); j = n - 1
+    for i in range(n):
+        yi, xi = anillo[i]; yj, xj = anillo[j]
+        if (yi > lat) != (yj > lat) and lng < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi: d = not d
+        j = i
+    return d
+
+
+class Zonas:
+    """Áreas con nombre (urbanizaciones, barrios, parroquias, cantones) para saber en cuál ESTÁ un punto."""
+    PASO = 0.05
+
+    def __init__(self, areas):
+        self.celdas = {}; self.areas = []
+        for nombre, ti, anillos in areas:
+            pts = [q for o, _ in anillos for q in o]
+            if len(pts) < 3: continue
+            la = [q[0] for q in pts]; lo = [q[1] for q in pts]
+            caja = (min(la), max(la), min(lo), max(lo))
+            tam = sum(abs(sum(o[i][1] * o[i - 1][0] - o[i - 1][1] * o[i][0] for i in range(len(o)))) / 2 for o, _ in anillos)
+            k = len(self.areas); self.areas.append((limpio(nombre), ti, anillos, caja, tam))
+            for cy in range(int(caja[0] // self.PASO), int(caja[1] // self.PASO) + 1):
+                for cx in range(int(caja[2] // self.PASO), int(caja[3] // self.PASO) + 1):
+                    self.celdas.setdefault((cy, cx), []).append(k)
+
+    def en(self, lat, lng):
+        out = []
+        for k in self.celdas.get((int(lat // self.PASO), int(lng // self.PASO)), ()):
+            nombre, ti, anillos, c, tam = self.areas[k]
+            if not (c[0] <= lat <= c[1] and c[2] <= lng <= c[3]): continue
+            for o, hoyos in anillos:
+                if dentro_anillo(lat, lng, o) and not any(dentro_anillo(lat, lng, h) for h in hoyos):
+                    out.append((tam, nombre, ti)); break
+        out.sort()
+        return out
+
+
+def ubicar(nombre, lat, lng, zonas, barrios, ciudades, pueblos):
+    """[zona, ciudad] de un lugar: por límites reales; si no hay, lo más cercano marcado con "~"."""
+    dentro = zonas.en(lat, lng) if zonas else []
+    canton = next((n for _, n, ti in dentro if ti == 'canton'), '')
+    zona = next((n for _, n, ti in dentro if ti == 'zona' and norm(n) not in (norm(nombre), norm(canton))), '')
+    if not zona:
+        ba = barrios.cerca(lat, lng, 0.6)
+        zona = '~' + ba[0] if ba and ba[0] != nombre else ''
+    ciudad = canton
+    if not ciudad:
+        ci = ciudades.cerca(lat, lng, 15) or pueblos.cerca(lat, lng, 5)
+        ciudad = '~' + ci[0] if ci and ci[0] != nombre else ''
+    return zona, ciudad
+
+
+class Lector(_Base):
     def __init__(self):
         super().__init__()
         self.puntos = []      # (nombre, lat, lng, tipo)
         self.lugares = []     # (nombre, lat, lng, tipo) solo place=*, para asignar zona/ciudad
         self.calles = {}      # nombre -> [suma_lat, suma_lng, n]
+        self.areas = []       # (nombre, tipo, [(anillo_exterior, [huecos])]) para saber en qué zona ESTÁ cada lugar
+
+    def area(self, a):
+        t = a.tags; nombre = t.get('name')
+        if not nombre: return
+        ti = tipo_area(t)
+        if not ti: return
+        try:
+            anillos = []
+            for o in a.outer_rings():
+                ext = [(n.lat, n.lon) for n in o]
+                huecos = [[(n.lat, n.lon) for n in h] for h in a.inner_rings(o)]
+                anillos.append((ext, huecos))
+        except Exception:
+            return
+        if anillos: self.areas.append((nombre, ti, anillos))
 
     def node(self, n):
         t = n.tags
@@ -108,14 +207,15 @@ def main():
     ciudades = Rejilla([l for l in h.lugares if l[4] in ('city', 'town')], 0.3)          # primero ciudades de verdad
     pueblos = Rejilla([l for l in h.lugares if l[4] == 'village'], 0.1)                  # si no hay ciudad cerca, el pueblo
     barrios = Rejilla([l for l in h.lugares if l[4] in ('suburb', 'quarter', 'neighbourhood')], 0.05)
+    zonas = Zonas(h.areas)
+    print('áreas con nombre:', len(zonas.areas))
     vistos = set(); cubos = {}
     for nombre, lat, lng, tipo in h.puntos:
-        ci = ciudades.cerca(lat, lng, 30) or pueblos.cerca(lat, lng, 8); ba = barrios.cerca(lat, lng, 3)
-        ciudad = ci[0] if ci else ''; zona = ba[0] if ba and ba[0] != nombre else ''
+        zona, ciudad = ubicar(nombre, lat, lng, zonas, barrios, ciudades, pueblos)
         clave = (norm(nombre), round(lat, 3), round(lng, 3))
         if clave in vistos: continue
         vistos.add(clave)
-        fila = [nombre, round(lat, 6), round(lng, 6), tipo, zona, ciudad if ciudad != nombre else '']
+        fila = [nombre, round(lat, 6), round(lng, 6), tipo, zona, ciudad]
         prefijos = {p[:2] for p in norm(nombre).split() if len(p) >= 2}
         for p in prefijos: cubos.setdefault(p, []).append(fila)
     dest = os.path.join(salida, pais); os.makedirs(dest, exist_ok=True)

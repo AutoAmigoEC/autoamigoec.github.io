@@ -64,7 +64,7 @@ var MotorLugares = (function () {
   }
   // Puntaje de una fila [nombre, lat, lng, tipo, zona, ciudad] (o -1 si no sirve)
   function puntuar(f, q, cerca) {
-    var nn = norm(f[0]).split(' '), zz = norm((f[4] || '') + ' ' + (f[5] || '')).split(' '), p = 0, enNombre = 0;
+    var nn = norm(f[0]).split(' '), zz = norm(detalle(f)).split(' '), p = 0, enNombre = 0;
     for (var i = 0; i < q.palabras.length; i++) {
       var w = q.palabras[i];
       if (nn.indexOf(w) >= 0) { p += 3; enNombre++; }
@@ -84,7 +84,16 @@ var MotorLugares = (function () {
     var c = cerca || { lat: -2.17, lng: -79.92 };
     return p - Math.min(3, km(c.lat, c.lng, f[1], f[2]) / 15);
   }
-  function detalle(f) { return [f[4], f[5]].filter(Boolean).join(', '); }
+  // Zona y ciudad de cada lugar (dueño 3-dic: "revisa que no haya más errores así en todas las direcciones"):
+  // el paquete ahora las saca de los LÍMITES reales de OpenStreetMap (urbanización/barrio/parroquia y cantón que CONTIENEN el punto).
+  // Si no había límite, vienen con "~" = aproximado, y se dicen como "cerca de …", nunca como si fueran exactas.
+  function parte(t) { t = String(t || ''); return t.charAt(0) === '~' ? 'cerca de ' + t.slice(1) : t; }
+  function detalle(f) {
+    if (f._d !== undefined) return f._d;
+    var a = parte(f[4]), b = parte(f[5]);
+    if (a && b && norm(a).indexOf(norm(b.replace(/^cerca de /, ''))) >= 0) b = '';
+    return (f._d = [a, b].filter(Boolean).join(', '));
+  }
   // Busca en filas ya cargadas. Devuelve [{nombre, detalle, lat, lng, s}]
   function buscarEn(filas, texto, cerca, max) {
     var q = typeof texto === 'string' ? separar(texto) : texto, out = [];
@@ -113,6 +122,6 @@ var MotorLugares = (function () {
     var fuertes = q.palabras.filter(function (w) { return !SUAVES[w] && !ZONA_PALABRA[w]; });
     return (fuertes.length ? fuertes : q.palabras).slice().sort(function (a, b) { return b.length - a.length; })[0].slice(0, letras || 2);
   }
-  return { planes: planes, norm: norm, km: km, separar: separar, buscarEn: buscarEn, clave: clave, ZONAS: ZONAS };
+  return { detalle: detalle, planes: planes, norm: norm, km: km, separar: separar, buscarEn: buscarEn, clave: clave, ZONAS: ZONAS };
 })();
 if (typeof module !== 'undefined') module.exports = MotorLugares;
