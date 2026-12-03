@@ -29,3 +29,6 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - Decisión del dueño (3-dic): con la "voz siempre igual" Gemini no oye el audio y no puede decir "ajá"; el dueño pidió que SÍ se agregue nuestro "ajá/mm/sí" (bajito, cuando el cliente habla un rato y hace una pausita).
 - Costo estimado con 100 carreras/día: PBX $100 + Gemini en vivo ≈ $150 = ≈ $250/mes.
 - De noche (8 PM–6 AM) la PBX pasa las llamadas al robot; si no contesta, a su celular.
+- Decisión del dueño (3-dic-2026): el cerebro de la llamada pasa a **Claude Haiku 5.5** (más barato: ≈ $10/mes con 100 llamadas/día), con el revisor de estilo (NO quitarlo) y la "voz siempre igual" del navegador. Si se queda corto, probar Sonnet 5.5.
+  - [ ] El dueño crea su cuenta en la consola de Anthropic, carga saldo y pega la clave como secreto ANTHROPIC_KEY en Cloudflare (autoamigo-voz), y pega el código nuevo de `robot/worker-voz.js`.
+  - [ ] Revisar los términos de Anthropic sobre usar respuestas para entrenar nuestro propio modelo (regla 1g).
