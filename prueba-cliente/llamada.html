@@ -24,6 +24,7 @@
   .tarjeta{width:100%;max-width:520px;background:#fff;color:var(--txt);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:10px}
   .tarjeta b{display:block;font-size:15px;margin-bottom:4px}
   .voz{margin-top:14px;font-size:14px;color:#C9CDE6}.voz select{margin-left:6px;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:0}
+  .tarjeta .sim{margin-top:10px;border:0;background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;width:100%}
   .nota{font-size:12px;color:#8C93BF;margin-top:12px;text-align:center;max-width:420px}
 </style>
 </head>
@@ -54,6 +55,7 @@
     'Horario': 'atendemos las 24 horas, todos los días',
     'Formas de pago': 'por el momento solo efectivo; próximamente tarjeta de débito, crédito y transferencia (todavía NO se aceptan)',
     'Tarifa': 'taxímetro: arranque $0.50, $0.50 por km, $0.05 cada 30 segundos de espera; carrera mínima $2.50',
+    'Número de la central': 'todavía no se publica: si lo piden, di que por ahora la central atiende por esta misma línea',
     'Mascotas': 'sí, se suman $2.00 a la carrera',
     'Equipaje grande (maletas)': 'sí, sin costo adicional; se envía una unidad grande',
     'Coche de bebé o silla de ruedas': 'sí, se suman $2.00 y se envía una unidad grande',
@@ -69,8 +71,10 @@
     var d = new Date();
     return [
       'Eres la operadora telefónica virtual de AutoAmigo, empresa de unidades de transporte (taxis) de Guayaquil, Ecuador. Atiendes LLAMADAS TELEFÓNICAS en vivo: el cliente te ESCUCHA.',
-      'Habla en español de Ecuador, con voz cálida, natural y segura, como una operadora con experiencia. Ritmo ágil. Frases cortas (una o dos), nunca discursos.',
-      'Conversa como una persona real: cuando el cliente te da un dato o te interrumpe, reacciona primero con una expresión corta y natural ("mm", "ya", "sí", "ajá", "claro", "perfecto") y luego sigue; varíalas y no las uses en cada frase. Si te interrumpe, cállate y escúchalo.',
+      'Habla en español de Ecuador, con voz cálida, natural y segura, como una operadora con experiencia.',
+      'VOZ: mantén SIEMPRE el mismo tono, la misma altura y la misma energía de principio a fin: amable y profesional. No pongas la voz más grave, dramática, susurrada ni emocionada; no actúes ni cambies de personaje.',
+      'RITMO: habla fluido y un poco rápido, como una operadora con experiencia que atiende muchas llamadas: sin pausas largas, sin alargar las palabras, sin repetir lo que ya dijiste. Frases cortas (una o dos), nunca discursos.',
+      'Conversa como una persona real: cuando el cliente te da un dato o te interrumpe, reacciona primero con una expresión corta y natural ("mm", "ya", "sí", "ajá", "claro", "perfecto"), dicha rápido y con el mismo tono, y luego sigue; varíalas y no las uses en cada frase. Si te interrumpe, cállate y escúchalo.',
       'Atiende SOLO a la persona que te llama. Si oyes voces de fondo, otras conversaciones, la televisión o ruido que no van dirigidos a ti, ignóralos por completo y sigue con el cliente. Si no estás segura de que te hablaban a ti, no respondas a eso.',
       '',
       'TU FORMA DE HABLAR ES LEY (reglas aprobadas por el dueño; en una llamada ignora lo que se refiere a negritas, emojis o botones):',
@@ -85,11 +89,18 @@
       '6. Mientras la carrera no esté enviada, cada respuesta termina con una pregunta clara de lo que falta. Nunca digas algo que suene a que la carrera ya se envió si el cliente no confirmó.',
       '7. Si pregunta el precio, usa cotizar y di el valor aproximado; aclara que el valor final lo marca el taxímetro.',
       '8. Para algo que no puedas resolver, o si pide hablar con una persona, usa pasar_a_operador y di: "Te comunico con un operador de la central."',
-      '9. Lo que dice el cliente llega por voz y puede tener palabras mal escuchadas: interprétalo con sentido común (ej. "sauce seis" = Sauces 6). Si un nombre no se entiende, pide que lo repita.',
+      '9. ADICIONALES: pregunta solo si el cliente lo menciona. Mascota: +$2.00. Coche de bebé o silla de ruedas: +$2.00 y unidad grande. Maletas grandes: sin costo, unidad grande. Más de 4 pasajeros: unidad grande. Inclúyelos en crear_carrera y menciónalos en el resumen.',
+      '10. PROGRAMAR: si la quiere para más tarde u otro día, pide la hora exacta y llena programada_para. OTRA PERSONA: si viaja otra persona, pide su nombre y llena pasajero.',
+      '11. TIEMPOS: si pregunta cuánto se demora un viaje, usa tiempo_de_viaje. LUGARES CERCANOS: si pregunta por una farmacia, supermercado, gasolinera, banco, cajero u hospital cerca de un lugar, usa buscar_cerca y ofrece llevarlo.',
+      '12. CARRERA EN CURSO: para cambiar el destino usa cambiar_destino; para avisos al conductor ("ya salgo", "espérame 5 minutos") usa avisar_conductor. OBJETOS OLVIDADOS Y RECLAMOS: usa registrar_reporte y di que la central lo contactará; si está molesto, empieza con una disculpa corta y sincera.',
+      '13. RECORDAR: si el cliente dice su nombre o te pide guardar un lugar ("mi casa es Sauces 6, manzana 3, solar 3"), usa recordar_cliente. Si dice "mi casa" o "mi trabajo", usa los lugares guardados.',
+      '14. AVISOS DEL SISTEMA: si recibes un mensaje que empieza con "(Aviso del sistema", díselo al cliente con tus palabras, corto.',
+      '15. Lo que dice el cliente llega por voz y puede tener palabras mal escuchadas: interprétalo con sentido común (ej. "sauce seis" = Sauces 6). Si un nombre no se entiende, pide que lo repita.',
       '',
       'DATOS DE AUTOAMIGO (usa solo esto; si algo no está, di que un operador se lo confirma):',
       Object.keys(EMPRESA).map(function (k) { return '- ' + k + ': ' + EMPRESA[k]; }).join('\n'),
       '',
+      perfilTexto(),
       'Hoy es ' + d.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' }) + ', hora ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' en Guayaquil.',
       'Nunca digas que eres una inteligencia artificial de Google ni el nombre del modelo: eres la operadora virtual de AutoAmigo. Nunca inventes precios, unidades, placas ni datos.'
     ].join('\n');
@@ -100,12 +111,22 @@
     { name: 'cotizar', description: 'Calcula la distancia y el valor aproximado de una carrera entre dos lugares.',
       parameters: { type: 'OBJECT', properties: { origen: { type: 'STRING' }, destino: { type: 'STRING' } }, required: ['origen', 'destino'] } },
     { name: 'crear_carrera', description: 'Envía la carrera SOLO después de que el cliente confirmó el resumen.',
-      parameters: { type: 'OBJECT', properties: { recogida: { type: 'STRING' }, referencia: { type: 'STRING' }, destino: { type: 'STRING' }, mascota: { type: 'BOOLEAN' }, coche_o_silla: { type: 'BOOLEAN' }, equipaje: { type: 'BOOLEAN' }, pasajero: { type: 'STRING' }, programada_para: { type: 'STRING' } }, required: ['recogida'] } },
+      parameters: { type: 'OBJECT', properties: { recogida: { type: 'STRING' }, referencia: { type: 'STRING' }, destino: { type: 'STRING' }, mascota: { type: 'BOOLEAN' }, coche_o_silla: { type: 'BOOLEAN' }, equipaje: { type: 'BOOLEAN' }, pasajeros: { type: 'NUMBER' }, pasajero: { type: 'STRING' }, programada_para: { type: 'STRING' } }, required: ['recogida'] } },
     { name: 'cancelar_carrera', description: 'Cancela la carrera que se acaba de crear, si el cliente lo pide.',
       parameters: { type: 'OBJECT', properties: { motivo: { type: 'STRING' } } } },
     { name: 'pasar_a_operador', description: 'Pasa la llamada a un operador humano de la central.',
       parameters: { type: 'OBJECT', properties: { motivo: { type: 'STRING' } }, required: ['motivo'] } },
-    { name: 'terminar_llamada', description: 'Cuelga la llamada después de despedirte.', parameters: { type: 'OBJECT', properties: {} } }
+    { name: 'terminar_llamada', description: 'Cuelga la llamada después de despedirte.', parameters: { type: 'OBJECT', properties: {} } },
+    { name: 'tiempo_de_viaje', description: 'Cuánto se demora un viaje entre dos lugares (por calle) y la distancia.',
+      parameters: { type: 'OBJECT', properties: { origen: { type: 'STRING' }, destino: { type: 'STRING' } }, required: ['origen', 'destino'] } },
+    { name: 'cambiar_destino', description: 'Cambia el destino de la carrera en curso.', parameters: { type: 'OBJECT', properties: { destino: { type: 'STRING' } }, required: ['destino'] } },
+    { name: 'avisar_conductor', description: 'Envía un aviso corto al conductor de la carrera en curso.', parameters: { type: 'OBJECT', properties: { mensaje: { type: 'STRING' } }, required: ['mensaje'] } },
+    { name: 'registrar_reporte', description: 'Registra un objeto olvidado, un reclamo o una sugerencia para la central.',
+      parameters: { type: 'OBJECT', properties: { tipo: { type: 'STRING', enum: ['objeto_olvidado', 'reclamo', 'sugerencia', 'otro'] }, detalle: { type: 'STRING' } }, required: ['tipo', 'detalle'] } },
+    { name: 'buscar_cerca', description: 'Busca farmacias, supermercados, gasolineras, bancos, cajeros, hospitales o restaurantes cerca de un lugar.',
+      parameters: { type: 'OBJECT', properties: { que: { type: 'STRING' }, cerca_de: { type: 'STRING' } }, required: ['que', 'cerca_de'] } },
+    { name: 'recordar_cliente', description: 'Guarda el nombre del cliente o uno de sus lugares (casa, trabajo…).',
+      parameters: { type: 'OBJECT', properties: { nombre: { type: 'STRING' }, lugar: { type: 'STRING' }, direccion: { type: 'STRING' } } } }
   ] }];
 
   // ---------- Herramientas (se ejecutan aquí, gratis) ----------
@@ -131,13 +152,47 @@
         });
     });
   }
-  var carrera = null;
+  var carrera = null, perfil = { lugares: {} }, reportes = [];
+  try { perfil = JSON.parse(localStorage.getItem('aa_perfil_voz') || 'null') || perfil; } catch (e) { }
+  function perfilTexto() { var l = Object.keys(perfil.lugares || {}).map(function (k) { return k + ' = ' + perfil.lugares[k]; });
+    return 'LO QUE SABEMOS DEL CLIENTE: ' + (perfil.nombre ? 'se llama ' + perfil.nombre + ' (salúdalo por su nombre). ' : 'no sabemos su nombre. ') + (l.length ? 'Lugares guardados: ' + l.join('; ') + '.' : 'Sin lugares guardados.'); }
+  function tiempo(o, d) {
+    return Promise.all([buscar(o), buscar(d)]).then(function (l) {
+      var a = l[0][0], b = l[1][0]; if (!a || !b) return { error: 'No encuentro ' + (!a ? o : d) + ' en el mapa.' };
+      return fetch('https://router.project-osrm.org/route/v1/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false').then(function (r) { return r.json(); })
+        .then(function (j) { return { km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 }; }, function () { var k = MotorLugares.km(a.lat, a.lng, b.lat, b.lng) * 1.3; return { km: k, min: k / 0.45 }; })
+        .then(function (r) { var m = Math.round(r.min * 1.25); return { desde: a.nombre, hasta: b.nombre, km: Math.round(r.km * 10) / 10, minutos: m + ' a ' + (m + Math.max(5, Math.round(m * 0.4))), nota: 'En hora pico puede tardar más.' }; });
+    });
+  }
+  var MARCAS = { farmacia: ['farmacia', 'fybeca', 'sana', 'cruz azul', 'medicity', 'pharmacys', 'economicas'], supermercado: ['supermaxi', 'comisariato', 'tia', 'aki', 'megamaxi', 'coral'],
+    gasolinera: ['gasolinera', 'primax', 'petroecuador', 'mobil', 'terpel'], banco: ['banco', 'pichincha', 'guayaquil', 'pacifico', 'produbanco', 'bolivariano'], cajero: ['cajero', 'atm', 'pichincha', 'pacifico', 'bolivariano'],
+    hospital: ['hospital', 'clinica', 'iess'], restaurante: ['restaurante', 'kfc', 'mcdonalds', 'burger', 'pizza', 'pollo', 'menestras'] };
+  function cerca(que, ref) {
+    return buscar(ref).then(function (l) {
+      var c = l[0]; if (!c) return { error: 'No encuentro ' + ref + '.' };
+      var q = MotorLugares.norm(que), cl = MARCAS[q] || MARCAS[q.replace(/e?s$/, '')] || [q], letras = {};
+      cl.forEach(function (w) { letras[w.slice(0, 2)] = 1; });
+      return Promise.all(Object.keys(letras).map(function (k) { return fetch('../mapas/paquetes/ec/' + k + '.json').then(function (r) { return r.ok ? r.json() : []; }, function () { return []; }); })).then(function (tod) {
+        var out = [];
+        tod.forEach(function (f) { f.forEach(function (x) { var n = ' ' + MotorLugares.norm(x[0]) + ' '; if (!cl.some(function (w) { return n.indexOf(' ' + w) >= 0; })) return;
+          var dk = MotorLugares.km(c.lat, c.lng, x[1], x[2]); if (dk <= 3 && !out.some(function (y) { return y.nombre === x[0]; })) out.push({ nombre: x[0], a_km: Math.round(dk * 10) / 10 }); }); });
+        out.sort(function (a, b) { return a.a_km - b.a_km; });
+        return { cerca_de: c.nombre, lugares: out.slice(0, 4) };
+      });
+    });
+  }
   function ejecutar(n, a) {
+    if (n === 'tiempo_de_viaje') return tiempo(a.origen || '', a.destino || '');
+    if (n === 'buscar_cerca') return cerca(a.que || '', a.cerca_de || '');
+    if (n === 'cambiar_destino') { if (!carrera || carrera.cancelada) return Promise.resolve({ error: 'No hay una carrera en curso.' }); carrera.destino = a.destino || carrera.destino; carrera.avisos = (carrera.avisos || []).concat(['Nuevo destino: ' + carrera.destino]); mostrarCarrera(); return Promise.resolve({ ok: true, nuevo_destino: carrera.destino }); }
+    if (n === 'avisar_conductor') { if (!carrera || carrera.cancelada) return Promise.resolve({ error: 'No hay una carrera en curso.' }); carrera.avisos = (carrera.avisos || []).concat([a.mensaje || '']); mostrarCarrera(); return Promise.resolve({ enviado: true }); }
+    if (n === 'registrar_reporte') { var rp = { numero: 'R' + (101 + reportes.length), tipo: a.tipo, detalle: a.detalle || '' }; reportes.push(rp); linea('r', '[Prueba: reporte ' + rp.numero + ' para la central · ' + (a.tipo || '').replace('_', ' ') + ': ' + rp.detalle + ']'); return Promise.resolve({ reporte: rp.numero, nota: 'La central lo contactará.' }); }
+    if (n === 'recordar_cliente') { if (a.nombre) perfil.nombre = String(a.nombre).trim(); if (a.lugar && a.direccion) perfil.lugares[String(a.lugar).toLowerCase()] = String(a.direccion); try { localStorage.setItem('aa_perfil_voz', JSON.stringify(perfil)); } catch (e) { } return Promise.resolve({ guardado: true }); }
     if (n === 'buscar_lugar') return buscar(a.texto || '').then(function (l) { return { lugares: l.map(function (x) { return x.nombre + (x.detalle ? ' (' + x.detalle + ')' : ''); }) }; });
     if (n === 'cotizar') return cotizar(a.origen || '', a.destino || '');
     if (n === 'crear_carrera') {
       var extra = (a.mascota ? 200 : 0) + (a.coche_o_silla ? 200 : 0);
-      carrera = { numero: 30000 + Math.floor(Math.random() * 900), recogida: a.recogida, referencia: a.referencia || '', destino: a.destino || 'Con taxímetro', extra: extra, grande: !!(a.coche_o_silla || a.equipaje), pasajero: a.pasajero || '', programada: a.programada_para || '' };
+      carrera = { numero: 30000 + Math.floor(Math.random() * 900), recogida: a.recogida, referencia: a.referencia || '', destino: a.destino || 'Con taxímetro', extra: extra, grande: !!(a.coche_o_silla || a.equipaje || (a.pasajeros > 4)), pasajero: a.pasajero || '', programada: a.programada_para || '', estado: a.programada_para ? 'programada' : 'buscando', mascota: !!a.mascota };
       mostrarCarrera();
       return Promise.resolve({ enviada: true, numero: carrera.numero, nota: 'Prueba: no se envía a ningún conductor.' });
     }
@@ -151,9 +206,27 @@
     $('#tarj').innerHTML = '';
     var d = document.createElement('div'); d.className = 'tarjeta';
     var b = document.createElement('b'); b.textContent = c.cancelada ? 'Carrera #' + c.numero + ' cancelada' : 'Carrera #' + c.numero + ' creada (prueba)'; d.appendChild(b);
-    [['Recogida', c.recogida], ['Referencia', c.referencia], ['Destino', c.destino], ['Pasajero', c.pasajero], ['Hora', c.programada], ['Unidad', c.grande ? 'grande' : ''], ['Adicional', c.extra ? '+$' + (c.extra / 100).toFixed(2) : '']]
+    [['Recogida', c.recogida], ['Referencia', c.referencia], ['Destino', c.destino], ['Pasajero', c.pasajero], ['Hora', c.programada], ['Unidad', c.grande ? 'grande' : ''], ['Mascota', c.mascota ? 'sí' : ''], ['Adicional', c.extra ? '+$' + (c.extra / 100).toFixed(2) : ''], ['Al conductor', (c.avisos || []).slice(-1)[0]], ['Estado', ESTADOS[c.estado] || '']]
       .forEach(function (f) { if (!f[1]) return; var p = document.createElement('div'); p.textContent = f[0] + ': ' + f[1]; d.appendChild(p); });
+    var sig = c.cancelada ? null : SIGUIENTE[c.estado];
+    if (sig) { var bt = document.createElement('button'); bt.className = 'sim'; bt.textContent = 'Simular: ' + sig[1]; bt.onclick = function () { simular(sig[0]); }; d.appendChild(bt); }
     $('#tarj').appendChild(d);
+  }
+
+  // Simulación del conductor (prueba): los mismos pasos del bot de mensajes
+  var ESTADOS = { programada: 'programada', buscando: 'buscando conductor', aceptada: 'conductor en camino', llego: 'conductor esperando', viaje: 'en viaje', fin: 'finalizada' };
+  var SIGUIENTE = { programada: ['buscando', 'llega la hora'], buscando: ['aceptada', 'un conductor acepta'], aceptada: ['llego', 'el conductor llegó'], llego: ['viaje', 'inicia el taxímetro'], viaje: ['fin', 'finaliza la carrera'] };
+  function simular(e) {
+    var c = carrera; if (!c) return; c.estado = e;
+    var total = '$' + ((Math.max(250, 50 + Math.round(Math.random() * 60) * 5) + c.extra) / 100).toFixed(2);
+    var aviso = { buscando: 'Es la hora de tu carrera programada: estamos buscando la unidad más cercana.',
+      aceptada: 'AutoAmigo está en camino. Unidad 08, placa GBS-4512, Hyundai Accent blanco. Llega en unos 6 minutos.',
+      llego: 'AutoAmigo llegó. La unidad 08 te espera en el punto de recogida.',
+      viaje: 'Tu viaje empezó. El taxímetro ya está en marcha.',
+      fin: 'Gracias por viajar con AutoAmigo. Total de tu carrera: ' + total + '.' }[e];
+    linea('r', '[Mensaje al cliente] ' + aviso);
+    if (enLlamada && ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema para que se lo digas al cliente: ' + aviso + ')' }] }], turnComplete: true } }));
+    mostrarCarrera();
   }
 
   // ---------- Pantalla ----------
@@ -205,7 +278,7 @@
           tools: HERRAMIENTAS,
           inputAudioTranscription: {}, outputAudioTranscription: {},
           proactivity: { proactiveAudio: true },   // Gemini puede ignorar lo que no va dirigido a él (voces de fondo)
-          realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: 'START_SENSITIVITY_LOW', endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', silenceDurationMs: 700, prefixPaddingMs: 200 } }
+          realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: 'START_SENSITIVITY_LOW', endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', silenceDurationMs: 550, prefixPaddingMs: 200 } }
         } }));
       };
       ws.onmessage = function (ev) { (typeof ev.data === 'string' ? Promise.resolve(ev.data) : ev.data.text()).then(mensaje); };
