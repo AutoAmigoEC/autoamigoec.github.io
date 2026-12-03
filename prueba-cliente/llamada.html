@@ -71,6 +71,8 @@
   };
   var CFG = { arranqueC: 50, kmC: 50, minimaC: 250 };
 
+  // Cómo lo DICE la voz: sin pausas después de "AutoAmigo" ni de "buenas tardes" (el texto aprobado no cambia en pantalla)
+  function saludoHablado(t) { return t.replace(/^AutoAmigo,\s*/, 'AutoAmigo ').replace(/(días|tardes|noches)[.,]\s*(\S)/, function (x, a, c) { return a + ' ' + c.toLowerCase(); }); }
   function saludo() { var h = new Date().getHours(); return 'AutoAmigo, ' + (h < 12 ? 'buenos días' : h < 19 ? 'buenas tardes' : 'buenas noches') + '. Con gusto te ayudamos con tu carrera. ¿Desde dónde te recogemos?'; }
   function instrucciones(estilo) {
     var d = new Date();
@@ -146,6 +148,9 @@
     return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&countrycodes=ec&accept-language=es&viewbox=-80.15,-1.85,-79.75,-2.35&q=' + encodeURIComponent(texto), { signal: ctl.signal })
       .then(function (r) { return r.json(); }).then(function (j) { return j.map(function (x) { var pt = String(x.display_name || '').split(','); return { nombre: pt[0].trim(), detalle: pt.slice(1, 3).join(',').trim(), lat: +x.lat, lng: +x.lon }; }); }, function () { return []; });
   }
+  // Correcciones de zona que nuestro mapa trae mal (pedido del dueño 3-dic): nombre sin tildes en minúsculas → zona correcta
+  var ZONA_BIEN = { 'plaza lagos': 'vía a Samborondón, km 6.5', 'plaza lagos town center': 'vía a Samborondón, km 6.5' };
+  function corregirZona(x) { var k = MotorLugares.norm(x.nombre); if (ZONA_BIEN[k]) x.detalle = ZONA_BIEN[k]; return x; }
   function buscar(texto) {
     texto = String(texto || '').replace(/\b(pierto|puert)\b/gi, 'puerto').replace(/\b(seymur|seimur|seymor|seimour)\b/gi, 'seymour').replace(/\bmokoli\b/gi, 'mocoli');
     var pl = MotorLugares.planes(texto), k = 0;
@@ -154,13 +159,13 @@
       var q = pl[k++], c = MotorLugares.clave(q, 2);
       return (c ? paquete(c) : Promise.resolve([])).then(function (filas) { var r = MotorLugares.buscarEn(filas, q, null, 4); return r.length ? r : intento(); });
     }
-    return intento();
+    return intento().then(function (l) { return l.map(corregirZona); });
   }
   // Igual que el bot: primero los lugares conocidos del robot aprobado (con su distancia por calle), luego el mapa
   var LA = window.LugaresAprobados;
   function punto(t) {
     var i = LA ? LA.ubicar(t) : -1;
-    if (i >= 0) return Promise.resolve({ nombre: LA.DIST.g[i][0], lat: LA.DIST.g[i][1], lng: LA.DIST.g[i][2], idx: i });
+    if (i >= 0) return Promise.resolve(corregirZona({ nombre: LA.DIST.g[i][0], detalle: '', lat: LA.DIST.g[i][1], lng: LA.DIST.g[i][2], idx: i }));
     return buscar(t).then(function (l) { return l[0] || null; });
   }
   function cotizar(o, d) {
@@ -168,7 +173,7 @@
       var a = l[0], b = l[1];
       if (!a || !b) return { error: 'No encuentro ' + (!a ? o : d) + ' en el mapa. Pide un lugar conocido cercano.' };
       var k0 = (a.idx != null && b.idx != null) ? LA.kmPorCalle(a.idx, b.idx) : null;
-      if (k0 != null) { var c0 = LA.tarifaEstimadaC(k0); return { desde: a.nombre, hasta: b.nombre, km: Math.round(k0 * 10) / 10, minutos: Math.round(k0 / 0.75), valor_aproximado: '$' + (c0 / 100).toFixed(2), nota: 'El valor final lo marca el taxímetro.' }; }
+      if (k0 != null) { var c0 = LA.tarifaEstimadaC(k0); return { desde: a.nombre + (a.detalle ? ' (' + a.detalle + ')' : ''), hasta: b.nombre + (b.detalle ? ' (' + b.detalle + ')' : ''), km: Math.round(k0 * 10) / 10, minutos: Math.round(k0 / 0.75), valor_aproximado: '$' + (c0 / 100).toFixed(2), nota: 'El valor final lo marca el taxímetro.' }; }
       return fetch('https://router.project-osrm.org/route/v1/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false').then(function (r) { return r.json(); })
         .then(function (j) { return { km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 }; }, function () { var k = MotorLugares.km(a.lat, a.lng, b.lat, b.lng) * 1.3; return { km: k, min: k / 0.45 }; })
         .then(function (r) {
@@ -379,7 +384,8 @@
     modoClaude = md === 'claude' && haySR; if (modoClaude) md = 'igual'; historia = []; generacion++;
     modoFijo = (md === 'fija' || md === 'igual') && haySR; vozNav = md === 'igual' && haySR && 'speechSynthesis' in window && !!(vozFijaElegida || elegirVozFija()); porDecir = ''; dichoRobot = '';   // si el navegador no tiene voz en español, habla Gemini
     if (modoClaude) vozNav = true;   // con Claude siempre habla la voz del navegador
-    try { if (vozNav) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } } catch (e) { }   // desbloquea la voz con el toque de Llamar
+    try { if (vozNav && !modoClaude) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } } catch (e) { }
+    if (modoClaude) { try { speechSynthesis.cancel(); } catch (e) { } nuevaRespuesta(); hablar(saludoHablado(saludo())); }   // el saludo suena al instante, de un solo tirón   // desbloquea la voz con el toque de Llamar
     enLlamada = true; colgarAlTerminar = false; carrera = null; turnos = 0; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // iPhone: suena aunque esté en silencio
@@ -393,7 +399,7 @@
         t0 = Date.now(); reloj = setInterval(function () { var x = Math.round((Date.now() - t0) / 1000); sub('En llamada · ' + Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0')); }, 1000);
         empezarMicrofono(); empezarOido();
         var hola = saludo(); historia.push({ role: 'user', content: '(Entra una llamada.)' }, { role: 'assistant', content: hola });
-        lineas.r = null; linea('r', hola); dichoRobot = hola; nuevaRespuesta(); decir(hola, true);
+        lineas.r = null; linea('r', hola); dichoRobot = hola;   // (ya se dijo al tocar Llamar)
       }).catch(function (e) { sub(/Permission|NotAllowed/i.test(String(e && e.name || e)) ? 'Necesito permiso para usar el micrófono.' : 'No se pudo iniciar la llamada: ' + (e && e.message || e)); terminar(); });
       return;
     }
@@ -534,9 +540,10 @@
   // ---------- Modo "voz fija": Gemini NO oye el audio del cliente, solo sus palabras ----------
   // Así no imita la voz de quien llama (por eso se ponía grave) y siempre habla con la voz del saludo.
   var modoFijo = false, oido = null, dichoRobot = '';
+  var CORTAS = { no: 1, si: 1, ya: 1, ok: 1, oye: 1, ey: 1, eh: 1, aja: 1, ah: 1, mm: 1 };   // "no", "sí", "ya"… también la interrumpen
   function palabrasNuevas(t) {   // palabras que la operadora NO está diciendo: son del cliente aunque venga mezclado con su eco
     var d = ' ' + MotorLugares.norm(dichoRobot) + ' ';
-    return MotorLugares.norm(t).split(' ').filter(function (x) { return x.length > 2 && d.indexOf(' ' + x + ' ') < 0; });
+    return MotorLugares.norm(t).split(' ').filter(function (x) { return (x.length > 2 || CORTAS[x]) && d.indexOf(' ' + x + ' ') < 0; });
   }
   var ultimoDime = 0, DIME = ['Sí, dime.', 'Te escucho.', 'Dime.', 'Sí, claro, dime.', 'Te escucho, dime.'], ultDime = '';
   function meInterrumpio() {   // se calla al instante y, como una persona, dice algo corto para que sepa que lo escucha
@@ -544,7 +551,11 @@
     var ahora = Date.now(); if (ahora - ultimoDime < 6000) return; ultimoDime = ahora;
     var w; do { w = DIME[Math.floor(Math.random() * DIME.length)]; } while (w === ultDime); ultDime = w;
     try { var u = new SpeechSynthesisUtterance(w); if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
-      u.rate = 1.22; u.pitch = 1.15; u.volume = 0.75; ajaHasta = ahora + 1500; dichoRobot = (dichoRobot + ' ' + w).slice(-600); speechSynthesis.speak(u); } catch (e) { }
+      u.rate = 1.22; u.pitch = 1.15; u.volume = 0.75; ajaHasta = ahora + 1500; dichoRobot = (dichoRobot + ' ' + w).slice(-600);
+      var empezo = false; u.onstart = function () { empezo = true; };
+      speechSynthesis.speak(u);
+      setTimeout(function () { if (!empezo && !porDecir) try { speechSynthesis.cancel(); } catch (e) { } }, 600);   // si no arrancó en medio segundo, ya no lo dice (sonaría tarde)
+    } catch (e) { }
   }
   function esEco(t) {   // ¿lo que "oyó" el micrófono son palabras que la operadora está diciendo por el parlante?
     var w = MotorLugares.norm(t).split(' ').filter(function (x) { return x.length > 2; }); if (!w.length) return true;
