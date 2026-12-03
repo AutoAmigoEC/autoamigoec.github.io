@@ -26,6 +26,6 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 ## Robot de llamadas (1-dic-2026)
 - [ ] Rehacer la prueba de llamada con **Gemini en vivo** (escucha y habla directo, interrupciones naturales), con las instrucciones aprobadas, el revisor y las herramientas (buscar lugar, cotizar, crear carrera). Página de AutoAmigo (que abra en el iPhone del dueño), no dentro de Claude.
 - [ ] Falta: que el dueño cree la clave de Gemini en Google AI Studio y la pegue él en Cloudflare.
-- Decisión del dueño: **NO** agregar nuestro "ajá/sí" programado; se deja lo que haga Gemini solo. Si en la prueba no lo hace, se lo comento y él decide.
+- Decisión del dueño (3-dic): con la "voz siempre igual" Gemini no oye el audio y no puede decir "ajá"; el dueño pidió que SÍ se agregue nuestro "ajá/mm/sí" (bajito, cuando el cliente habla un rato y hace una pausita).
 - Costo estimado con 100 carreras/día: PBX $100 + Gemini en vivo ≈ $150 = ≈ $250/mes.
 - De noche (8 PM–6 AM) la PBX pasa las llamadas al robot; si no contesta, a su celular.
