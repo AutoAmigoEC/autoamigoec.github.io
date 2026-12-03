@@ -246,7 +246,7 @@
       viaje: 'Tu viaje empezó. El taxímetro ya está en marcha.',
       fin: 'Gracias por viajar con AutoAmigo. Total de tu carrera: ' + total + '.' }[e];
     linea('r', '[Mensaje al cliente] ' + aviso);
-    if (enLlamada && ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema para que se lo digas al cliente: ' + aviso + ')' }] }], turnComplete: true } }));
+    if (enLlamada && ws && ws.readyState === 1) nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema para que se lo digas al cliente: ' + aviso + ')' }] }], turnComplete: true } }));
     mostrarCarrera();
   }
 
@@ -308,18 +308,34 @@
     vs.sort(function (a, b) { return p(b) - p(a); }); return vs[0] || null;
   }
   try { speechSynthesis.onvoiceschanged = function () { vozFijaElegida = elegirVozFija(); }; vozFijaElegida = elegirVozFija(); } catch (e) { }
+  // Sin pausas entre frases (pedido del dueño): la voz del navegador tarda en arrancar cada frase nueva,
+  // así que se dice la PRIMERA frase apenas llega y TODO lo demás junto, de corrido, en una sola tirada.
+  var primeraDicha = false, textoCompleto = false;
   function decir(txt, fin) {
-    porDecir += txt;
-    var m; while ((m = porDecir.match(/^[\s\S]*?[.!?](?=\s|$)/))) { hablar(m[0]); porDecir = porDecir.slice(m[0].length); }
-    if (fin && porDecir.trim()) { hablar(porDecir); porDecir = ''; }
+    porDecir += txt; if (fin) textoCompleto = true;
+    if (!primeraDicha) {
+      var m = porDecir.match(/^[\s\S]*?[.!?](?=\s|$)/);
+      if (m) { primeraDicha = true; hablar(m[0]); porDecir = porDecir.slice(m[0].length); return; }
+      if (fin && porDecir.trim()) { primeraDicha = true; hablar(porDecir); porDecir = ''; }
+      return;
+    }
+    if (textoCompleto) soltarResto();   // se pone en fila mientras dice la primera: arranca sin pausa
   }
+  function soltarResto() {
+    if (!porDecir.trim()) return;
+    var t = porDecir; porDecir = '';
+    // trozos de hasta ~220 letras, cortados en un punto (Chrome corta las frases muy largas)
+    while (t.length > 220) { var k = t.lastIndexOf('. ', 220); if (k < 80) k = t.indexOf(' ', 220); if (k < 0) break; hablar(t.slice(0, k + 1)); t = t.slice(k + 1); }
+    hablar(t);
+  }
+  function nuevaRespuesta() { primeraDicha = false; textoCompleto = false; porDecir = ''; }
   function hablar(t) {
-    t = String(t).replace(/\s+/g, ' ').trim(); if (!t) return;
+    t = String(t).replace(/[*_#]/g, '').replace(/\s+/g, ' ').trim(); if (!t) return;
     var u = new SpeechSynthesisUtterance(t);
     if (!vozFijaElegida) vozFijaElegida = elegirVozFija();
     if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
     u.rate = 1.3; u.pitch = 1.15; u.volume = 1;
-    u.onend = function () { if (!speechSynthesis.speaking && !speechSynthesis.pending) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
+    u.onend = function () { if (vozNav && porDecir.trim() && !speechSynthesis.pending) soltarResto(); if (!speechSynthesis.speaking && !speechSynthesis.pending) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
     orbe(0.08, false); speechSynthesis.speak(u);
   }
   // ¿Cuánto está sonando la operadora AHORA por los parlantes? (para no confundir su eco con la voz del cliente)
@@ -406,15 +422,16 @@
     if (m.setupComplete) {
       t0 = Date.now(); reloj = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); sub('En llamada · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); }, 1000);
       empezarMicrofono(); if (modoFijo) empezarOido();
-      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Entra una llamada. Contesta con el saludo exacto.)' }] }], turnComplete: true } }));
+      nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Entra una llamada. Contesta con el saludo exacto.)' }] }], turnComplete: true } }));
       return;
     }
     var sc = m.serverContent;
     if (sc) {
-      if (sc.interrupted) callarRobot();
+      if (sc.interrupted) { callarRobot(); nuevaRespuesta(); }
       if (!vozNav && sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && /audio/.test(p.inlineData.mimeType || '')) reproducir(deB64(p.inlineData.data)); });
       if (sc.outputTranscription && sc.outputTranscription.text) { linea('r', sc.outputTranscription.text, true); dichoRobot = (dichoRobot + ' ' + sc.outputTranscription.text).slice(-600); if (vozNav) decir(sc.outputTranscription.text, false); }
       if (sc.inputTranscription && sc.inputTranscription.text) linea('c', sc.inputTranscription.text, true);
+      if (sc.generationComplete && vozNav) decir('', true);
       if (sc.turnComplete) { if (vozNav) decir('', true); lineas.r = null; lineas.c = null; turnos++;
         if (turnos % 2 === 0 && ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Nota interna, no la menciones ni respondas: sigue con tu voz aguda, alegre y con energía, igual que al saludar.)' }] }], turnComplete: false } }));
       }
@@ -450,7 +467,7 @@
         if (r.isFinal) {
           lineas.c = null; linea('c', t);
           var otras = []; for (var a = 1; a < r.length; a++) { var x = (r[a].transcript || '').trim(); if (x && x.toLowerCase() !== t.toLowerCase()) otras.push(x); }
-          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t + (otras.length ? ' [también pudo decir: ' + otras.join(' | ') + ']' : '') }] }], turnComplete: true } }));
+          if (ws && ws.readyState === 1) nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t + (otras.length ? ' [también pudo decir: ' + otras.join(' | ') + ']' : '') }] }], turnComplete: true } }));
           dichoRobot = '';
         }
       }
@@ -466,7 +483,7 @@
     var alto = window.__nivelMic && window.__nivelMic().piso > 0.02;
     if ((fondo.length >= 3 || alto) && ahora - avisoRuido > 60000 && ws && ws.readyState === 1) {
       avisoRuido = ahora;
-      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema: se escuchan otras voces y mucho ruido de fondo. Pídele al cliente, con amabilidad y en una sola frase corta, que se acerque al teléfono o vaya a un lugar más silencioso para entenderle bien, y sigue con lo que faltaba.)' }] }], turnComplete: true } }));
+      nuevaRespuesta(), ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Aviso del sistema: se escuchan otras voces y mucho ruido de fondo. Pídele al cliente, con amabilidad y en una sola frase corta, que se acerque al teléfono o vaya a un lugar más silencioso para entenderle bien, y sigue con lo que faltaba.)' }] }], turnComplete: true } }));
     }
   }
   function pararOido() { var o = oido; oido = null; if (o) try { o.onend = null; o.abort(); } catch (e) { } }
