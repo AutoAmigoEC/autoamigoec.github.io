@@ -32,3 +32,8 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - Decisión del dueño (3-dic-2026): el cerebro de la llamada pasa a **Claude Haiku 5.5** (más barato: ≈ $10/mes con 100 llamadas/día), con el revisor de estilo (NO quitarlo) y la "voz siempre igual" del navegador. Si se queda corto, probar Sonnet 5.5.
   - [ ] El dueño crea su cuenta en la consola de Anthropic, carga saldo y pega la clave como secreto ANTHROPIC_KEY en Cloudflare (autoamigo-voz), y pega el código nuevo de `robot/worker-voz.js`.
   - [ ] Revisar los términos de Anthropic sobre usar respuestas para entrenar nuestro propio modelo (regla 1g).
+
+## Mapa de lugares (3-dic-2026)
+- [x] El paquete de lugares ahora pone la zona y el cantón por LÍMITES reales de OpenStreetMap (antes "el más cercano": 4.800 lugares de Guayaquil en el sector equivocado, ej. Plaza Lagos en La Aurora). Lo aproximado va con "~" y se dice "cerca de".
+- [ ] Cuando crezcan las carreras: pasar la BÚSQUEDA de lugares de la app cliente, conductor y panel a nuestro paquete (el buscador público de OpenStreetMap solo permite poco uso). Solo cambia la lista de sugerencias; el mapa protegido no se toca. Pedir aprobación del dueño antes (zonas protegidas por el revisador).
+- [ ] El servidor de revisión de turnos (Cloudflare) tiene una copia vieja del chat de prueba: no se actualiza; el chat real usará su propio servidor (`robot/worker-chat-prueba.js`, ya corregido).
