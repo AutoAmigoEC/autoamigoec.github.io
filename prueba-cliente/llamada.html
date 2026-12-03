@@ -250,11 +250,21 @@
     for (var i = 0; i < pcm.length; i++) { f[i] = pcm[i] / 32768; e += f[i] * f[i]; }
     var ab = ctx.createBuffer(1, f.length, 24000); ab.copyToChannel(f, 0);
     var s = ctx.createBufferSource(); s.buffer = ab; s.connect(salida || ctx.destination);
-    proximo = Math.max(proximo, ctx.currentTime + 0.03); s.start(proximo); proximo += ab.duration;
+    proximo = Math.max(proximo, ctx.currentTime + 0.03); s.start(proximo);
+    tramos.push({ ini: proximo, fin: proximo + ab.duration, rms: Math.sqrt(e / f.length) }); if (tramos.length > 400) tramos.shift();
+    proximo += ab.duration;
     fuentes.push(s); s.onended = function () { fuentes = fuentes.filter(function (x) { return x !== s; }); if (!fuentes.length) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
     orbe(Math.sqrt(e / f.length), false);
   }
-  function callarRobot() { fuentes.forEach(function (s) { try { s.stop(); } catch (e) { } }); fuentes = []; proximo = 0; }
+  function callarRobot() { fuentes.forEach(function (s) { try { s.stop(); } catch (e) { } }); fuentes = []; proximo = 0; tramos = []; }
+  // ¿Cuánto está sonando la operadora AHORA por los parlantes? (para no confundir su eco con la voz del cliente)
+  var tramos = [];
+  function nivelRobot() {
+    if (!ctx) return { suena: false, rms: 0 };
+    var t = ctx.currentTime, ult = tramos.length ? tramos[tramos.length - 1].fin : 0, rms = 0;
+    for (var i = tramos.length - 1; i >= 0; i--) { var x = tramos[i]; if (x.ini <= t + 0.05 && x.fin >= t - 0.25) { rms = Math.max(rms, x.rms); } if (x.fin < t - 1) break; }
+    return { suena: fuentes.length > 0 || t < ult + 0.45, rms: rms };
+  }
   function orbe(nivel, cliente) { var o = $('#orbe'); o.classList.toggle('cli', !!cliente); o.style.setProperty('--s', (1 + Math.min(0.35, nivel * 3)).toFixed(3)); }
 
   // ---------- Llamada ----------
@@ -291,15 +301,26 @@
   function empezarMicrofono() {
     var src = ctx.createMediaStreamSource(micStream);
     micNodo = new AudioWorkletNode(ctx, 'mic16k');
-    var piso = 0.01, abiertoHasta = 0, previo = [];
+    var piso = 0.01, abiertoHasta = 0, previo = [], eco = 0.6, seguidos = 0;
     micNodo.port.onmessage = function (e) {
       if (!ws || ws.readyState !== 1) return;
-      var n = e.data.nivel, ahora = Date.now();
-      if (n < piso * 2.5) piso = piso * 0.95 + n * 0.05; else piso = piso * 0.999 + n * 0.001;   // ruido de fondo (se adapta solo)
-      piso = Math.max(0.003, Math.min(0.05, piso));
-      var voz = n > Math.max(0.02, piso * 3.2);                     // voz cercana: bastante más fuerte que el fondo
+      var n = e.data.nivel, ahora = Date.now(), rb = nivelRobot(), voz;
+      if (rb.suena) {
+        // La operadora está hablando por los parlantes: lo que oye el micrófono casi todo es SU eco.
+        // Solo cuenta como cliente si es mucho más fuerte que su eco esperado (cuando de verdad la interrumpen).
+        var esperado = eco * Math.max(rb.rms, 0.01);
+        if (n > Math.max(0.035, esperado * 2.8, piso * 4)) seguidos++;
+        else { seguidos = 0; if (rb.rms > 0.01) eco = Math.max(0.05, Math.min(3, eco * 0.97 + (n / rb.rms) * 0.03)); }   // aprende cuánto eco hay
+        voz = seguidos >= 2;                                          // al menos 0,2 s de voz fuerte seguida
+        if (voz) callarRobot();                                       // la interrumpieron: se calla al instante
+      } else {
+        if (n < piso * 2.5) piso = piso * 0.95 + n * 0.05; else piso = piso * 0.999 + n * 0.001;   // ruido de fondo (se adapta solo)
+        piso = Math.max(0.003, Math.min(0.05, piso));
+        voz = n > Math.max(0.02, piso * 3.2);                         // voz cercana: bastante más fuerte que el fondo
+        seguidos = 0;
+      }
       if (voz) { if (ahora > abiertoHasta) previo.forEach(function (b) { mandarAudio(b); }); abiertoHasta = ahora + 600; }
-      var buf = ahora <= abiertoHasta ? e.data.pcm : new ArrayBuffer(e.data.pcm.byteLength);   // fuera de la voz: silencio
+      var buf = (ahora <= abiertoHasta && (voz || !rb.suena)) ? e.data.pcm : new ArrayBuffer(e.data.pcm.byteLength);   // eco o fondo: silencio
       previo.push(e.data.pcm); if (previo.length > 2) previo.shift();
       mandarAudio(buf);
       if (!fuentes.length) orbe(voz ? n : 0, voz);
