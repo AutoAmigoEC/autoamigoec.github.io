@@ -261,19 +261,36 @@
   function sub(t) { $('#sub').textContent = t; }
 
   // ---------- Audio ----------
-  var WORKLET = 'class M extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.a=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.a+=1;if(this.a>=this.r){this.a-=this.r;this.b.push(c[k])}}if(this.b.length>=1600){const o=new Int16Array(this.b.length);let e=0;for(let k=0;k<this.b.length;k++){const s=Math.max(-1,Math.min(1,this.b[k]));o[k]=s*32767;e+=s*s}this.port.postMessage({pcm:o.buffer,nivel:Math.sqrt(e/this.b.length)},[o.buffer]);this.b=[]}}return true}}registerProcessor("mic16k",M)';
+  var WORKLET = 'class M extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.a=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.a+=1;if(this.a>=this.r){this.a-=this.r;this.b.push(c[k])}}if(this.b.length>=1600){const o=new Int16Array(this.b.length);let e=0;for(let k=0;k<this.b.length;k++){const s=Math.max(-1,Math.min(1,this.b[k]));o[k]=s*32767;e+=s*s}this.port.postMessage({pcm:o.buffer,nivel:Math.sqrt(e/this.b.length)},[o.buffer]);this.b=[]}}return true}}registerProcessor("mic16k",M);class P extends AudioWorkletProcessor{constructor(){super();this.N=16384;this.b=new Float32Array(this.N);this.w=0;this.W=Math.round(sampleRate*0.04);this.d=1;this.r=1;this.rt=1;this.q=[];this.port.onmessage=e=>{this.q.push(e.data);this.q.sort((a,b)=>a.t-b.t)}}rd(dl){let p=this.w-dl;while(p<0)p+=this.N;const i=Math.floor(p),f=p-i;return this.b[i%this.N]*(1-f)+this.b[(i+1)%this.N]*f}process(I,O){const x=I[0]&&I[0][0],o=O[0][0],W=this.W;for(let k=0;k<o.length;k++){const t=currentTime+k/sampleRate;while(this.q.length&&this.q[0].t<=t)this.rt=this.q.shift().r;this.r+=(this.rt-this.r)*0.0006;this.b[this.w]=x?x[k]:0;this.d-=this.r-1;if(this.d<0)this.d+=W;if(this.d>=W)this.d-=W;const d2=(this.d+W/2)%W,g1=Math.sin(Math.PI*this.d/W)**2;o[k]=g1*this.rd(this.d+2)+(1-g1)*this.rd(d2+2);this.w=(this.w+1)%this.N}for(let c=1;c<O[0].length;c++)O[0][c].set(o);return true}}registerProcessor("afina",P)';
+  // Afinador (pedido del dueño): Gemini baja el tono en frases largas; aquí se sube cada pedazo hasta el tono del saludo, sin cambiar la velocidad
   function b64(buf) { var s = '', u = new Uint8Array(buf); for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
   function deB64(t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
   function reproducir(buf) {
     var pcm = new Int16Array(buf), f = new Float32Array(pcm.length), e = 0;
     for (var i = 0; i < pcm.length; i++) { f[i] = pcm[i] / 32768; e += f[i] * f[i]; }
     var ab = ctx.createBuffer(1, f.length, 24000); ab.copyToChannel(f, 0);
-    var s = ctx.createBufferSource(); s.buffer = ab; s.connect(salida || ctx.destination);
+    var s = ctx.createBufferSource(); s.buffer = ab; s.connect(afina || salida || ctx.destination);
     proximo = Math.max(proximo, ctx.currentTime + 0.03); s.start(proximo);
+    if (afina) { var tn = tonoDe(f);
+      if (tn) { if (turnos === 0) { tonosSaludo.push(tn); tonosSaludo.sort(function (a, b) { return a - b; }); }
+        var meta = tonosSaludo.length >= 3 ? tonosSaludo[tonosSaludo.length >> 1] : 240;
+        afina.port.postMessage({ t: proximo, r: tn < meta * 0.93 ? Math.min(1.35, meta * 0.97 / tn) : 1 }); } }
     tramos.push({ ini: proximo, fin: proximo + ab.duration, rms: Math.sqrt(e / f.length) }); if (tramos.length > 400) tramos.shift();
     proximo += ab.duration;
     fuentes.push(s); s.onended = function () { fuentes = fuentes.filter(function (x) { return x !== s; }); if (!fuentes.length) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
     orbe(Math.sqrt(e / f.length), false);
+  }
+  // Tono (Hz) de un pedazo de voz de 24 kHz: mediana de la autocorrelación por tramos con voz
+  var afina = null, tonosSaludo = [];
+  function tonoDe(x) {
+    var N = 1024, res = [];
+    for (var o = 0; o + N < x.length; o += N) {
+      var e = 0; for (var i = 0; i < N; i++) e += x[o + i] * x[o + i]; if (Math.sqrt(e / N) < 0.03) continue;
+      var best = 0, bl = 0;
+      for (var l = 60; l <= 300; l++) { var c = 0, n1 = 0, n2 = 0; for (var j = 0; j < N - l; j++) { c += x[o + j] * x[o + j + l]; n1 += x[o + j] * x[o + j]; n2 += x[o + j + l] * x[o + j + l]; } c /= Math.sqrt(n1 * n2) + 1e-9; if (c > best) { best = c; bl = l; } }
+      if (best > 0.6) res.push(24000 / bl);
+    }
+    res.sort(function (a, b) { return a - b; }); return res.length ? res[res.length >> 1] : 0;
   }
   function callarRobot() { fuentes.forEach(function (s) { try { s.stop(); } catch (e) { } }); fuentes = []; proximo = 0; tramos = []; }
   // ¿Cuánto está sonando la operadora AHORA por los parlantes? (para no confundir su eco con la voz del cliente)
@@ -301,7 +318,8 @@
     var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     var llave = fetch(SRV + '/voz/token', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j.token) throw new Error(j.error || 'sin llave'); return j; });
     Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))), llave]).then(function (r) {
-      micStream = r[1];
+      micStream = r[1]; tonosSaludo = [];
+      try { afina = new AudioWorkletNode(ctx, 'afina'); afina.connect(salida || ctx.destination); } catch (e) { afina = null; }
       ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(r[3].token));
       ws.onopen = function () {
         ws.send(JSON.stringify({ setup: {
