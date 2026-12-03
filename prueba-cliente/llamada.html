@@ -40,7 +40,7 @@
     <button class="b colgar" id="colgar" hidden aria-label="Colgar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 0 1 0 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9z"/></svg></button>
   </div>
   <label class="voz">Voz de la operadora: <select id="voz"></select></label>
-  <label class="voz" id="vozFijaCaja">Voz: <select id="vozFija"></select></label>
+  <label class="voz" id="vozFijaCaja" hidden>Voz: <select id="vozFija"></select></label>
   <label class="voz" id="cerebroCaja">Cerebro Claude: <select id="cerebro"><option value="claude-sonnet-5-5">Sonnet 5.5 (recomendado)</option><option value="claude-haiku-5-5">Haiku 5.5 (más barato y rápido)</option><option value="claude-opus-5-5">Opus 5.5 (el más inteligente)</option></select></label>
   <label class="voz">Modo: <select id="modo"><option value="claude">Claude · voz siempre igual</option><option value="igual">Voz siempre igual (voz del navegador)</option><option value="fija">Voz de Gemini (cambia de tono)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
@@ -61,7 +61,7 @@
     'Formas de pago': 'por el momento solo efectivo; próximamente tarjeta de débito, crédito y transferencia (todavía NO se aceptan)',
     'Tarifa': 'taxímetro: arranque $0.50, $0.50 por km, $0.05 cada 30 segundos de espera; carrera mínima $2.50',
     'Número de la central': 'todavía no se publica: si lo piden, di que por ahora la central atiende por esta misma línea',
-    'Mascotas': 'sí, se suman $2.00 a la carrera',
+    'Mascotas': 'sí; se suman $2.00 por CADA mascota (ej. dos perros = $4.00)',
     'Equipaje grande (maletas)': 'sí, sin costo adicional; se envía una unidad grande',
     'Coche de bebé o silla de ruedas': 'sí, se suman $2.00 y se envía una unidad grande',
     'Niños solos': 'no se llevan niños sin un adulto',
@@ -93,14 +93,14 @@
       '5. SOLO si el cliente confirma, usa crear_carrera y di: "Tu carrera ya fue enviada y estamos buscando la unidad más cercana a tu ubicación." Luego despídete: "Gracias por llamar a AutoAmigo. Que tengas una excelente ' + (d.getHours() < 12 ? 'mañana' : d.getHours() < 19 ? 'tarde' : 'noche') + '." y usa terminar_llamada.',
       '6. Mientras la carrera no esté enviada, cada respuesta termina con una pregunta clara de lo que falta. Nunca digas algo que suene a que la carrera ya se envió si el cliente no confirmó.',
       '7. Si pregunta el precio, usa cotizar y di el valor aproximado; aclara que el valor final lo marca el taxímetro.',
-      '8. Para algo que no puedas resolver, o si pide hablar con una persona, usa pasar_a_operador y di: "Te comunico con un operador de la central."',
-      '9. ADICIONALES: pregunta solo si el cliente lo menciona. Mascota: +$2.00. Coche de bebé o silla de ruedas: +$2.00 y unidad grande. Maletas grandes: sin costo, unidad grande. Más de 4 pasajeros: unidad grande. Inclúyelos en crear_carrera y menciónalos en el resumen.',
+      '8. OPERADOR: NUNCA ofrezcas pasar con un operador por tu cuenta (de noche no hay). Solo si el cliente pide hablar con una persona, o para los temas que los DATOS dicen que atiende un operador, usa pasar_a_operador y di: "Te comunico con un operador de la central."',
+      '9. ADICIONALES: pregunta solo si el cliente lo menciona. Mascota: +$2.00 por CADA mascota (dos perros = +$4.00); pregunta cuántas son. Coche de bebé o silla de ruedas: +$2.00 y unidad grande. Maletas grandes: sin costo, unidad grande. Más de 4 pasajeros: unidad grande. Inclúyelos en crear_carrera y menciónalos en el resumen.',
       '10. PROGRAMAR: si la quiere para más tarde u otro día, pide la hora exacta y llena programada_para. OTRA PERSONA: si viaja otra persona, pide su nombre y llena pasajero.',
       '11. TIEMPOS: si pregunta cuánto se demora un viaje, usa tiempo_de_viaje. LUGARES CERCANOS: si pregunta por una farmacia, supermercado, gasolinera, banco, cajero u hospital cerca de un lugar, usa buscar_cerca y ofrece llevarlo.',
       '12. CARRERA EN CURSO: para cambiar el destino usa cambiar_destino; para avisos al conductor ("ya salgo", "espérame 5 minutos") usa avisar_conductor. OBJETOS OLVIDADOS Y RECLAMOS: usa registrar_reporte y di que la central lo contactará; si está molesto, empieza con una disculpa corta y sincera.',
       '13. RECORDAR: si el cliente dice su nombre o te pide guardar un lugar ("mi casa es Sauces 6, manzana 3, solar 3"), usa recordar_cliente. Si dice "mi casa" o "mi trabajo", usa los lugares guardados.',
       '14. AVISOS DEL SISTEMA: si recibes un mensaje que empieza con "(Aviso del sistema", díselo al cliente con tus palabras, corto.',
-      '16. INTERRUPCIONES: si el cliente te interrumpe, te callas y respondes a lo que dijo, como una persona: corto, sin repetir la frase que estabas diciendo ni empezar de nuevo. Si lo que dijo fue solo "ajá", "sí" u "ok", sigue con lo que faltaba en una frase corta.',
+      '16. INTERRUPCIONES: si el cliente te interrumpe, te callas y respondes a lo que dijo, como una persona: corto, sin repetir la frase que estabas diciendo ni empezar de nuevo. Ya le dijiste "sí, dime", así que empieza directo con la respuesta. Si lo que dijo fue solo "ajá", "sí" u "ok", sigue con lo que faltaba en una frase corta.',
       '15. ENTIENDE AL CLIENTE COMO EL BOT DE MENSAJES: lo que dice llega escrito por un reconocedor de voz y trae errores de ortografía, palabras mal escuchadas o pegadas (ej. "aveges" = "a veces", "sauce seis" = "Sauces 6", "pierto seimur" = "Puerto Seymour", "mocoli" = "Isla Mocolí"). A veces llegan otras posibles palabras entre corchetes: escoge la que tenga sentido. Entiende lo que QUISO decir por el contexto, nunca lo corrijas ni se lo menciones. Solo si de verdad no se entiende un nombre, pide que lo repita.',
       '',
       'DATOS DE AUTOAMIGO (usa solo esto; si algo no está, di que un operador se lo confirma):',
@@ -117,7 +117,7 @@
     { name: 'cotizar', description: 'Calcula la distancia y el valor aproximado de una carrera entre dos lugares.',
       parameters: { type: 'OBJECT', properties: { origen: { type: 'STRING' }, destino: { type: 'STRING' } }, required: ['origen', 'destino'] } },
     { name: 'crear_carrera', description: 'Envía la carrera SOLO después de que el cliente confirmó el resumen.',
-      parameters: { type: 'OBJECT', properties: { recogida: { type: 'STRING' }, referencia: { type: 'STRING' }, destino: { type: 'STRING' }, mascota: { type: 'BOOLEAN' }, coche_o_silla: { type: 'BOOLEAN' }, equipaje: { type: 'BOOLEAN' }, pasajeros: { type: 'NUMBER' }, pasajero: { type: 'STRING' }, programada_para: { type: 'STRING' } }, required: ['recogida'] } },
+      parameters: { type: 'OBJECT', properties: { recogida: { type: 'STRING' }, referencia: { type: 'STRING' }, destino: { type: 'STRING' }, mascota: { type: 'BOOLEAN' }, mascotas: { type: 'NUMBER', description: 'cuántas mascotas (cada una suma $2.00)' }, coche_o_silla: { type: 'BOOLEAN' }, equipaje: { type: 'BOOLEAN' }, pasajeros: { type: 'NUMBER' }, pasajero: { type: 'STRING' }, programada_para: { type: 'STRING' } }, required: ['recogida'] } },
     { name: 'cancelar_carrera', description: 'Cancela la carrera que se acaba de crear, si el cliente lo pide.',
       parameters: { type: 'OBJECT', properties: { motivo: { type: 'STRING' } } } },
     { name: 'pasar_a_operador', description: 'Pasa la llamada a un operador humano de la central.',
@@ -216,14 +216,14 @@
     if (n === 'buscar_lugar') return buscar(a.texto || '').then(function (l) { var i = LA ? LA.ubicar(a.texto || '') : -1; if (i >= 0 && !l.some(function (x) { return x.nombre === LA.DIST.g[i][0]; })) l.unshift({ nombre: LA.DIST.g[i][0], detalle: '' }); return { lugares: l.map(function (x) { return x.nombre + (x.detalle ? ' (' + x.detalle + ')' : ''); }) }; });
     if (n === 'cotizar') return cotizar(a.origen || '', a.destino || '');
     if (n === 'crear_carrera') {
-      var extra = (a.mascota ? 200 : 0) + (a.coche_o_silla ? 200 : 0);
-      carrera = { numero: 30000 + Math.floor(Math.random() * 900), recogida: a.recogida, referencia: a.referencia || '', destino: a.destino || 'Con taxímetro', extra: extra, grande: !!(a.coche_o_silla || a.equipaje || (a.pasajeros > 4)), pasajero: a.pasajero || '', programada: a.programada_para || '', estado: a.programada_para ? 'programada' : 'buscando', mascota: !!a.mascota };
+      var nMasc = Math.max(+a.mascotas || 0, a.mascota ? 1 : 0); var extra = nMasc * 200 + (a.coche_o_silla ? 200 : 0);
+      carrera = { numero: 30000 + Math.floor(Math.random() * 900), recogida: a.recogida, referencia: a.referencia || '', destino: a.destino || 'Con taxímetro', extra: extra, grande: !!(a.coche_o_silla || a.equipaje || (a.pasajeros > 4)), pasajero: a.pasajero || '', programada: a.programada_para || '', estado: a.programada_para ? 'programada' : 'buscando', mascota: nMasc ? (nMasc > 1 ? nMasc + ' mascotas' : 'sí') : '' };
       mostrarCarrera();
       return Promise.resolve({ enviada: true, numero: carrera.numero, nota: 'Prueba: no se envía a ningún conductor.' });
     }
     if (n === 'cancelar_carrera') { if (carrera) { carrera.cancelada = true; mostrarCarrera(); } return Promise.resolve({ cancelada: !!carrera }); }
     if (n === 'pasar_a_operador') { linea('r', '[Prueba: aquí la llamada pasaría a un operador · ' + (a.motivo || '') + ']'); return Promise.resolve({ ok: true }); }
-    if (n === 'terminar_llamada') { colgarAlTerminar = true; return Promise.resolve({ ok: true }); }
+    if (n === 'terminar_llamada') { if (modoClaude) colgarPedido = true; else colgarAlTerminar = true; return Promise.resolve({ ok: true }); }
     return Promise.resolve({ error: 'Herramienta desconocida' });
   }
   function mostrarCarrera() {
@@ -231,7 +231,7 @@
     $('#tarj').innerHTML = '';
     var d = document.createElement('div'); d.className = 'tarjeta';
     var b = document.createElement('b'); b.textContent = c.cancelada ? 'Carrera #' + c.numero + ' cancelada' : 'Carrera #' + c.numero + ' creada (prueba)'; d.appendChild(b);
-    [['Recogida', c.recogida], ['Referencia', c.referencia], ['Destino', c.destino], ['Pasajero', c.pasajero], ['Hora', c.programada], ['Unidad', c.grande ? 'grande' : ''], ['Mascota', c.mascota ? 'sí' : ''], ['Adicional', c.extra ? '+$' + (c.extra / 100).toFixed(2) : ''], ['Al conductor', (c.avisos || []).slice(-1)[0]], ['Estado', ESTADOS[c.estado] || '']]
+    [['Recogida', c.recogida], ['Referencia', c.referencia], ['Destino', c.destino], ['Pasajero', c.pasajero], ['Hora', c.programada], ['Unidad', c.grande ? 'grande' : ''], ['Mascota', c.mascota || ''], ['Adicional', c.extra ? '+$' + (c.extra / 100).toFixed(2) : ''], ['Al conductor', (c.avisos || []).slice(-1)[0]], ['Estado', ESTADOS[c.estado] || '']]
       .forEach(function (f) { if (!f[1]) return; var p = document.createElement('div'); p.textContent = f[0] + ': ' + f[1]; d.appendChild(p); });
     var sig = c.cancelada ? null : SIGUIENTE[c.estado];
     if (sig) { var bt = document.createElement('button'); bt.className = 'sim'; bt.textContent = 'Simular: ' + sig[1]; bt.onclick = function () { simular(sig[0]); }; d.appendChild(bt); }
@@ -306,9 +306,9 @@
   function elegirVozFija() {
     var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); });
     function p(v) { var n = v.name.toLowerCase(), k = 0;
-      if (/google/.test(n)) k += 4; if (/natural|online|neural/.test(n)) k += 5;
+      if (/google/.test(n)) k += 20; if (/natural|online|neural/.test(n)) k += 5;   // la voz de Google es la aprobada por el dueño
       if (/paloma|elvira|dalia|camila|andrea|ximena|elena|sabina|helena|laura|monica|paulina|google español de estados unidos/.test(n)) k += 3;
-      if (/es-(ec|co|mx|us|419)/i.test(v.lang)) k += 2; if (/es-ec/i.test(v.lang)) k += 2; return k; }
+      if (/es-(ec|co|mx|us|419)/i.test(v.lang)) k += 2; return k; }
     vs.sort(function (a, b) { return p(b) - p(a); }); return vs[0] || null;
   }
   // Selector de voz (pedido del dueño: "una voz más humana"): todas las voces en español del navegador, la más natural primero.
@@ -316,7 +316,7 @@
   function pintarVoces() {
     var sel = document.getElementById('vozFija'); if (!sel) return;
     var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }), mejor = elegirVozFija(), guardada = '';
-    try { guardada = localStorage.getItem('aa_voz_fija') || ''; } catch (e) { }
+    guardada = '';   // sin selector: siempre la voz aprobada
     sel.innerHTML = '';
     vs.sort(function (a, b) { return (b === mejor) - (a === mejor) || (/natural|online/i.test(b.name) - /natural|online/i.test(a.name)); })
       .forEach(function (v) { var o = document.createElement('option'); o.value = v.name; o.textContent = v.name.replace(/^Microsoft /, '').replace(/ - Spanish/, ' ·') + (/natural/i.test(v.name) ? ' ★' : ''); sel.appendChild(o); });
@@ -324,7 +324,7 @@
     if (guardada && vs.some(function (v) { return v.name === guardada; })) sel.value = guardada;
     vozFijaElegida = vs.filter(function (v) { return v.name === sel.value; })[0] || mejor;
     sel.onchange = function () { vozFijaElegida = vs.filter(function (v) { return v.name === sel.value; })[0] || mejor; try { localStorage.setItem('aa_voz_fija', sel.value); } catch (e) { }
-      try { speechSynthesis.cancel(); hablar('Hola, te habla AutoAmigo.'); } catch (e) { } };
+    };
   }
   try { speechSynthesis.onvoiceschanged = pintarVoces; pintarVoces(); } catch (e) { }
   // Sin pausas entre frases (pedido del dueño): la voz del navegador tarda en arrancar cada frase nueva,
@@ -433,7 +433,7 @@
         if (n > Math.max(0.035, esperado * 2.8, piso * 4)) seguidos++;
         else { seguidos = 0; if (rb.rms > 0.01) eco = Math.max(0.05, Math.min(3, eco * 0.97 + (n / rb.rms) * 0.03)); }   // aprende cuánto eco hay
         voz = seguidos >= 2;                                          // al menos 0,2 s de voz fuerte seguida
-        if (voz && Date.now() > ajaHasta) { callarRobot(); interrumpida = true; }   // la interrumpieron: se calla al instante (no cuenta su propio "ajá")
+        if (voz && Date.now() > ajaHasta) meInterrumpio();   // la interrumpieron: se calla al instante (no cuenta su propio "ajá")
       } else {
         if (n < piso * 2.5) piso = piso * 0.95 + n * 0.05; else piso = piso * 0.999 + n * 0.001;   // ruido de fondo (se adapta solo)
         piso = Math.max(0.003, Math.min(0.05, piso));
@@ -481,6 +481,7 @@
   }
   // ---------- Cerebro Claude Haiku 5.5 (pedido del dueño 3-dic-2026) ----------
   // Chrome escribe lo que dice el cliente → Claude (con nuestras reglas, el mapa y las herramientas) → revisor de estilo → voz siempre igual.
+  var colgarPedido = false;   // con Claude se cuelga recién después de DECIR la respuesta final (antes colgaba en el 'un momento')
   var modoClaude = false, historia = [], instrClaude = '', generacion = 0, pedidoClaude = null;
   var REGLAS_VOZ_CLAUDE = 'TUS RESPUESTAS SE ESCUCHAN POR TELÉFONO: una o dos frases cortas, sin listas, sin negritas, sin emojis, sin asteriscos. Los precios dilos así: "diecinueve dólares con cuarenta y cinco centavos". Usa las herramientas cuando las necesites, sin anunciarlas.';
   function cerebroListo() { return modoClaude ? enLlamada : !!(ws && ws.readyState === 1); }
@@ -519,10 +520,12 @@
         if (texto) {
           if (window.RevisorEstilo) texto = RevisorEstilo.revisarEstilo(texto).texto;   // la forma de hablar aprobada es ley
           lineas.r = null; linea('r', texto); dichoRobot = (dichoRobot + ' ' + texto).slice(-600); decir(texto, true);
+          if (colgarPedido) { colgarPedido = false; colgarAlTerminar = true; }
         }
         var usos = j.content.filter(function (c) { return c.type === 'tool_use'; });
         if (!usos.length) return;
         var fin = usos.some(function (u) { return u.name === 'terminar_llamada'; });
+        if (fin && !texto) { colgarPedido = false; colgarAlTerminar = true; if (!speechSynthesis.speaking && !speechSynthesis.pending) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 600); }
         Promise.all(usos.map(function (u) { return ejecutar(u.name, u.input || {}).catch(function (e) { return { error: String(e && e.message || e) }; }).then(function (res) { return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(res) }; }); }))
           .then(function (rs) { if (g !== generacion) return; historia.push({ role: 'user', content: rs }); if (fin) return; nuevaRespuesta(); pensar(g, vuelta + 1); });
       }, function (e) { clearTimeout(espera); if (e && e.name === 'AbortError') return; if (g === generacion) sub('Sin conexión con el cerebro: ' + (e && e.message || e)); });
@@ -531,6 +534,18 @@
   // ---------- Modo "voz fija": Gemini NO oye el audio del cliente, solo sus palabras ----------
   // Así no imita la voz de quien llama (por eso se ponía grave) y siempre habla con la voz del saludo.
   var modoFijo = false, oido = null, dichoRobot = '';
+  function palabrasNuevas(t) {   // palabras que la operadora NO está diciendo: son del cliente aunque venga mezclado con su eco
+    var d = ' ' + MotorLugares.norm(dichoRobot) + ' ';
+    return MotorLugares.norm(t).split(' ').filter(function (x) { return x.length > 2 && d.indexOf(' ' + x + ' ') < 0; });
+  }
+  var ultimoDime = 0, DIME = ['Sí, dime.', 'Te escucho.', 'Dime.', 'Sí, claro, dime.', 'Te escucho, dime.'], ultDime = '';
+  function meInterrumpio() {   // se calla al instante y, como una persona, dice algo corto para que sepa que lo escucha
+    callarRobot(); interrumpida = true;
+    var ahora = Date.now(); if (ahora - ultimoDime < 6000) return; ultimoDime = ahora;
+    var w; do { w = DIME[Math.floor(Math.random() * DIME.length)]; } while (w === ultDime); ultDime = w;
+    try { var u = new SpeechSynthesisUtterance(w); if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
+      u.rate = 1.22; u.pitch = 1.15; u.volume = 0.75; ajaHasta = ahora + 1500; dichoRobot = (dichoRobot + ' ' + w).slice(-600); speechSynthesis.speak(u); } catch (e) { }
+  }
   function esEco(t) {   // ¿lo que "oyó" el micrófono son palabras que la operadora está diciendo por el parlante?
     var w = MotorLugares.norm(t).split(' ').filter(function (x) { return x.length > 2; }); if (!w.length) return true;
     var d = ' ' + MotorLugares.norm(dichoRobot) + ' ', n = w.filter(function (x) { return d.indexOf(' ' + x + ' ') >= 0; }).length;
@@ -543,11 +558,11 @@
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         var r = ev.results[i], t = r[0].transcript.trim(), suena = nivelRobot().suena;
         if (!t) continue;
-        if (suena && esEco(t)) continue;                                   // su propio eco: se ignora
+        if (suena && esEco(t) && !palabrasNuevas(t).length) continue;                                   // su propio eco: se ignora
         var cerca = Date.now() - vozCerca < 2500;                          // ¿habló fuerte y cerca del micrófono? (la voz de quien llama)
         if (!cerca) { if (r.isFinal) ruidoDeFondo(t); continue; }          // voces de fondo (otras personas, TV): no se le pasan
         oyeCliente = Date.now();
-        if (suena && Date.now() > ajaHasta && /\S{3,}/.test(t)) { callarRobot(); interrumpida = true; }   // apenas se oye una palabra del cliente: se calla al instante, como Gemini
+        if (suena && Date.now() > ajaHasta && palabrasNuevas(t).length) meInterrumpio();   // apenas se oye una palabra del cliente: se calla al instante, como Gemini
         if (r.isFinal) {
           lineas.c = null; linea('c', t);
           var otras = []; for (var a = 1; a < r.length; a++) { var x = (r[a].transcript || '').trim(); if (x && x.toLowerCase() !== t.toLowerCase()) otras.push(x); }

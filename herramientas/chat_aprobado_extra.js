@@ -11,7 +11,7 @@
     'Formas de pago': 'por el momento solo efectivo; próximamente tarjeta de débito, crédito y transferencia (todavía NO se aceptan)',
     'Tarifa': 'taxímetro: arranque $0.50, $0.05 cada 100 metros ($0.50 por km), $0.05 cada 30 segundos de espera o tráfico detenido; carrera mínima $2.50',
     'Carreras a otras ciudades (Salinas, Playas, Machala, etc.)': 'sí se hacen, pero por ahora las coordina un operador: usa pasar_a_operador y di que un operador le escribirá por este mismo chat',
-    'Mascotas': 'sí, se suman $2.00 a la carrera',
+    'Mascotas': 'sí; se suman $2.00 por CADA mascota (ej. dos perros = $4.00)',
     'Equipaje grande (maletas)': 'sí, sin costo adicional; se envía una unidad grande',
     'Coche de bebé o silla de ruedas': 'sí, se suman $2.00 a la carrera y se envía una unidad grande',
     'Niños solos': 'no se llevan niños sin un adulto',

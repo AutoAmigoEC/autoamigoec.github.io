@@ -69,13 +69,14 @@ R("  function pararOido() {", r"""  // Dictado de Claude: lo parcial sirve para 
   function prepararDictado() {
     dict.onPartial(function (e) {
       var t = (e.text || '').trim(); if (!enLlamada || !t) return;
-      if (robotReciente() && esEco(t)) return;
+      var nuevas = palabrasNuevas(t).length;
+      if (robotReciente() && esEco(t) && !nuevas) return;
       oyeCliente = Date.now(); clearTimeout(envioT);
-      if (nivelRobot().suena && Date.now() > ajaHasta && /\S{3,}/.test(t)) { callarRobot(); interrumpida = true; }
+      if (nivelRobot().suena && Date.now() > ajaHasta && nuevas) meInterrumpio();
     });
     dict.onFinal(function (e) {
       var t = (e.text || '').trim(); if (!enLlamada || !t) return;
-      if (robotReciente() && esEco(t)) return;
+      if (robotReciente() && esEco(t) && !palabrasNuevas(t).length) return;
       acumulado += (acumulado ? ' ' : '') + t; clearTimeout(envioT); envioT = setTimeout(enviarAcumulado, 650);
     });
     dict.onState(function (e) { if (e.state === 'idle' && enLlamada && e.reason && e.reason !== 'stopped') sub('El micrófono se detuvo (' + e.reason + '). Cuelga y vuelve a llamar.'); });
@@ -102,9 +103,10 @@ s = s[:i] + r"""    pedidoClaude = new AbortController();
         if (g !== generacion || !enLlamada) return;
         var texto = String(res.text || '').trim();
         historia.push({ role: 'assistant', content: texto || '…' });
-        if (!texto) return;
+        if (!texto) { if (colgarPedido) { colgarPedido = false; colgar('La operadora terminó la llamada.'); } return; }
         if (window.RevisorEstilo) texto = RevisorEstilo.revisarEstilo(texto).texto;   // la forma de hablar aprobada es ley
         lineas.r = null; linea('r', texto); dichoRobot = (dichoRobot + ' ' + texto).slice(-600); nuevaRespuesta(); decir(texto, true);
+        if (colgarPedido) { colgarPedido = false; colgarAlTerminar = true; }
         if (res.modelApplied === undefined && m) $('#nota').textContent = 'Contestó el nivel ' + res.modelTierApplied + ' (el modelo elegido no estaba disponible).';
       }, function (e) {
         clearTimeout(espera);

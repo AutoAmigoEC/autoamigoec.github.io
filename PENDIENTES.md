@@ -10,7 +10,7 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 
 ## Del chat de pedidos (30-nov-2026)
 - [ ] **Carreras que necesitan unidad grande** (equipaje grande, coche de bebé o silla de ruedas, más de 4 pasajeros): que solo le lleguen a conductores con carro grande, con una etiqueta grande para el conductor ("EQUIPAJE", "SILLA/COCHE") y la nota en la referencia. Necesita: registrar el tamaño del carro de cada conductor (panel) y filtrar en el despacho. Ojo: la app del conductor está protegida por el revisador (solo lo que el dueño apruebe).
-- [ ] **Adicionales**: mascota +$2.00; coche de bebé o silla de ruedas +$2.00; maletas $0. (Se tomó como $2.00 por cada cosa: mascota y silla juntas = $4.00. Confirmar con el dueño.) Llevarlo al cobro real del taxímetro.
+- [ ] **Adicionales**: mascota +$2.00; coche de bebé o silla de ruedas +$2.00; maletas $0. (Confirmado por el dueño 3-dic: $2.00 por CADA mascota, ej. dos perros = $4.00.) Llevarlo al cobro real del taxímetro.
 - [ ] **Factura electrónica**: crearla nosotros (el dueño lo pidió). Investigar la opción gratis del SRI y lo que se necesita (RUC, firma electrónica). Por ahora la gestiona un operador.
 - [ ] **Trabajar como conductor**: por ahora con un operador; más adelante lo hará el bot (registro y requisitos).
 - [ ] **Carreras a otras ciudades**: por ahora con un operador; más adelante el bot las cotiza y crea.
