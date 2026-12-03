@@ -40,7 +40,7 @@
     <button class="b colgar" id="colgar" hidden aria-label="Colgar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 0 1 0 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9z"/></svg></button>
   </div>
   <label class="voz">Voz de la operadora: <select id="voz"></select></label>
-  <label class="voz">Modo: <select id="modo"><option value="fija">Voz fija (no se pone grave)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
+  <label class="voz">Modo: <select id="modo"><option value="igual">Voz siempre igual (voz del navegador)</option><option value="fija">Voz de Gemini (cambia de tono)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
 </div>
 <audio id="audio" playsinline autoplay></audio>
@@ -97,7 +97,7 @@
       '12. CARRERA EN CURSO: para cambiar el destino usa cambiar_destino; para avisos al conductor ("ya salgo", "espérame 5 minutos") usa avisar_conductor. OBJETOS OLVIDADOS Y RECLAMOS: usa registrar_reporte y di que la central lo contactará; si está molesto, empieza con una disculpa corta y sincera.',
       '13. RECORDAR: si el cliente dice su nombre o te pide guardar un lugar ("mi casa es Sauces 6, manzana 3, solar 3"), usa recordar_cliente. Si dice "mi casa" o "mi trabajo", usa los lugares guardados.',
       '14. AVISOS DEL SISTEMA: si recibes un mensaje que empieza con "(Aviso del sistema", díselo al cliente con tus palabras, corto.',
-      '15. Lo que dice el cliente llega por voz y puede tener palabras mal escuchadas: interprétalo con sentido común (ej. "sauce seis" = Sauces 6). Si un nombre no se entiende, pide que lo repita.',
+      '15. ENTIENDE AL CLIENTE COMO EL BOT DE MENSAJES: lo que dice llega escrito por un reconocedor de voz y trae errores de ortografía, palabras mal escuchadas o pegadas (ej. "aveges" = "a veces", "sauce seis" = "Sauces 6", "pierto seimur" = "Puerto Seymour", "mocoli" = "Isla Mocolí"). A veces llegan otras posibles palabras entre corchetes: escoge la que tenga sentido. Entiende lo que QUISO decir por el contexto, nunca lo corrijas ni se lo menciones. Solo si de verdad no se entiende un nombre, pide que lo repita.',
       '',
       'DATOS DE AUTOAMIGO (usa solo esto; si algo no está, di que un operador se lo confirma):',
       Object.keys(EMPRESA).map(function (k) { return '- ' + k + ': ' + EMPRESA[k]; }).join('\n'),
@@ -295,14 +295,41 @@
     }
     res.sort(function (a, b) { return a - b; }); return res.length ? res[res.length >> 1] : 0;
   }
-  function callarRobot() { fuentes.forEach(function (s) { try { s.stop(); } catch (e) { } }); fuentes = []; proximo = 0; tramos = []; }
+  function callarRobot() { fuentes.forEach(function (s) { try { s.stop(); } catch (e) { } }); fuentes = []; proximo = 0; tramos = []; porDecir = ''; try { if (vozNav) speechSynthesis.cancel(); } catch (e) { } }
+  // ---------- Voz siempre igual (pedido del dueño): la operadora habla con una voz fija del navegador, gratis ----------
+  // Gemini piensa y escribe; aquí se dice cada frase con la MISMA voz, el mismo tono y la misma velocidad, siempre.
+  var vozNav = false, porDecir = '', vozFijaElegida = null;
+  function elegirVozFija() {
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); });
+    function p(v) { var n = v.name.toLowerCase(), k = 0;
+      if (/google/.test(n)) k += 4; if (/natural|online|neural/.test(n)) k += 5;
+      if (/paloma|elvira|dalia|camila|andrea|ximena|elena|sabina|helena|laura|monica|paulina|google español de estados unidos/.test(n)) k += 3;
+      if (/es-(ec|co|mx|us|419)/i.test(v.lang)) k += 2; return k; }
+    vs.sort(function (a, b) { return p(b) - p(a); }); return vs[0] || null;
+  }
+  try { speechSynthesis.onvoiceschanged = function () { vozFijaElegida = elegirVozFija(); }; vozFijaElegida = elegirVozFija(); } catch (e) { }
+  function decir(txt, fin) {
+    porDecir += txt;
+    var m; while ((m = porDecir.match(/^[\s\S]*?[.!?](?=\s|$)/))) { hablar(m[0]); porDecir = porDecir.slice(m[0].length); }
+    if (fin && porDecir.trim()) { hablar(porDecir); porDecir = ''; }
+  }
+  function hablar(t) {
+    t = String(t).replace(/\s+/g, ' ').trim(); if (!t) return;
+    var u = new SpeechSynthesisUtterance(t);
+    if (!vozFijaElegida) vozFijaElegida = elegirVozFija();
+    if (vozFijaElegida) { u.voice = vozFijaElegida; u.lang = vozFijaElegida.lang; } else u.lang = 'es-US';
+    u.rate = 1.08; u.pitch = 1.15; u.volume = 1;
+    u.onend = function () { if (!speechSynthesis.speaking && !speechSynthesis.pending) { orbe(0, false); if (colgarAlTerminar) setTimeout(function () { colgar('La operadora terminó la llamada.'); }, 400); } };
+    orbe(0.08, false); speechSynthesis.speak(u);
+  }
   // ¿Cuánto está sonando la operadora AHORA por los parlantes? (para no confundir su eco con la voz del cliente)
   var tramos = [];
   function nivelRobot() {
     if (!ctx) return { suena: false, rms: 0 };
     var t = ctx.currentTime, ult = tramos.length ? tramos[tramos.length - 1].fin : 0, rms = 0;
     for (var i = tramos.length - 1; i >= 0; i--) { var x = tramos[i]; if (x.ini <= t + 0.05 && x.fin >= t - 0.25) { rms = Math.max(rms, x.rms); } if (x.fin < t - 1) break; }
-    return { suena: fuentes.length > 0 || t < ult + 0.45, rms: rms };
+    var nav = vozNav && (speechSynthesis.speaking || speechSynthesis.pending);
+    return { suena: nav || fuentes.length > 0 || t < ult + 0.45, rms: nav ? Math.max(rms, 0.06) : rms };
   }
   function orbe(nivel, cliente) { var o = $('#orbe'); o.classList.toggle('cli', !!cliente); o.style.setProperty('--s', (1 + Math.min(0.35, nivel * 3)).toFixed(3)); }
 
@@ -311,7 +338,9 @@
     if (enLlamada) return;
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
     vozCerca = 0; fondo = []; avisoRuido = 0;
-    modoFijo = $('#modo').value === 'fija' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); dichoRobot = '';
+    var md = $('#modo').value, haySR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    modoFijo = (md === 'fija' || md === 'igual') && haySR; vozNav = md === 'igual' && haySR && 'speechSynthesis' in window; porDecir = ''; dichoRobot = '';
+    try { if (vozNav) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } } catch (e) { }   // desbloquea la voz con el toque de Llamar
     enLlamada = true; colgarAlTerminar = false; carrera = null; turnos = 0; $('#tarj').innerHTML = ''; $('#texto').innerHTML = '';
     $('#llamar').hidden = true; $('#colgar').hidden = false; sub('Llamando…');
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { }   // iPhone: suena aunque esté en silencio
@@ -322,7 +351,7 @@
     var llave = fetch(SRV + '/voz/token', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j.token) throw new Error(j.error || 'sin llave'); return j; });
     Promise.all([estilo, mic, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))), llave]).then(function (r) {
       micStream = r[1]; tonosSaludo = [];
-      try { afina = new AudioWorkletNode(ctx, 'afina'); afina.connect(salida || ctx.destination); } catch (e) { afina = null; }
+      afina = null;   // afinador apagado (al dueño no le gustó: sonaba con picos)
       ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(r[3].token));
       ws.onopen = function () {
         ws.send(JSON.stringify({ setup: {
@@ -383,10 +412,10 @@
     var sc = m.serverContent;
     if (sc) {
       if (sc.interrupted) callarRobot();
-      if (sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && /audio/.test(p.inlineData.mimeType || '')) reproducir(deB64(p.inlineData.data)); });
-      if (sc.outputTranscription && sc.outputTranscription.text) { linea('r', sc.outputTranscription.text, true); dichoRobot = (dichoRobot + ' ' + sc.outputTranscription.text).slice(-600); }
+      if (!vozNav && sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && /audio/.test(p.inlineData.mimeType || '')) reproducir(deB64(p.inlineData.data)); });
+      if (sc.outputTranscription && sc.outputTranscription.text) { linea('r', sc.outputTranscription.text, true); dichoRobot = (dichoRobot + ' ' + sc.outputTranscription.text).slice(-600); if (vozNav) decir(sc.outputTranscription.text, false); }
       if (sc.inputTranscription && sc.inputTranscription.text) linea('c', sc.inputTranscription.text, true);
-      if (sc.turnComplete) { lineas.r = null; lineas.c = null; turnos++;
+      if (sc.turnComplete) { if (vozNav) decir('', true); lineas.r = null; lineas.c = null; turnos++;
         if (turnos % 2 === 0 && ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Nota interna, no la menciones ni respondas: sigue con tu voz aguda, alegre y con energía, igual que al saludar.)' }] }], turnComplete: false } }));
       }
     }
@@ -409,7 +438,7 @@
   }
   function empezarOido() {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    oido = new SR(); oido.lang = 'es-EC'; oido.continuous = true; oido.interimResults = true;
+    oido = new SR(); oido.lang = 'es-EC'; oido.continuous = true; oido.interimResults = true; oido.maxAlternatives = 3;
     oido.onresult = function (ev) {
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         var r = ev.results[i], t = r[0].transcript.trim(), suena = nivelRobot().suena;
@@ -420,7 +449,8 @@
         if (suena && t.split(' ').length >= 2) callarRobot();               // el cliente la interrumpe: se calla
         if (r.isFinal) {
           lineas.c = null; linea('c', t);
-          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } }));
+          var otras = []; for (var a = 1; a < r.length; a++) { var x = (r[a].transcript || '').trim(); if (x && x.toLowerCase() !== t.toLowerCase()) otras.push(x); }
+          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t + (otras.length ? ' [también pudo decir: ' + otras.join(' | ') + ']' : '') }] }], turnComplete: true } }));
           dichoRobot = '';
         }
       }
@@ -440,7 +470,7 @@
     }
   }
   function pararOido() { var o = oido; oido = null; if (o) try { o.onend = null; o.abort(); } catch (e) { } }
-  var selModo = $('#modo'); try { selModo.value = localStorage.getItem('aa_modo') || 'fija'; } catch (e) { }
+  var selModo = $('#modo'); try { var mg = localStorage.getItem('aa_modo'); selModo.value = mg === 'natural' || mg === 'fija' ? mg : 'igual'; if (!selModo.value) selModo.value = 'igual'; } catch (e) { }
   selModo.onchange = function () { try { localStorage.setItem('aa_modo', selModo.value); } catch (e) { } };
 
   function terminar() {
