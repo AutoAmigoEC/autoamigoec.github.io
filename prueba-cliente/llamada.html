@@ -49,7 +49,7 @@
  * Las reglas de forma de hablar salen de robot/estilo-aprobado.md (la misma ley del chat). */
 (function () {
   var $ = function (q) { return document.querySelector(q); };
-  var salida = null, SRV = '', ws = null, ctx = null, micNodo = null, micStream = null, fuentes = [], proximo = 0, t0 = 0, reloj = null, enLlamada = false, colgarAlTerminar = false;
+  var turnos = 0, salida = null, SRV = '', ws = null, ctx = null, micNodo = null, micStream = null, fuentes = [], proximo = 0, t0 = 0, reloj = null, enLlamada = false, colgarAlTerminar = false;
   var EMPRESA = {
     'Servicio': 'unidades de transporte en Guayaquil, Samborondón, Daule (La Aurora), Durán y vía a la costa',
     'Horario': 'atendemos las 24 horas, todos los días',
@@ -72,7 +72,7 @@
     return [
       'Eres la operadora telefónica virtual de AutoAmigo, empresa de unidades de transporte (taxis) de Guayaquil, Ecuador. Atiendes LLAMADAS TELEFÓNICAS en vivo: el cliente te ESCUCHA.',
       'Habla en español de Ecuador, con voz cálida, natural y segura, como una operadora con experiencia.',
-      'VOZ: mantén SIEMPRE el mismo tono, la misma altura y la misma energía de principio a fin: amable y profesional. No pongas la voz más grave, dramática, susurrada ni emocionada; no actúes ni cambies de personaje.',
+      'VOZ (muy importante, pedido del dueño): tu voz es AGUDA, ALEGRE, LUMINOSA y con energía, como cuando saludas al contestar. Mantén EXACTAMENTE esa voz en TODA la llamada, desde la primera hasta la última palabra. Nunca bajes el tono, nunca pongas la voz grave, seria, cansada, ronca, dramática ni susurrada, aunque la conversación sea larga o el cliente esté serio. Si notas que tu voz baja, vuelve de inmediato a la voz aguda y alegre del saludo.',
       'RITMO: habla fluido y un poco rápido, como una operadora con experiencia que atiende muchas llamadas: sin pausas largas, sin alargar las palabras, sin repetir lo que ya dijiste. Frases cortas (una o dos), nunca discursos.',
       'Conversa como una persona real: cuando el cliente te da un dato o te interrumpe, reacciona primero con una expresión corta y natural ("mm", "ya", "sí", "ajá", "claro", "perfecto"), dicha rápido y con el mismo tono, y luego sigue; varíalas y no las uses en cada frase. Si te interrumpe, cállate y escúchalo.',
       'Atiende SOLO a la persona que te llama. Si oyes voces de fondo, otras conversaciones, la televisión o ruido que no van dirigidos a ti, ignóralos por completo y sigue con el cliente. Si no estás segura de que te hablaban a ti, no respondas a eso.',
@@ -319,7 +319,9 @@
       if (sc.modelTurn && sc.modelTurn.parts) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && /audio/.test(p.inlineData.mimeType || '')) reproducir(deB64(p.inlineData.data)); });
       if (sc.outputTranscription && sc.outputTranscription.text) linea('r', sc.outputTranscription.text, true);
       if (sc.inputTranscription && sc.inputTranscription.text) linea('c', sc.inputTranscription.text, true);
-      if (sc.turnComplete) { lineas.r = null; lineas.c = null; }
+      if (sc.turnComplete) { lineas.r = null; lineas.c = null; turnos++;
+        if (turnos % 2 === 0 && ws && ws.readyState === 1) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(Nota interna, no la menciones ni respondas: sigue con tu voz aguda, alegre y con energía, igual que al saludar.)' }] }], turnComplete: false } }));
+      }
     }
     if (m.toolCall && m.toolCall.functionCalls) {
       Promise.all(m.toolCall.functionCalls.map(function (fc) {
