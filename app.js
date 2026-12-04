@@ -1126,7 +1126,11 @@
     var vb = [c.lng - 0.4, c.lat + 0.4, c.lng + 0.4, c.lat - 0.4].join(',');
     var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=es' +
       '&countrycodes=' + encodeURIComponent(AJ.pais) + '&viewbox=' + vb + '&q=' + encodeURIComponent(q);
-    fetch(url).then(function (r) { return r.json(); }).then(function (res) {
+    // Sugerencias: primero NUESTRO paquete de lugares (gratis, sin límite, zona por límites reales); si no encuentra, el buscador público
+    var propio = (window.BuscadorPropio && AJ.pais === 'ec') ? BuscadorPropio.buscar(q, { lat: c.lat, lng: c.lng }, 6, 'mapas/paquetes/ec/').then(function (l) {
+      return l.map(function (x) { return { display_name: x.nombre + ', ' + (x.completo || x.detalle || 'Ecuador'), lat: x.lat, lon: x.lng }; });
+    }, function () { return []; }) : Promise.resolve([]);
+    propio.then(function (l) { return l.length ? l : fetch(url).then(function (r) { return r.json(); }); }).then(function (res) {
       if (!res.length) {
         caja.innerHTML = '<button type="button" disabled>Sin resultados. Usa "Marcar en mapa".</button>';
         return;

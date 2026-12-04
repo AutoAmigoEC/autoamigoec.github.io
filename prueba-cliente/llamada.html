@@ -224,7 +224,8 @@
       var nMasc = Math.max(+a.mascotas || 0, a.mascota ? 1 : 0); var extra = nMasc * 200 + (a.coche_o_silla ? 200 : 0);
       carrera = { numero: 30000 + Math.floor(Math.random() * 900), recogida: a.recogida, referencia: a.referencia || '', destino: a.destino || 'Con taxímetro', extra: extra, grande: !!(a.coche_o_silla || a.equipaje || (a.pasajeros > 4)), pasajero: a.pasajero || '', programada: a.programada_para || '', estado: a.programada_para ? 'programada' : 'buscando', mascota: nMasc ? (nMasc > 1 ? nMasc + ' mascotas' : 'sí') : '' };
       mostrarCarrera();
-      return Promise.resolve({ enviada: true, numero: carrera.numero, nota: 'Prueba: no se envía a ningún conductor.' });
+      if (modoClaude) colgarPedido = true; else colgarAlTerminar = true;   // pedido del dueño: subida la carrera, se despide y cuelga sola
+      return Promise.resolve({ enviada: true, numero: carrera.numero, nota: 'La carrera ya se subió. Di la confirmación y la despedida en ESTA misma respuesta, sin preguntar nada más: la llamada se cuelga sola al terminar de hablar.' });
     }
     if (n === 'cancelar_carrera') { if (carrera) { carrera.cancelada = true; mostrarCarrera(); } return Promise.resolve({ cancelada: !!carrera }); }
     if (n === 'pasar_a_operador') { linea('r', '[Prueba: aquí la llamada pasaría a un operador · ' + (a.motivo || '') + ']'); return Promise.resolve({ ok: true }); }

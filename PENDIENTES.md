@@ -35,5 +35,5 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 
 ## Mapa de lugares (3-dic-2026)
 - [x] El paquete de lugares ahora pone la zona y el cantón por LÍMITES reales de OpenStreetMap (antes "el más cercano": 4.800 lugares de Guayaquil en el sector equivocado, ej. Plaza Lagos en La Aurora). Lo aproximado va con "~" y se dice "cerca de".
-- [x] (3-dic, en las PRUEBAS: inicio-nuevo, app.html del cliente y prueba del panel; la app del conductor no tiene buscador) Pasar la BÚSQUEDA de lugares a nuestro paquete. [ ] Falta publicarlo a las apps reales cuando el dueño diga "publica".
+- [x] (3-dic, en las PRUEBAS: inicio-nuevo, app.html del cliente y prueba del panel; la app del conductor no tiene buscador) Pasar la BÚSQUEDA de lugares a nuestro paquete. [x] Publicado en el PANEL real (3-dic, el dueño lo vio en la prueba y dijo "publica"). [ ] Falta la app cliente real (cuando el dueño diga "publica").
 - [ ] El servidor de revisión de turnos (Cloudflare) tiene una copia vieja del chat de prueba: no se actualiza; el chat real usará su propio servidor (`robot/worker-chat-prueba.js`, ya corregido).
