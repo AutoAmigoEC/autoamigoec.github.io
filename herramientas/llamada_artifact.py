@@ -65,6 +65,7 @@ R("    enLlamada = false; clearInterval(reloj); callarRobot(); pararOido();", " 
 
 R("  function pararOido() {", r"""  // Dictado de Claude: lo parcial sirve para callar a la operadora al instante; lo final se junta y se manda al cerebro
   var acumulado = '', envioT = null, finHabla = 0;
+  function reiniciarOidoArtefacto() { acumulado = ''; clearTimeout(envioT); envioT = null; finHabla = 0; }
   function robotReciente() { return nivelRobot().suena || Date.now() - finHabla < 2500; }
   function prepararDictado() {
     dict.onPartial(function (e) {

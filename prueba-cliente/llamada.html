@@ -381,6 +381,10 @@
     if (!SRV) { sub('Falta conectar el servidor de voz (la clave de Gemini en Cloudflare).'); return; }
     vozCerca = 0; fondo = []; avisoRuido = 0;
     var md = $('#modo').value, haySR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    // Todo desde cero en cada llamada
+    interrumpida = false; colgarPedido = false; colgarAlTerminar = false; porDecir = ''; primeraDicha = false; textoCompleto = false;
+    ultimoDime = 0; ultEsperaT = 0; oyeCliente = 0; ajaHasta = 0; vozCerca = 0; inicioHabla = 0; ultimaVoz = 0; ultimoAja = 0; fondo = []; avisoRuido = 0;
+    if (typeof reiniciarOidoArtefacto === 'function') reiniciarOidoArtefacto();
     modoClaude = md === 'claude' && haySR; if (modoClaude) md = 'igual'; historia = []; generacion++;
     modoFijo = (md === 'fija' || md === 'igual') && haySR; vozNav = md === 'igual' && haySR && 'speechSynthesis' in window && !!(vozFijaElegida || elegirVozFija()); porDecir = ''; dichoRobot = '';   // si el navegador no tiene voz en español, habla Gemini
     if (modoClaude) vozNav = true;   // con Claude siempre habla la voz del navegador
@@ -542,6 +546,8 @@
   var modoFijo = false, oido = null, dichoRobot = '';
   var CORTAS = { no: 1, si: 1, ya: 1, ok: 1, oye: 1, ey: 1, eh: 1, aja: 1, ah: 1, mm: 1 };   // "no", "sí", "ya"… también la interrumpen
   function palabrasNuevas(t) {   // palabras que la operadora NO está diciendo: son del cliente aunque venga mezclado con su eco
+    var todas = MotorLugares.norm(t).split(' ').filter(Boolean);
+    if (todas.length && todas.length <= 2 && todas.every(function (x) { return CORTAS[x]; })) return todas;   // un "sí" o "no" suelto es del cliente aunque ella haya dicho "responde sí"
     var d = ' ' + MotorLugares.norm(dichoRobot) + ' ';
     return MotorLugares.norm(t).split(' ').filter(function (x) { return (x.length > 2 || CORTAS[x]) && d.indexOf(' ' + x + ' ') < 0; });
   }
@@ -558,7 +564,7 @@
     } catch (e) { }
   }
   function esEco(t) {   // ¿lo que "oyó" el micrófono son palabras que la operadora está diciendo por el parlante?
-    var w = MotorLugares.norm(t).split(' ').filter(function (x) { return x.length > 2; }); if (!w.length) return true;
+    var w = MotorLugares.norm(t).split(' ').filter(function (x) { return x.length > 2; }); if (!w.length) return false;   // "sí", "no", "ya": respuestas del cliente, nunca eco
     var d = ' ' + MotorLugares.norm(dichoRobot) + ' ', n = w.filter(function (x) { return d.indexOf(' ' + x + ' ') >= 0; }).length;
     return n / w.length >= 0.6;
   }
@@ -620,7 +626,9 @@
   selModo.onchange = function () { try { localStorage.setItem('aa_modo', selModo.value); } catch (e) { } };
 
   function terminar() {
-    enLlamada = false; clearInterval(reloj); callarRobot(); pararOido(); generacion++; try { if (pedidoClaude) pedidoClaude.abort(); } catch (e) { }
+    enLlamada = false; clearInterval(reloj); callarRobot(); pararOido(); try { speechSynthesis.cancel(); } catch (e) { }
+    try { if (ctx && ctx.close) ctx.close(); } catch (e) { } ctx = null; fuentes = []; tramos = []; proximo = 0; generacion++;   // se cierra el audio de esta llamada (antes quedaban abiertos y la compu se iba poniendo lenta)
+    try { if (pedidoClaude) pedidoClaude.abort(); } catch (e) { }
     try { if (micNodo) micNodo.disconnect(); } catch (e) { } try { if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
     try { if (ws) ws.close(); } catch (e) { } ws = null;
     $('#llamar').hidden = false; $('#colgar').hidden = true; orbe(0, false);
