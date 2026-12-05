@@ -22,7 +22,7 @@
 
   // ---------- Hora de una carrera programada (la IA la da en formato fijo, hora de Ecuador) ----------
   var RESr = HERRAMIENTAS.filter(function(h){ return h.name === 'mostrar_resumen'; })[0], resReal = RESr.execute;
-  RESr.inputSchema.properties.programada_iso = { type: 'string', description: 'Solo si es programada: la misma fecha y hora en formato AAAA-MM-DDTHH:MM (hora de Ecuador). Hoy es ' + new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 16) + '.' };
+  RESr.inputSchema.properties.programada_iso = { type: 'string', description: 'Solo si es programada: la misma fecha y hora en formato AAAA-MM-DDTHH:MM (hora de Ecuador; la fecha de hoy está en HOY ES).' };
   RESr.execute = function(i){ var r = resReal(i); if (S.pendiente) S.pendiente.programadaIso = String(i.programada_iso || ''); return r; };
 
   // ---------- Crear la carrera DE VERDAD (la ve el panel y les suena a los conductores) ----------

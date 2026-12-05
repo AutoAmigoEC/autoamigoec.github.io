@@ -80,8 +80,11 @@ R("  try { iaLista = window.claude.use('sample').then(function(x){ sample = x; }
     if (typeof entrada === 'string') {
       var corte = entrada.lastIndexOf('\nCONVERSACIÓN HASTA AHORA:');
       if (corte > 0) {
-        var din = /^(DATOS: |HOY ES |LO QUE SABEMOS DEL CLIENTE|EL CLIENTE YA DIO)/, cab = entrada.slice(0, corte).split('\n');
-        sistema = [{ type: 'text', text: sistema + '\n\n' + cab.filter(function(l){ return !din.test(l); }).join('\n'), cache_control: { type: 'ephemeral' } }];
+        var din = /^(DATOS: |HOY ES |LO QUE SABEMOS DEL CLIENTE|EL CLIENTE YA DIO|EJEMPLOS DE REFERENCIA)/, cab = entrada.slice(0, corte).split('\n');
+        // igual para TODOS los clientes (así el caché sirve entre conversaciones): los ejemplos de referencia de cada cliente van en la parte que cambia
+        var fijo = cab.filter(function(l){ return !din.test(l); }).join('\n');
+        if (S.ej && S.ej[0]) fijo = fijo.split('"' + S.ej[0] + '"').join('"casa blanca"').split('"' + S.ej[1] + '"').join('"garita 2 de la urbanización"');
+        sistema = [{ type: 'text', text: sistema + '\n\n' + fijo, cache_control: { type: 'ephemeral' } }];
         msgs[0].content = cab.filter(function(l){ return din.test(l); }).join('\n') + '\n' + entrada.slice(corte);
       }
     }
