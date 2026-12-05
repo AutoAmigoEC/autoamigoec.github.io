@@ -15,7 +15,7 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [ ] **Trabajar como conductor**: por ahora con un operador; más adelante lo hará el bot (registro y requisitos).
 - [ ] **Carreras a otras ciudades**: por ahora con un operador; más adelante el bot las cotiza y crea.
 - [ ] Al publicar el chat: Gemini debe usar EXACTAMENTE lo mismo que la prueba con Claude (pedido del dueño 30-nov): las mismas instrucciones aprobadas + nivel 2, el mismo revisor de estilo (`robot/revisor-estilo.js`) con su reescritura automática, y guardar como ejemplo para entrenar SOLO lo que cumple todas las reglas. La forma más segura: que la página del chat publicada use el mismo código de la prueba y el servidor solo haga de puente con Gemini (con límites por chat para que nadie lo use para otra cosa).
-- [ ] Al publicar el chat: pasar al servidor (`robot/worker-chat-prueba.js`) todo lo del robot aprobado + nivel 2 que hoy está en la prueba con Claude (`herramientas/chat_aprobado.py` y `herramientas/chat_aprobado_extra.js`).
+- [x] El chat ya está publicado con Claude en `pedir/` (servidor `robot/worker-bot.js`). La prueba vieja con Gemini se retiró el 5-dic-2026 (pedido del dueño); `prueba-cliente/chat.html` queda solo como base para armar el bot.
 
 ## Nuestra propia inteligencia (regla 1g, 30-nov-2026)
 - [ ] Al publicar el bot: guardar cada conversación y cada respuesta de Gemini como ejemplo (con el consentimiento del cliente; revisar con abogado por la LOPDP).
