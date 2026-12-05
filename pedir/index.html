@@ -310,9 +310,11 @@
     var ultimo = S.msgs[S.msgs.length - 1];
     if (S.pendiente && ultimo && ultimo.de === 'cliente' && !ultimo.ubi && esSi(ultimo.texto)) {
       try {
-        HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0].execute({});
-        S.msgs.push({ de: 'robot', texto: mensajeCreada(), t: Date.now() });
-        pintarChat(); return;
+        var envio = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0].execute({});
+        S.pensando = true; pintarChat();
+        Promise.resolve(envio).then(function(){ S.pensando = false; S.msgs.push({ de: 'robot', texto: mensajeCreada(), t: Date.now() }); pintarChat(); },
+          function(){ S.pensando = false; S.msgs.push({ de: 'robot', texto: 'No pudimos enviar tu carrera en este momento. Responde *Sí* de nuevo en un momento para intentarlo otra vez.', t: Date.now() }); pintarChat(); });
+        return;
       } catch (e) { /* si no se pudo, sigue con la IA */ }
     }
     if (respuestaCorta()) return;

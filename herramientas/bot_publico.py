@@ -123,6 +123,15 @@ R("""      'El cliente YA tiene la carrera #' + act.numero + ' en estado: ' + ({
 R("'OTROS: si ya tiene una carrera activa, no crees otra, dile en qué estado va. Puede cancelarla con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.",
   "'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: \"¿La nueva carrera es para ti o para otra persona?\". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa \"cantidad\" en mostrar_resumen (máximo 10) y dilo en el resumen. Si pide MÁS de 10 unidades a la misma dirección, dile \"Por este chat podemos solicitar hasta 10 unidades a la misma dirección en cada pedido\" y pásalo a un operador con pasar_a_operador (el operador le escribirá por este mismo chat). Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: \"#1038 Isla Mocolí → UEES\"), y usa \"numero\" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.")
 
+# El "sí" directo: esperar a que el sistema confirme antes de decir "ya fue enviada" (si falla, no se le miente al cliente)
+R("""        HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0].execute({});
+        S.msgs.push({ de: 'robot', texto: mensajeCreada(), t: Date.now() });
+        pintarChat(); return;""", """        var envio = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0].execute({});
+        S.pensando = true; pintarChat();
+        Promise.resolve(envio).then(function(){ S.pensando = false; S.msgs.push({ de: 'robot', texto: mensajeCreada(), t: Date.now() }); pintarChat(); },
+          function(){ S.pensando = false; S.msgs.push({ de: 'robot', texto: 'No pudimos enviar tu carrera en este momento. Responde *Sí* de nuevo en un momento para intentarlo otra vez.', t: Date.now() }); pintarChat(); });
+        return;""")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
