@@ -107,6 +107,17 @@ R("'Hola, necesito un taxi'", "'Hola, necesito una unidad'")   # nunca "taxi" (f
 R("function archivo(letra){ if (!cacheL[letra]) cacheL[letra] = fetch('lugares/' + letra + '.json')", "function archivo(letra){ if (!cacheL[letra]) cacheL[letra] = fetch('../mapas/paquetes/ec/' + letra + '.json')")
 R("var q = pl[k++], letra = MotorLugares.clave(q, 1);", "var q = pl[k++], letra = MotorLugares.clave(q, 2);")
 
+# ---------- Varias carreras a la vez (pedido del dueño 5-dic-2026) ----------
+# Un cliente puede pedir otra carrera aunque ya tenga una en curso (para él, para otra persona o varias unidades para un grupo).
+R("        if (carreraActiva()) throw new Error('El cliente ya tiene una carrera activa.');\n", "")
+R("        if (carreraActiva()) throw new Error('El cliente ya tiene una carrera activa; no se creó otra.');\n", "")
+R("    if (S.recienCreada || carreraActiva() || S.pendiente) return t;", "    if (S.recienCreada || S.pendiente) return t;")
+R("    if (p && !act) estado += ", "    if (p) estado += ")
+R("""      'El cliente YA tiene la carrera #' + act.numero + ' en estado: ' + ({buscando:'buscando conductor', aceptada:'conductor en camino (Unidad ' + (act.cond||[])[0] + ')', viaje:'en viaje'})[act.estado] + '. Recogida: ' + act.origen + (act.destino ? '. Destino: ' + act.destino : '') + '.';""",
+  """      'El cliente YA tiene ' + listaActivas() + '.';""")
+R("'OTROS: si ya tiene una carrera activa, no crees otra, dile en qué estado va. Puede cancelarla con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.",
+  "'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: \"¿La nueva carrera es para ti o para otra persona?\". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa \"cantidad\" en mostrar_resumen (máximo 4) y dilo en el resumen. Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: \"#1038 Isla Mocolí → UEES\"), y usa \"numero\" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 

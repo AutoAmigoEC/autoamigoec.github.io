@@ -37,12 +37,13 @@
       var km = c.km || (d && typeof d.lat === 'number' ? kmE(o.lat, o.lng, d.lat, d.lng) * 1.3 : null);
       var prog = p.programadaIso && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.programadaIso) ? Date.parse(p.programadaIso + ':00-05:00') : null;
       return servidor('/bot/carrera', {
-        cliente: (S.perfil || {}).nombre || '', telefono: (S.perfil || {}).tel || '', via: S.llamada ? 'llamada' : 'bot',
+        cliente: c.pasajero ? String(c.pasajero).replace(/[\d+()\s-]{7,}/g, ' ').trim() : (S.perfil || {}).nombre || '',
+        telefono: (c.pasajero && p.pasajeroTel) || (S.perfil || {}).tel || '', via: S.llamada ? 'llamada' : 'bot',
         recogida: { dir: c.origen, lat: o.lat, lng: o.lng },
         referencia: [c.referencia, c.notaConductor].filter(Boolean).join(' · '),
         destino: c.destino ? { dir: c.destino, lat: d && d.lat, lng: d && d.lng } : null, km: km,
         mascotas: ex.mascotas || (ex.mascota ? 1 : 0), cocheSilla: !!ex.coche, equipaje: !!ex.equipaje, pasajeros: ex.pasajeros || 0,
-        notas: c.pasajero ? 'Pasajero: ' + c.pasajero : '', programadaPara: prog
+        notas: c.pasajero ? 'Viaja ' + c.pasajero + ' · pedida por ' + ((S.perfil || {}).nombre || '') + ' ' + ((S.perfil || {}).tel || '') : '', programadaPara: prog
       });
     }).then(function(j){
       if (!j || !j.ok) throw new Error(j && j.error === 'limite' ? 'demasiados pedidos seguidos' : (j && j.error) || 'sin respuesta del sistema');
@@ -54,25 +55,76 @@
     if (!(S.perfil || {}).tel) { revisarFicha(); throw new Error('El cliente todavía no puso su número de celular: pídele que lo escriba en la ventana que se abrió y que vuelva a confirmar.'); }
     var p = S.pendiente, r = creReal(i), c = S.carreras[0];
     if (!c || !p) return r;
+    S.ultimosNumeros = [];
     return crearEnServidor(c, p).then(function(j){
       c.id = j.id; c.codigo = j.codigo; c.numero = j.numero; if (j.tarifaEstimadaC) c.estimadoC = j.tarifaEstimadaC;
-      pintarChat();
-      return Object.assign({}, r, { numero: j.numero });
+      S.ultimosNumeros.push(j.numero);
+      var faltan = Math.min(Math.max(+p.cantidad || 1, 1), 4) - 1, cadena = Promise.resolve();
+      for (var k = 0; k < faltan; k++) cadena = cadena.then(function(){
+        var o = Object.assign({}, c, { id: null, codigo: null, cond: null });
+        return crearEnServidor(o, p).then(function(j2){ o.id = j2.id; o.codigo = j2.codigo; o.numero = j2.numero; S.carreras.unshift(o); S.ultimosNumeros.push(j2.numero); }, function(){ });
+      });
+      return cadena.then(function(){ pintarChat(); return Object.assign({}, r, { numero: j.numero, numeros: S.ultimosNumeros.slice() }); });
     }, function(e){
       S.carreras.shift(); S.pendiente = p; S.recienCreada = false; S.ultimaCreada = null;
       throw new Error('La carrera NO se envió (' + (e && e.message || e) + '). Dile al cliente con amabilidad que hubo un problema y que confirme de nuevo en un momento.');
     });
   };
 
-  // ---------- Cancelar DE VERDAD (solo mientras se busca conductor) ----------
+  // ---------- Varias carreras a la vez (pedido del dueño 5-dic-2026) ----------
+  function activas(){ return S.carreras.filter(function(c){ return ['buscando', 'aceptada', 'viaje', 'programada'].indexOf(c.estado) >= 0; }); }
+  var NOMBRE_ESTADO = { buscando: 'buscando conductor', aceptada: 'conductor en camino', viaje: 'en viaje', programada: 'programada' };
+  function breve(c){ return '#' + c.numero + ' ' + corto(c.origen) + (c.destino ? ' → ' + corto(c.destino) : '') + ' (' + (NOMBRE_ESTADO[c.estado] || c.estado) + ')'; }
+  function listaActivas(){ var a = activas(); return a.length === 1 ? 'la carrera ' + breve(a[0]) : a.length + ' carreras activas: ' + a.map(breve).join('; '); }
+  var carreraActivaAprobada = carreraActiva;
+  carreraActiva = function(){ if (S.elegida) { var e = S.carreras.filter(function(c){ return c.numero === S.elegida; })[0]; if (e) return e; } return carreraActivaAprobada(); };
+  ['cambiar_destino', 'avisar_conductor'].forEach(function(n){
+    var h = HERRAMIENTAS.filter(function(x){ return x.name === n; })[0]; if (!h) return;
+    h.inputSchema.properties = h.inputSchema.properties || {};
+    h.inputSchema.properties.numero = { type: 'number', description: 'Número de la carrera, si el cliente tiene varias.' };
+    var orig = h.execute;
+    h.execute = function(i){
+      var a = activas().filter(function(c){ return c.estado !== 'programada'; });
+      if (!i.numero && a.length > 1) throw new Error('El cliente tiene varias carreras: ' + a.map(breve).join('; ') + '. Pregúntale para cuál es y vuelve a usar la herramienta con "numero".');
+      S.elegida = i.numero ? +i.numero : null;
+      try { return orig(i); } finally { S.elegida = null; }
+    };
+  });
+  RESr.inputSchema.properties.cantidad = { type: 'number', description: 'Cuántas unidades a la MISMA dirección (por ejemplo un grupo grande). Máximo 4. Normalmente 1.' };
+  RESr.inputSchema.properties.pasajero_tel = { type: 'string', description: 'Solo si viaja otra persona: su número de celular.' };
+  var resVarias = RESr.execute;
+  RESr.execute = function(i){ var r = resVarias(i); if (S.pendiente) { S.pendiente.cantidad = Math.min(Math.max(+i.cantidad || 1, 1), 4); S.pendiente.pasajeroTel = String(i.pasajero_tel || '').replace(/[^\d+]/g, ''); } return r; };
+  var trVarias = textoResumen;
+  textoResumen = function(p){
+    var t = trVarias(p);
+    if (p.pasajeroTel && t.indexOf(p.pasajeroTel) < 0) t = t.replace(/(\*Pasajero:\*[^\n]*)/, '$1 · ' + p.pasajeroTel);
+    if (p.cantidad > 1) t = t.replace('\n¿Está todo bien', '\n*Unidades:* ' + p.cantidad + ' (a la misma dirección)\n¿Está todo bien');
+    return t;
+  };
+  var mcVarias = mensajeCreada;
+  mensajeCreada = function(){
+    var n = S.ultimosNumeros || [];
+    if (n.length > 1) return '*Tus ' + n.length + ' carreras ya fueron enviadas* (' + n.map(function(x){ return '#' + x; }).join(', ') + ') y estamos buscando las unidades más cercanas a tu ubicación.';
+    return mcVarias();
+  };
+
+  // ---------- Cancelar DE VERDAD (solo mientras se busca conductor); con varias carreras pregunta cuál (o todas) ----------
   var CANr = HERRAMIENTAS.filter(function(h){ return h.name === 'cancelar_carrera'; })[0], canReal = CANr.execute;
+  CANr.inputSchema.properties.numero = { type: 'number', description: 'Número de la carrera a cancelar, si el cliente tiene varias.' };
+  CANr.inputSchema.properties.todas = { type: 'boolean', description: 'true si el cliente quiere cancelar todas sus carreras.' };
   CANr.execute = function(i){
-    var c = carreraActiva() || S.carreras.filter(function(x){ return x.estado === 'programada'; })[0];
-    if (!c || !c.id) return canReal(i);
-    return servidor('/bot/cancelar', { id: c.id, codigo: c.codigo }).then(function(j){
-      if (!j.ok) throw new Error(j.error === 'ya tiene conductor' ? 'La carrera ya tiene una unidad asignada y no se puede cancelar por aquí. Pide al cliente que se comunique con la central.' : 'No se pudo cancelar la carrera en el sistema.');
-      return canReal(i);
-    });
+    var a = activas();
+    if (!a.length || !a.some(function(c){ return c.id; })) return canReal(i);
+    var obj = i.todas ? a : i.numero ? a.filter(function(c){ return c.numero === +i.numero; }) : (a.length === 1 ? a : null);
+    if (!obj) throw new Error('El cliente tiene varias carreras: ' + a.map(breve).join('; ') + '. Pregúntale cuál quiere cancelar (o si todas) y vuelve a usar cancelar_carrera con "numero" o todas=true.');
+    if (!obj.length) throw new Error('No hay una carrera activa con ese número. Activas: ' + a.map(breve).join('; '));
+    return Promise.all(obj.map(function(c){
+      if (!c.id) { c.estado = 'cancelada'; return { numero: c.numero, cancelada: true }; }
+      return servidor('/bot/cancelar', { id: c.id, codigo: c.codigo }).then(function(j){
+        if (j.ok) { c.estado = 'cancelada'; c.motivo = String(i.motivo || ''); return { numero: c.numero, cancelada: true }; }
+        return { numero: c.numero, cancelada: false, motivo: j.error === 'ya tiene conductor' ? 'ya tiene una unidad asignada: debe comunicarse con la central' : 'no se pudo cancelar' };
+      }, function(){ return { numero: c.numero, cancelada: false, motivo: 'no se pudo cancelar' }; });
+    })).then(function(rs){ pintarPanel(); pintarChat(); return { resultado: rs }; });
   };
 
   // ---------- Avisos de verdad: el bot pregunta cada pocos segundos cómo va la carrera ----------
@@ -86,7 +138,7 @@
   function aplicar(c, j){
     var antes = JSON.stringify([c.estado, c.llego]), k = j.conductor || {};
     if (k.nombre) c.cond = [k.unidad || '', k.nombre || '', k.placa || '', k.vehiculo || ''];
-    if (j.estado === 'aceptada' && c.estado !== 'aceptada') { c.estado = 'aceptada'; c.llego = false; auto(enCamino(k)); }
+    if (j.estado === 'aceptada' && c.estado !== 'aceptada') { c.estado = 'aceptada'; c.llego = false; auto(enCamino(k) + (activas().length > 1 ? '\nCarrera *#' + c.numero + '*' : '')); }
     if (j.estado === 'aceptada' && j.avisos && j.avisos.llego && !c.llego) { c.llego = true; auto(AVISO_LLEGO(c)); }
     if (j.estado === 'ejecucion' && c.estado !== 'viaje') { c.estado = 'viaje'; auto(AVISO_VIAJE); }
     if (j.estado === 'finalizada' && c.estado !== 'fin') {
