@@ -124,6 +124,14 @@
     var c = S.conductores[uid];
     return c && c.unidad ? 'U' + c.unidad : '';
   }
+  // Carreras que pidió el bot o la llamada (4-dic-2026): de dónde vino, unidad grande y mascotas (+$2.00 cada una)
+  function etiquetasBot(c) {
+    var h = '';
+    if (c.fuente === 'bot' || c.fuente === 'llamada') h += '<span class="etiqueta-prog" style="background:#EEF4FF;color:#3538CD">' + (c.fuente === 'bot' ? '💬 Pedida por el bot' : '📞 Pedida por llamada') + '</span>';
+    if (c.grande) h += '<span class="etiqueta-prog" style="background:#0A0F3C;color:#fff">UNIDAD GRANDE</span>';
+    if (c.mascotas) h += '<span class="etiqueta-prog">' + (c.mascotas > 1 ? c.mascotas + ' mascotas' : 'Mascota') + ' · +$' + (c.mascotas * 2).toFixed(2) + '</span>';
+    return h;
+  }
   function telefonoWhatsapp(tel) {
     var n = String(tel || '').replace(/\D/g, '');
     if (!n) return '';
@@ -616,7 +624,8 @@
         (c.telefono ? '<div class="cliente-tel">' + telMenu(c.telefono, 'a-' + id) + '</div>' : '') +
         etiquetaCancelada(c) + avisoRevisar(c) +
         (typeof c.recogerEn === 'number' ? '<span class="etiqueta-prog">Programada · recoger ' + fechaHora(c.recogerEn) + '</span>' : '') +
-        '<div class="ruta">De: ' + esc((c.origen || {}).dir || '—') + (c.exacta ? '<br><small>' + esc(c.exacta) + '</small>' : '') + '<br>A: ' + esc((c.destino || {}).dir || 'Sin destino') + '</div>' +
+        etiquetasBot(c) +
+        '<div class="ruta">De: ' + esc((c.origen || {}).dir || '—') + (c.exacta ? '<br><small>' + esc(c.exacta) + '</small>' : '') + '<br>A: ' + esc((c.destino || {}).dir || 'Sin destino') + (c.notas && (c.fuente === 'bot' || c.fuente === 'llamada') ? '<br><small>Nota: ' + esc(c.notas) + '</small>' : '') + '</div>' +
         extra +
         '<div class="fila meta"><span>' + precioTexto(c) + '</span><span>creada ' + hora(c.creada) + '</span></div>' +
         '<div class="acciones">' + acciones + '</div></div>';
