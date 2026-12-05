@@ -42,7 +42,7 @@
   <label class="voz">Voz de la operadora: <select id="voz"></select></label>
   <label class="voz" id="vozFijaCaja" hidden>Voz: <select id="vozFija"></select></label>
   <label class="voz" id="cerebroCaja">Cerebro Claude: <select id="cerebro"><option value="claude-sonnet-5-5">Sonnet 5.5 (recomendado)</option><option value="claude-haiku-5-5">Haiku 5.5 (más barato y rápido)</option><option value="claude-opus-5-5">Opus 5.5 (el más inteligente)</option></select></label>
-  <label class="voz">Modo: <select id="modo"><option value="claude">Claude · voz siempre igual</option><option value="igual">Voz siempre igual (voz del navegador)</option><option value="fija">Voz de Gemini (cambia de tono)</option><option value="natural">Natural (Gemini escucha el audio)</option></select></label>
+  <label class="voz" hidden>Modo: <select id="modo"><option value="claude">Claude · voz siempre igual</option></select></label>
   <div class="nota" id="nota">Prueba: no se envía ninguna carrera a los conductores. Mejor con audífonos.</div>
 </div>
 <audio id="audio" playsinline autoplay></audio>
@@ -623,7 +623,7 @@
   function pararOido() { var o = oido; oido = null; if (o) try { o.onend = null; o.abort(); } catch (e) { } }
   var selCerebro = $('#cerebro'); try { var cg = localStorage.getItem('aa_cerebro'); if (cg) selCerebro.value = cg; if (!selCerebro.value) selCerebro.value = 'claude-sonnet-5-5'; } catch (e) { }
   selCerebro.onchange = function () { try { localStorage.setItem('aa_cerebro', selCerebro.value); } catch (e) { } };
-  var selModo = $('#modo'); try { var mg = localStorage.getItem('aa_modo'); selModo.value = ['natural', 'fija', 'igual', 'claude'].indexOf(mg) >= 0 ? mg : 'claude'; } catch (e) { }
+  var selModo = $('#modo'); try { var mg = localStorage.getItem('aa_modo'); selModo.value = 'claude';   // pedido del dueño 5-dic-2026: todo con Claude (sin Gemini) } catch (e) { }
   selModo.onchange = function () { try { localStorage.setItem('aa_modo', selModo.value); } catch (e) { } };
 
   function terminar() {

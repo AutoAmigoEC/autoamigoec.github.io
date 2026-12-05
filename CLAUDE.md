@@ -47,6 +47,11 @@ Mismas reglas: no se toca por iniciativa propia; solo exactamente lo que el due�
 ## 1f. Recordatorios del dueño
 - Al empezar a trabajar, revisar `PENDIENTES.md` y recordarle al dueño lo que toque (número de la central, pagos con tarjeta, mascota en la app, etc.).
 
+## 1g-bis. Cerebro: Claude en todo (5-dic-2026, pedido del dueño)
+- Todo usa **Claude** (bot que escribe, robot de llamadas y sus pruebas) en lugar de Gemini.
+- **Única excepción:** el verificador de turnos (foto del conductor: camisa, gorra, carro) sigue con Gemini gratis.
+- Donde la regla 1g dice "Gemini", ahora se entiende "Claude" (modo sombra, respaldo y comparación).
+
 ## 1g. Regla del dueño sobre nuestra propia inteligencia artificial (30-nov-2026)
 - **Objetivo:** que nuestra propia inteligencia (modelo abierto entrenado con nuestras conversaciones) sea **igual que Gemini** en todo lo de AutoAmigo,
   y que hable **exactamente con nuestra forma de hablar aprobada** (la del robot aprobado: de tú, formal, "unidad" nunca "taxi", los textos fijos aprobados).
