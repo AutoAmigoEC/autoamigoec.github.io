@@ -334,7 +334,7 @@
       // El resumen y la cotización los arma la página (siempre con el mismo formato)
       if (S.turno.resumen && S.pendiente && !S.recienCreada) final = (S.turno.cot ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente);
       else if (S.turno.cot && final.indexOf(S.turno.cot.split('\n')[0]) < 0) {
-        var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l); }).join('\n').trim();
+        var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || /mascota|perro|gato|coche|silla de ruedas/i.test(l); }).join('\n').trim();
         final = S.turno.cot + (resto ? '\n' + resto : '');
       }
       final = sinRepetir(final);
