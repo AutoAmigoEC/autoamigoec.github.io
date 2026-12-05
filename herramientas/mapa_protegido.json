@@ -258,6 +258,7 @@
  },
  "@todo": {
   ".githooks/pre-commit": "224f98ba00991550",
+  ".github/workflows/mapa-propio.yml": "397df66ed38c43b1",
   ".github/workflows/paquete-lugares.yml": "f503fda7beb333cb",
   ".gitignore": "32dae3052f331ee3",
   ".nojekyll": "e3b0c44298fc1c14",
@@ -295,6 +296,7 @@
   "herramientas/chat_aprobado_extra.js": "605564f869d05d6c",
   "herramientas/chat_con_claude.py": "2b75abc9ebdbb064",
   "herramientas/chat_llamada.js": "ead3a2bb59661eb1",
+  "herramientas/comparar_mapa.py": "3c4ab84ea69052e5",
   "herramientas/llamada_artifact.py": "47618adba8ffc551",
   "herramientas/lugares_reducidos.py": "f730925d59e6dec0",
   "herramientas/mapa_protegido.py": "20175d7edc013b50",

@@ -1,0 +1,48 @@
+# Nuestro propio mapa dibujado de Ecuador (pedido del dueño 4-dic-2026), armado con el MISMO programa que OpenFreeMap
+# (Planetiler, esquema OpenMapTiles), y comparado con OpenFreeMap tesela por tesela y el estilo línea por línea.
+# Por ahora SOLO arma y compara: no cambia nada de lo que ven las apps (el mapa está protegido).
+name: Mapa propio
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 8 * * 3'   # cada miércoles, igual que OpenFreeMap: así tiene las calles y negocios nuevos
+permissions:
+  contents: write
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '21' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Bajar el mapa de Ecuador (OpenStreetMap)
+        run: |
+          for URL in "https://download.geofabrik.de/south-america/ecuador-latest.osm.pbf" \
+                     "https://download.openstreetmap.fr/extracts/south-america/ecuador-latest.osm.pbf"; do
+            if curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 -o ecuador.osm.pbf "$URL"; then break; fi; rm -f ecuador.osm.pbf
+          done
+          test -s ecuador.osm.pbf && ls -la ecuador.osm.pbf
+      - name: Armar las teselas con Planetiler (el programa de OpenFreeMap)
+        run: |
+          curl -sSfL --retry 5 -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+          java -version
+          java -Xmx5g -jar planetiler.jar --version || true
+          java -Xmx5g -jar planetiler.jar --osm-path=ecuador.osm.pbf --download --force --output=ecuador.pmtiles --nodemap-type=array --storage=mmap 2>&1 | tail -40
+          ls -la ecuador.pmtiles
+      - name: Comparar con OpenFreeMap (estilo línea por línea y teselas una por una)
+        run: |
+          pip install pmtiles mapbox-vector-tile requests
+          python herramientas/comparar_mapa.py ecuador.pmtiles mapas/propio/comparacion.json mapas/propio/estilo-liberty.json
+      - name: Guardar la comparación y la copia del estilo
+        run: |
+          git config user.name "AutoAmigo (mapa)"
+          git config user.email "bot@autoamigo.ec"
+          git add mapas/propio/comparacion.json mapas/propio/estilo-liberty.json
+          git commit -m "Mapa propio: comparación con OpenFreeMap" || echo "sin cambios"
+          git pull --rebase && git push
+      - name: Dejar el mapa armado para revisarlo
+        uses: actions/upload-artifact@v4
+        with: { name: mapa-ecuador, path: ecuador.pmtiles, retention-days: 7 }
