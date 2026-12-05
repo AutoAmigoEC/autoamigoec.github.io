@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: 'temurin', java-version: '21' }
+        with: { distribution: 'temurin', java-version: '25' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Bajar el mapa de Ecuador (OpenStreetMap)
@@ -30,7 +30,7 @@ jobs:
           curl -sSfL --retry 5 -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
           java -version
           java -Xmx5g -jar planetiler.jar --version || true
-          java -Xmx5g -jar planetiler.jar --osm-path=ecuador.osm.pbf --download --force --output=ecuador.pmtiles --nodemap-type=array --storage=mmap 2>&1 | tail -40
+          set -o pipefail; java -Xmx5g -jar planetiler.jar --osm-path=ecuador.osm.pbf --download --force --output=ecuador.pmtiles --nodemap-type=array --storage=mmap 2>&1 | tail -60
           ls -la ecuador.pmtiles
       - name: Comparar con OpenFreeMap (estilo línea por línea y teselas una por una)
         run: |

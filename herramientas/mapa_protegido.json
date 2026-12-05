@@ -258,7 +258,7 @@
  },
  "@todo": {
   ".githooks/pre-commit": "224f98ba00991550",
-  ".github/workflows/mapa-propio.yml": "397df66ed38c43b1",
+  ".github/workflows/mapa-propio.yml": "2090f0b99245c175",
   ".github/workflows/paquete-lugares.yml": "f503fda7beb333cb",
   ".gitignore": "32dae3052f331ee3",
   ".nojekyll": "e3b0c44298fc1c14",
