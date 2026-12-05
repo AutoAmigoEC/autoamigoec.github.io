@@ -143,7 +143,7 @@ script = r'''<script>
     var desde = 0, r = null, d = null;
     S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
     S.msgs.slice(desde).forEach(function(m){
-      if (m.de !== 'robot') return;
+      if (m.de !== 'robot' || /necesito los siguientes datos/.test(m.texto)) return;   // el saludo explica los datos, no son datos dados (error real 5-dic-2026)
       var x = m.texto.match(/\*Referencia:\*\s*([^\n]+)/); if (x) r = x[1].replace(/\.$/, '').trim();
       var y = m.texto.match(/\*Destino:\*\s*([^\n]+)/); if (y && !/^Sin destino/.test(y[1])) d = y[1].replace(/\.$/, '').trim();
     });

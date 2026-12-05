@@ -249,12 +249,13 @@
     if (S.recienCreada || carreraActiva() || S.pendiente) return t;      // ya enviada, en curso o con resumen esperando el "sí"
     if (/\?\s*$/.test(t) || /\?[^\n]*$/.test(t.split('\n').pop())) return t; // ya termina preguntando
     if (/Un operador de la central te escribirá/.test(t)) return t;
+    if (/\b(necesito|indícame|compárteme|compártenos)\b/i.test(t)) return t;   // está pidiendo un dato: no se pide el "Sí" todavía (error real 5-dic-2026)
     var hayRecogida = /Te recogemos en/.test(t) || S.msgs.some(function(m){ return m.de === 'robot' && /Te recogemos en/.test(m.texto); });
     if (!hayRecogida) return t;                                             // no se está armando una carrera
     var ya = yaDados(), desde = 0;
     S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
     var cli = S.msgs.slice(desde).filter(function(m){ return m.de === 'cliente'; }).map(function(m){ return MotorLugares.norm(m.texto); }).join(' | ');
-    var robo = S.msgs.slice(desde).filter(function(m){ return m.de === 'robot'; }).map(function(m){ return m.texto; }).join('\n') + '\n' + t;
+    var robo = S.msgs.slice(desde).filter(function(m){ return m.de === 'robot' && !/necesito los siguientes datos/.test(m.texto); }).map(function(m){ return m.texto; }).join('\n') + '\n' + t;
     if (/\b(no tengo|sin referencia|ninguna|no hay referencia|esa es la referencia)\b/.test(cli)) ya.ref = true;
     if (/\b(taximetro|no se (a donde|el destino|todavia)|sin destino)\b/.test(cli) || /\*?Destino:\*?\s*\S/.test(robo)) ya.dest = true;
     if (/\*?Referencia:\*?\s*\S/.test(robo)) ya.ref = true;
