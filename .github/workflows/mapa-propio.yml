@@ -56,7 +56,7 @@ jobs:
       - name: Recortar Ecuador y vecinos del archivo del mundo (calles y áreas completas)
         run: |
           cd /mnt/tmp
-          osmium extract -b -110,-22,-55,16 -s smart -S types=multipolygon,boundary planet-$PLANETA.osm.pbf -o region.osm.pbf --overwrite
+          osmium extract -b -125,-60,-25,25 -s smart -S types=multipolygon,boundary planet-$PLANETA.osm.pbf -o region.osm.pbf --overwrite
           rm -f planet-$PLANETA.osm.pbf
           osmium fileinfo region.osm.pbf | head -20; ls -la region.osm.pbf
       - name: Armar las teselas con el mismo Planetiler y las mismas opciones de OpenFreeMap
@@ -65,7 +65,7 @@ jobs:
           java -version
           set -o pipefail
           java -Xmx5g -DEPSG-HSQL.directory=/mnt/tmp/geotools -jar planetiler.jar \
-            --area=planet --osm-path=/mnt/tmp/region.osm.pbf --bounds=-110,-22,-55,16 --nodemap-type=sortedtable \
+            --area=planet --osm-path=/mnt/tmp/region.osm.pbf --bounds=-125,-60,-25,25 --nodemap-type=sortedtable \
             --download --download-threads=10 --download-chunk-size-mb=1000 --http-timeout=60s --http-retries=10 --http-retry-wait=30s --force \
             --fetch-wikidata --wikidata-cache=/mnt/tmp/wikidata.json \
             --output=ecuador.pmtiles --storage=mmap --languages=default,tok --transliterate=false --building-hide-outlines-with-parts=true \
