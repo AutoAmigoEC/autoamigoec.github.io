@@ -50,6 +50,24 @@ def resumen(t):
             'huella': __import__('hashlib').sha256(json.dumps(sorted(json.dumps(f, sort_keys=True, ensure_ascii=False) for f in fs), ensure_ascii=False).encode()).hexdigest()[:16]}
     return out
 
+def ejemplos(fo, fn):
+    """Hasta 6 elementos distintos: qué datos cambian (y si la forma cambia) entre OpenFreeMap y el nuestro."""
+    j = lambda f: json.dumps(f, sort_keys=True, ensure_ascii=False)
+    so, sn = collections.Counter(map(j, fo)), collections.Counter(map(j, fn))
+    ao = [json.loads(x) for x in (so - sn).elements()]; an = [json.loads(x) for x in (sn - so).elements()]
+    clave = lambda f: (f.get('id'), f['properties'].get('name'), f['properties'].get('class'))
+    idx = collections.defaultdict(list)
+    for f in an: idx[clave(f)].append(f)
+    out = []
+    for f in ao[:40]:
+        g = idx.get(clave(f))
+        if not g: out.append({'solo_openfreemap': {k: f['properties'][k] for k in list(f['properties'])[:8]}}); continue
+        g = g.pop(0); pa, pb = f['properties'], g['properties']
+        out.append({'nombre': pa.get('name'), 'datos_distintos': {k: [pa.get(k), pb.get(k)] for k in sorted(set(pa) | set(pb)) if pa.get(k) != pb.get(k)},
+                    'forma_igual': f.get('geometry') == g.get('geometry')})
+        if len(out) >= 6: break
+    return {'solo_ofm': len(ao), 'solo_nuestro': len(an), 'muestra': out}
+
 LUGARES = [('Guayaquil centro', -2.1894, -79.8891), ('Samborondón · Plaza Lagos', -2.0984, -79.8752), ('Urdesa', -2.1700, -79.9100),
            ('Quito centro', -0.2200, -78.5125), ('Quito norte', -0.1760, -78.4800), ('Cuenca', -2.9005, -79.0045), ('Manta', -0.9677, -80.7089),
            ('Durán', -2.1700, -79.8300), ('Daule · La Aurora', -2.0540, -79.8810), ('Salinas', -2.2140, -80.9580), ('Ambato', -1.2490, -78.6170),
@@ -61,9 +79,9 @@ for nombre, lat, lng in LUGARES:
     for z in ZOOMS:
         x, y = tesela_de(lat, lng, z)
         url = plantilla.replace('{z}', str(z)).replace('{x}', str(x)).replace('{y}', str(y))
-        try: ofm = resumen(decodificar(S.get(url, timeout=60).content))
-        except Exception as e: ofm = {'error': str(e)}
-        nue = resumen(decodificar(lector.get(z, x, y)))
+        try: crudo_o = decodificar(S.get(url, timeout=60).content); ofm = resumen(crudo_o)
+        except Exception as e: crudo_o = {}; ofm = {'error': str(e)}
+        crudo_n = decodificar(lector.get(z, x, y)); nue = resumen(crudo_n)
         capas = sorted(set(ofm) | set(nue))
         detalle = {}
         for c in capas:
@@ -73,7 +91,8 @@ for nombre, lat, lng in LUGARES:
                 'openfreemap': {k: (v if k != 'nombres' else v[:15]) for k, v in (a or {}).items()},
                 'nuestro': {k: (v if k != 'nombres' else v[:15]) for k, v in (b or {}).items()},
                 'solo_openfreemap': sorted(set((a or {}).get('nombres', [])) - set((b or {}).get('nombres', [])))[:20],
-                'solo_nuestro': sorted(set((b or {}).get('nombres', [])) - set((a or {}).get('nombres', [])))[:20]}
+                'solo_nuestro': sorted(set((b or {}).get('nombres', [])) - set((a or {}).get('nombres', [])))[:20],
+                'ejemplos': ejemplos(crudo_o.get(c, {}).get('features', []), crudo_n.get(c, {}).get('features', []))}
         iguales = sum(1 for c in capas if detalle[c].get('igual'))
         total += len(capas); total_iguales += iguales
         filas.append({'lugar': nombre, 'z': z, 'x': x, 'y': y, 'capas': len(capas), 'capas_iguales': iguales, 'detalle': detalle})
