@@ -749,7 +749,9 @@ var RevisorEstilo = (function () {
     LL.hablados = S.msgs.length;
     var g = LL.gen || 0;
     nuevos.forEach(function(m){ cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(m.texto) : null; }); });
-    if (S.pensando) { estado('Pensando…'); return; }
+    if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
+      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 1800);
+      return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
       if (LL.fin || /Gracias por llamar a AutoAmigo/.test((S.msgs[S.msgs.length - 1] || {}).texto || '')) return colgar('El robot terminó la llamada.');
@@ -797,14 +799,20 @@ var RevisorEstilo = (function () {
   function iniciarLlamada(){
     if (S.pensando) return;
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
-    S = { msgs: [], carreras: S.carreras || [], numero: S.numero || 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos(), perfil: S.perfil, reportes: S.reportes || [], ejemplos: S.ejemplos || [] };
-    S.llamada = true; LL.hablados = 0; LL.fin = false; LL.t0 = Date.now();
+    S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat
+    S.llamada = true; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
     document.body.classList.add('en-llamada');
     clearInterval(LL.reloj); LL.reloj = setInterval(function(){ var s = Math.round((Date.now() - LL.t0) / 1000), e = $('#ll-tiempo'); if (e) e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
     if (window.speechSynthesis) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { } }   // desbloquea la voz con el toque
     estado('Conectando…');
     setTimeout(function(){ S.msgs.push({ de: 'robot', texto: saludoLlamada(), t: Date.now() }); pintarChat(); pintarPanel(); }, 700);
   }
+  setInterval(function(){   // vigilante: la llamada nunca se queda sorda
+    if (!S.llamada) return;
+    var suena = window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending);
+    if (LL.hablando && !suena) { LL.trabado = (LL.trabado || 0) + 1; if (LL.trabado >= 3) { LL.hablando = false; LL.trabado = 0; cola = Promise.resolve(); } } else LL.trabado = 0;
+    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
+  }, 1500);
   function colgar(motivo){
     S.llamada = false; pararEscucha(); try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
     clearInterval(LL.reloj); document.body.classList.remove('en-llamada');

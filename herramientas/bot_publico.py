@@ -141,6 +141,24 @@ R("    if (S.recienCreada || S.pendiente) return t;", "    if (S.recienCreada ||
 R("Si pide MÁS de 10 unidades a la misma dirección,",
   "Si quiere VARIAS carreras a direcciones distintas (por ejemplo una empresa que pide para su personal), NO lo pases a un operador: pídele que te las envíe todas en un solo mensaje y escríbele este formato EXACTAMENTE así, línea por línea (no lo resumas en una frase), y luego usa mostrar_varias:\\n*Carrera 1*\\nRecogida: \\nReferencia: \\nDestino: \\nPasajero y celular: (solo si viaja otra persona)\\n\\n*Carrera 2*\\n… Si falta la recogida de alguna, pídela; la referencia y el destino pueden ir vacíos (el destino vacío va con taxímetro). Máximo 30 carreras por mensaje. Si pide MÁS de 10 unidades a la misma dirección,")
 
+# ---------- Llamada (pedido del dueño 5-dic-2026) ----------
+# 1) Saluda normal, pero recuerda todo lo que se habló por el chat (no se borra la conversación al llamar).
+R("    S = { msgs: [], carreras: S.carreras || [], numero: S.numero || 30214, pensando: false, pendiente: null, turno: {}, d: {}, ej: escogerEjemplos(), perfil: S.perfil, reportes: S.reportes || [], ejemplos: S.ejemplos || [] };\n    S.llamada = true; LL.hablados = 0;",
+  "    S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat\n    S.llamada = true; LL.hablados = S.msgs.length;")
+# 2) Si tarda en pensar, dice "Un momento, por favor." (como hacía Gemini) en vez de quedarse callado.
+R("    if (S.pensando) { estado('Pensando…'); return; }",
+  "    if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);\n      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 1800);\n      return; }")
+# 3) Si algo la deja trabada (por ejemplo un ruido fuerte), vuelve a escuchar sola.
+R("  function colgar(motivo){\n    S.llamada = false;",
+  """  setInterval(function(){   // vigilante: la llamada nunca se queda sorda
+    if (!S.llamada) return;
+    var suena = window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending);
+    if (LL.hablando && !suena) { LL.trabado = (LL.trabado || 0) + 1; if (LL.trabado >= 3) { LL.hablando = false; LL.trabado = 0; cola = Promise.resolve(); } } else LL.trabado = 0;
+    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
+  }, 1500);
+  function colgar(motivo){
+    S.llamada = false;""")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
