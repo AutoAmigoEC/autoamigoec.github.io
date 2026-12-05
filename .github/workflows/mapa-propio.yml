@@ -13,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
+      - name: Liberar espacio en el disco (Planetiler necesita varios GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo mkdir -p /mnt/tmp && sudo chmod 777 /mnt/tmp
+          df -h / /mnt
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: 'temurin', java-version: '25' }
@@ -30,7 +35,7 @@ jobs:
           curl -sSfL --retry 5 -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
           java -version
           java -Xmx5g -jar planetiler.jar --version || true
-          set -o pipefail; java -Xmx5g -jar planetiler.jar --osm-path=ecuador.osm.pbf --download --force --output=ecuador.pmtiles --nodemap-type=array --storage=mmap 2>&1 | tail -60
+          set -o pipefail; java -Xmx5g -jar planetiler.jar --osm-path=ecuador.osm.pbf --download --force --output=ecuador.pmtiles --nodemap-type=array --storage=mmap --tmpdir=/mnt/tmp/planetiler 2>&1 | tail -60
           ls -la ecuador.pmtiles
       - name: Comparar con OpenFreeMap (estilo línea por línea y teselas una por una)
         run: |
