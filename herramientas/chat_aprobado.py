@@ -289,6 +289,6 @@ script = r'''<script>
 # ("se suman $2.00 por cada mascota al valor del taxímetro"). Esas líneas de extras se conservan.
 _viejo = "return !/km|\\$\\d|taxímetro/i.test(l); }"
 assert _viejo in script, 'filtro de la cotización'
-script = script.replace(_viejo, "return !/km|\\$\\d|taxímetro/i.test(l) || /mascota|perro|gato|coche|silla de ruedas/i.test(l); }")
+script = script.replace(_viejo, "return !/km|\\$\\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }")
 open(os.path.join(sal, 'index.html'), 'w').write(html + script)
 print('listo')
