@@ -16,7 +16,7 @@
 const DB = 'https://autoamigo-be443-default-rtdb.firebaseio.com';
 const ORIGENES = ['https://autoamigoec.github.io'];
 const MODELOS = ['claude-sonnet-5-5', 'claude-haiku-5-5'];   // el cerebro lo elige la página entre estos; por defecto Sonnet
-const LIM = { pensarIpDia: 600, pensarDia: 30000, carreraIpHora: 6, carreraTelHora: 4 };
+const LIM = { pensarIpDia: 600, pensarDia: 30000, carreraIpHora: 1e9, carreraTelHora: 30 };   // dueño 5-dic-2026: 30 por número por hora; por internet sin límite
 const ESTADOS_VIVOS = ['pendiente', 'aceptada', 'ejecucion'];
 
 // ---------- Misma lógica de precio y comisión que el panel (despacho.js). Si cambia allá, cambiarla aquí. ----------
