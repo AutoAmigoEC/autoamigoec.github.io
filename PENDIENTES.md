@@ -38,6 +38,12 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [x] (3-dic, en las PRUEBAS: inicio-nuevo, app.html del cliente y prueba del panel; la app del conductor no tiene buscador) Pasar la BÚSQUEDA de lugares a nuestro paquete. [x] Publicado en el PANEL real (3-dic, el dueño lo vio en la prueba y dijo "publica"). [ ] Falta la app cliente real (cuando el dueño diga "publica").
 - [ ] El servidor de revisión de turnos (Cloudflare) tiene una copia vieja del chat de prueba: no se actualiza; el chat real usará su propio servidor (`robot/worker-chat-prueba.js`, ya corregido).
 
+## Mapa dibujado propio — EN PAUSA (5-dic-2026, pedido del dueño)
+- Ya sale idéntico a OpenFreeMap en forma, coordenadas, diseño y nombres en español (solo cambian traducciones a otros idiomas, que no se ven).
+- Quedaba: el zoom más lejano (unas 40 capas). Se lanzó la versión con toda Sudamérica (corrida 47548142160): revisar `mapas/propio/comparacion.json`.
+- Después: guardarlo gratis en Cloudflare R2 (lo crea el dueño) y poner el cambio automático (OpenFreeMap principal → el nuestro si falla), primero en las pruebas (mapa protegido).
+- Recordárselo al dueño cuando terminemos lo del bot.
+
 ## Bot publicado (4-dic-2026)
 - [x] Servidor `robot/worker-bot.js` (Cloudflare "autoamigo-bot"): cerebro Claude (fácil → Haiku, difícil → Sonnet), crea la carrera en Firebase igual que el panel, estado y cancelar.
 - [x] Página pública `pedir/` (se arma con `herramientas/bot_publico.py`): bot aprobado + ficha (nombre y celular) + avisos reales + llamada por internet sin texto.
