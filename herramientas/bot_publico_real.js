@@ -108,6 +108,51 @@
     return mcVarias();
   };
 
+  // ---------- Varias carreras a direcciones distintas en un solo pedido (pedido del dueño 5-dic-2026) ----------
+  HERRAMIENTAS.push({ name: 'mostrar_varias',
+    description: 'Guarda VARIAS carreras a direcciones distintas que el cliente envió en un solo mensaje (por ejemplo una empresa). La página arma el resumen de todas y, si el cliente responde Sí, las envía todas juntas. Úsala en vez de mostrar_resumen cuando son 2 o más carreras distintas.',
+    inputSchema: { type: 'object', properties: { carreras: { type: 'array', maxItems: 30, items: { type: 'object', properties: {
+      recogida: { type: 'string' }, referencia: { type: 'string' }, destino: { type: 'string', description: 'Vacío si no tiene destino (taxímetro).' },
+      pasajero: { type: 'string', description: 'Nombre de quien viaja, si no es el cliente.' }, pasajero_tel: { type: 'string', description: 'Celular de quien viaja, si no es el cliente.' } }, required: ['recogida'] } } }, required: ['carreras'] },
+    execute: function(i){
+      var l = (i.carreras || []).slice(0, 30).map(function(x){ return { recogida: String(x.recogida || '').trim(), referencia: String(x.referencia || '').trim(), destino: String(x.destino || '').trim(),
+        pasajero: String(x.pasajero || '').trim(), pasajeroTel: String(x.pasajero_tel || '').replace(/[^\d+]/g, '') }; }).filter(function(x){ return x.recogida; });
+      if (!l.length) throw new Error('No llegó ninguna carrera con recogida.');
+      S.pendienteLote = l; S.pendiente = null; S.turno.lote = true;
+      return 'Resumen de ' + l.length + ' carreras guardado. La página se lo muestra al cliente para que confirme con Sí.';
+    } });
+  function textoLote(l){
+    var t = ['📋 *Confirma tus ' + l.length + ' carreras*'];
+    l.forEach(function(x, k){
+      t.push('', '*Carrera ' + (k + 1) + '*', '*Recogida:* ' + x.recogida);
+      if (x.referencia) t.push('*Referencia:* ' + x.referencia);
+      t.push('*Destino:* ' + (x.destino || 'Sin destino (con taxímetro)'));
+      if (x.pasajero || x.pasajeroTel) t.push('*Pasajero:* ' + [x.pasajero, x.pasajeroTel].filter(Boolean).join(' · '));
+    });
+    t.push('', '¿Está todo bien para enviar las ' + l.length + ' carreras? Responde *Sí* para confirmar o dime qué corregimos.');
+    return t.join('\n');
+  }
+  function enviarLote(){
+    var l = S.pendienteLote; if (!l) return;
+    if (!(S.perfil || {}).tel) { revisarFicha(); S.msgs.push({ de: 'robot', texto: 'Para enviar tus carreras necesitamos tu número de celular. Escríbelo en la ventana que se abrió y luego responde *Sí* para confirmar de nuevo.', t: Date.now() }); pintarChat(); return; }
+    S.pendienteLote = null; S.pensando = true; pintarChat();
+    var ok = [], fallas = [], cadena = Promise.resolve();
+    l.forEach(function(x, k){
+      cadena = cadena.then(function(){
+        var c = { numero: 0, estado: 'buscando', creada: Date.now(), cliente: x.pasajero || (S.perfil || {}).nombre || 'Cliente', origen: x.recogida, referencia: x.referencia, destino: x.destino, pasajero: x.pasajero || '' };
+        return crearEnServidor(c, { extras: {}, pasajeroTel: x.pasajeroTel }).then(function(j){
+          c.id = j.id; c.codigo = j.codigo; c.numero = j.numero; if (j.tarifaEstimadaC) c.estimadoC = j.tarifaEstimadaC; S.carreras.unshift(c); ok.push(j.numero);
+        }, function(e){ fallas.push('Carrera ' + (k + 1) + ' (' + corto(x.recogida) + '): ' + (/ubicar/.test(e && e.message) ? 'no encontramos la dirección de recogida' : /demasiados/.test(e && e.message) ? 'se llegó al límite de carreras a esa misma dirección' : 'no se pudo enviar')); });
+      });
+    });
+    cadena.then(function(){
+      S.pensando = false;
+      var t = ok.length ? '*' + (ok.length === 1 ? 'Tu carrera ya fue enviada' : 'Tus ' + ok.length + ' carreras ya fueron enviadas') + '* (' + ok.map(function(n){ return '#' + n; }).join(', ') + ') y estamos buscando las unidades más cercanas.' : '';
+      if (fallas.length) t += (t ? '\n\n' : '') + 'Estas no se enviaron:\n' + fallas.join('\n') + '\nEnvíame esas de nuevo corregidas y las enviamos.';
+      S.msgs.push({ de: 'robot', texto: t, t: Date.now() }); pintarChat(); pintarPanel();
+    });
+  }
+
   // ---------- Cancelar DE VERDAD (solo mientras se busca conductor); con varias carreras pregunta cuál (o todas) ----------
   var CANr = HERRAMIENTAS.filter(function(h){ return h.name === 'cancelar_carrera'; })[0], canReal = CANr.execute;
   CANr.inputSchema.properties.numero = { type: 'number', description: 'Número de la carrera a cancelar, si el cliente tiene varias.' };

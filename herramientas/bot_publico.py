@@ -132,6 +132,15 @@ R("""        HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera';
           function(){ S.pensando = false; S.msgs.push({ de: 'robot', texto: 'No pudimos enviar tu carrera en este momento. Responde *Sí* de nuevo en un momento para intentarlo otra vez.', t: Date.now() }); pintarChat(); });
         return;""")
 
+# ---------- Varias carreras a direcciones distintas en un solo pedido (pedido del dueño 5-dic-2026) ----------
+R("    var ultimo = S.msgs[S.msgs.length - 1];\n    if (S.pendiente && ultimo",
+  "    var ultimo = S.msgs[S.msgs.length - 1];\n    if (S.pendienteLote && ultimo && ultimo.de === 'cliente' && !ultimo.ubi && esSi(ultimo.texto)) { enviarLote(); return; }\n    if (S.pendiente && ultimo")
+R("      if (S.turno.resumen && S.pendiente && !S.recienCreada) final =",
+  "      if (S.turno.lote && S.pendienteLote) final = textoLote(S.pendienteLote);\n      else if (S.turno.resumen && S.pendiente && !S.recienCreada) final =")
+R("    if (S.recienCreada || S.pendiente) return t;", "    if (S.recienCreada || S.pendiente || S.pendienteLote) return t;")
+R("Si pide MÁS de 10 unidades a la misma dirección,",
+  "Si quiere VARIAS carreras a direcciones distintas (por ejemplo una empresa que pide para su personal), NO lo pases a un operador: pídele que te las envíe todas en un solo mensaje con este formato y luego usa mostrar_varias:\\n*Carrera 1*\\nRecogida: \\nReferencia: \\nDestino: \\nPasajero y celular: (solo si viaja otra persona)\\n\\n*Carrera 2*\\n… Si falta la recogida de alguna, pídela; la referencia y el destino pueden ir vacíos (el destino vacío va con taxímetro). Máximo 30 carreras por mensaje. Si pide MÁS de 10 unidades a la misma dirección,")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
