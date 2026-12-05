@@ -74,11 +74,22 @@ R("  try { iaLista = window.claude.use('sample').then(function(x){ sample = x; }
   function sampleServidor(entrada, opts){
     opts = opts || {};
     var msgs = typeof entrada === 'string' ? [{ role: 'user', content: entrada }] : entrada.map(function(m){ return { role: m.role, content: String(m.content) }; });
+    // Caché de Anthropic (pedido del dueño 5-dic-2026): las instrucciones fijas van en "system" marcadas para caché (se cobran al 10 % cuando se repiten);
+    // lo que cambia en cada mensaje (hora, estado, lo que ya dio el cliente y la conversación) va al final, en el mensaje del cliente.
+    var sistema = 'Eres el asistente virtual de AutoAmigo. Sigue exactamente las instrucciones del mensaje.';
+    if (typeof entrada === 'string') {
+      var corte = entrada.lastIndexOf('\nCONVERSACIÓN HASTA AHORA:');
+      if (corte > 0) {
+        var din = /^(DATOS: |HOY ES |LO QUE SABEMOS DEL CLIENTE|EL CLIENTE YA DIO)/, cab = entrada.slice(0, corte).split('\n');
+        sistema = [{ type: 'text', text: sistema + '\n\n' + cab.filter(function(l){ return !din.test(l); }).join('\n'), cache_control: { type: 'ephemeral' } }];
+        msgs[0].content = cab.filter(function(l){ return din.test(l); }).join('\n') + '\n' + entrada.slice(corte);
+      }
+    }
     var herr = opts.tools || [], defs = herr.map(function(t){ return { name: t.name, description: t.description || t.name, input_schema: t.inputSchema || { type: 'object', properties: {} } }; });
     var modelo = opts.modelTier === 'quick' ? 'claude-haiku-5-5' : 'claude-sonnet-5-5', vuelta = 0, total = '';
     function paso(){
       return fetch(SRV + '/bot/pensar', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ modelo: modelo, system: 'Eres el asistente virtual de AutoAmigo. Sigue exactamente las instrucciones del mensaje.', messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900 }) })
+        body: JSON.stringify({ modelo: modelo, system: sistema, messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900 }) })
         .then(function(r){ return r.json(); }).then(function(j){
           if (!j || !j.content) throw { code: 'error', message: JSON.stringify(j && (j.error || j)).slice(0, 200) };
           msgs.push({ role: 'assistant', content: j.content });
