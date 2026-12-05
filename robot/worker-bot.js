@@ -27,6 +27,7 @@ function cfgCompleta(cfg) {
   return r;
 }
 function comisionC(tarifaC, cfg) { cfg = cfgCompleta(cfg); if (tarifaC < cfg.comisionDesdeC) return cfg.comisionMinC; return Math.max(cfg.comisionMinC, Math.round(tarifaC * cfg.comisionPct / 100)); }
+function distanciaKm(a, b, c, d) { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(x)); }
 function tarifaEstimadaC(km, cfg) { cfg = cfgCompleta(cfg); return Math.max(cfg.minimaC, cfg.arranqueC + Math.floor(km * 10) * Math.round(cfg.kmC / 10)); }
 
 // ---------- Límites simples por instancia (suficiente para cortar abusos) ----------
@@ -133,7 +134,11 @@ async function estadoCarrera(b, env) {
   const r = { ok: true, estado: c.estado, numero: c.numero, avisos: c.avisos || {}, tarifaEstimadaC: c.tarifaEstimadaC || null };
   if (c.conductor && c.estado !== 'pendiente') {
     const p = (await db(env, 'GET', 'conductores/' + c.conductor)) || {};
-    r.conductor = { nombre: String(p.nombre || c.conductorNombre || '').split(' ')[0], unidad: p.unidad || c.unidad || '', placa: p.placa || '', color: p.colorCarro || '' };
+    r.conductor = { nombre: c.conductorNombre || p.nombre || '', unidad: c.unidad || p.unidad || '', placa: p.placa || '', vehiculo: p.vehiculo || p.colorCarro || '' };
+    if (c.estado === 'aceptada' && c.origen && typeof c.origen.lat === 'number') {   // igual que el aviso del panel: ~24 km/h en ciudad
+      const e = (await db(env, 'GET', 'estado/' + c.conductor)) || {};
+      if (typeof e.lat === 'number') r.conductor.minutos = Math.max(1, Math.round(distanciaKm(e.lat, e.lng, c.origen.lat, c.origen.lng) * 1.3 / 0.4));
+    }
   }
   if (c.estado === 'finalizada') r.totalC = c.tarifaC || Math.round((c.tarifa || 0) * 100);
   return r;
