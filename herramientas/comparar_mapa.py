@@ -45,7 +45,9 @@ def resumen(t):
             'nombres': sorted({str(f['properties'].get('name', '')) for f in fs if f['properties'].get('name')}),
             'clases': sorted({str(f['properties'].get('class', '')) + '/' + str(f['properties'].get('subclass', '')) for f in fs}),
             'campos': sorted({k for f in fs for k in f['properties']}),
-            'puntos': sum(puntos(f.get('geometry', {})) for f in fs)}
+            'puntos': sum(puntos(f.get('geometry', {})) for f in fs),
+            # huella exacta: cada elemento con TODOS sus datos y TODAS sus coordenadas (el orden no importa)
+            'huella': __import__('hashlib').sha256(json.dumps(sorted(json.dumps(f, sort_keys=True, ensure_ascii=False) for f in fs), ensure_ascii=False).encode()).hexdigest()[:16]}
     return out
 
 LUGARES = [('Guayaquil centro', -2.1894, -79.8891), ('Samborondón · Plaza Lagos', -2.0984, -79.8752), ('Urdesa', -2.1700, -79.9100),
