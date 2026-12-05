@@ -65,18 +65,19 @@
   // ---------- Herramientas nuevas ----------
   var RES = HERRAMIENTAS.filter(function(h){ return h.name === 'mostrar_resumen'; })[0];
   RES.inputSchema.properties.programada_para = { type: 'string', description: 'Solo si la carrera es para más tarde u otro día: fecha y hora en palabras, ej. "martes 1 de diciembre, 05:00".' };
-  RES.inputSchema.properties.mascota = { type: 'boolean', description: 'Lleva mascota (+$2.00).' };
+  RES.inputSchema.properties.mascota = { type: 'boolean', description: 'Lleva mascota.' };
+  RES.inputSchema.properties.mascotas = { type: 'number', description: 'Cuántas mascotas: se suman $2.00 por CADA una (dos perros = $4.00).' };
   RES.inputSchema.properties.coche_o_silla = { type: 'boolean', description: 'Lleva coche de bebé o silla de ruedas (+$2.00, unidad grande).' };
   RES.inputSchema.properties.equipaje = { type: 'boolean', description: 'Lleva maletas grandes (sin costo, unidad grande).' };
   RES.inputSchema.properties.pasajeros = { type: 'number', description: 'Número de pasajeros, solo si son más de 4.' };
   RES.inputSchema.properties.pasajero = { type: 'string', description: 'Solo si viaja otra persona: su nombre y, si lo dio, su teléfono.' };
   var resExec = RES.execute;
   RES.execute = function(i){ var r = resExec(i); if (S.pendiente) { S.pendiente.programada = String(i.programada_para || ''); S.pendiente.pasajero = String(i.pasajero || '');
-    var ex = { mascota: !!i.mascota, coche: !!i.coche_o_silla, equipaje: !!i.equipaje, pasajeros: +i.pasajeros || 0 };
-    ex.grande = ex.coche || ex.equipaje || ex.pasajeros > 4; ex.recargoC = (ex.mascota ? 200 : 0) + (ex.coche ? 200 : 0);
+    var nm = Math.max(+i.mascotas || 0, i.mascota ? 1 : 0), ex = { mascota: nm > 0, mascotas: nm, coche: !!i.coche_o_silla, equipaje: !!i.equipaje, pasajeros: +i.pasajeros || 0 };
+    ex.grande = ex.coche || ex.equipaje || ex.pasajeros > 4; ex.recargoC = nm * 200 + (ex.coche ? 200 : 0);   // $2.00 por CADA mascota (dueño 3-dic)
     S.pendiente.extras = ex;
     // La referencia lleva lo que el conductor debe saber
-    var nota = [ex.coche ? 'lleva coche de bebé o silla de ruedas' : '', ex.equipaje ? 'lleva equipaje grande' : '', ex.mascota ? 'lleva mascota' : '', ex.pasajeros > 4 ? ex.pasajeros + ' pasajeros' : ''].filter(Boolean).join(', ');
+    var nota = [ex.coche ? 'lleva coche de bebé o silla de ruedas' : '', ex.equipaje ? 'lleva equipaje grande' : '', ex.mascotas > 1 ? 'lleva ' + ex.mascotas + ' mascotas' : ex.mascota ? 'lleva mascota' : '', ex.pasajeros > 4 ? ex.pasajeros + ' pasajeros' : ''].filter(Boolean).join(', ');
     S.pendiente.notaConductor = nota; } return r; };
   var CRE = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0], creExec = CRE.execute;
   CRE.execute = function(i){
@@ -96,7 +97,7 @@
     if (p.programada) extra += '*Hora:* ' + p.programada + '\n';
     var ex = p.extras || {};
     if (ex.grande) extra += '*Unidad:* grande' + (ex.equipaje ? ' (equipaje)' : ex.coche ? ' (coche de bebé o silla de ruedas)' : ' (' + ex.pasajeros + ' pasajeros)') + '\n';
-    if (ex.recargoC) extra += '*Adicional:* +' + dinero(ex.recargoC) + ' (' + [ex.mascota ? 'mascota' : '', ex.coche ? 'coche o silla de ruedas' : ''].filter(Boolean).join(' y ') + ') al valor del taxímetro\n';
+    if (ex.recargoC) extra += '*Adicional:* +' + dinero(ex.recargoC) + ' (' + [ex.mascotas > 1 ? ex.mascotas + ' mascotas' : ex.mascota ? 'mascota' : '', ex.coche ? 'coche o silla de ruedas' : ''].filter(Boolean).join(' y ') + ') al valor del taxímetro\n';
     return extra ? t.replace('\n¿Está todo bien', '\n' + extra.replace(/\n$/, '') + '\n¿Está todo bien') : t;
   };
   function lugarDe(t){ return punto(t); }

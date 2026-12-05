@@ -10,6 +10,7 @@
  *   POST /bot/pensar   la página manda la conversación; aquí se agrega la clave y se limita el uso
  *   POST /bot/carrera  crea la carrera en Firebase, IGUAL que el panel (el panel y los conductores la ven al instante)
  *   POST /bot/estado   el cliente consulta cómo va SU carrera (con el código secreto que recibió al crearla)
+ *   POST /bot/cancelar el cliente cancela SU carrera mientras todavía se busca conductor (igual que el panel)
  *   GET  /bot/estado   (sin cuerpo) dice si el servidor está bien configurado
  */
 const DB = 'https://autoamigo-be443-default-rtdb.firebaseio.com';
@@ -53,6 +54,7 @@ export default {
       if (url.pathname.endsWith('/bot/pensar')) return await pensar(b, env, ip, origen);
       if (url.pathname.endsWith('/bot/carrera')) return json(await crearCarrera(b, env, ip), 200, origen);
       if (url.pathname.endsWith('/bot/estado')) return json(await estadoCarrera(b, env), 200, origen);
+      if (url.pathname.endsWith('/bot/cancelar')) return json(await cancelarCarrera(b, env), 200, origen);
       return json({ ok: false, error: 'ruta' }, 404, origen);
     } catch (e) {
       return json({ ok: false, error: String(e && e.message || e).slice(0, 200) }, 500, origen);
@@ -142,6 +144,21 @@ async function estadoCarrera(b, env) {
   }
   if (c.estado === 'finalizada') r.totalC = c.tarifaC || Math.round((c.tarifa || 0) * 100);
   return r;
+}
+
+async function propia(b, env) {
+  const id = String(b.id || ''), cod = String(b.codigo || '');
+  if (!/^-B[a-z0-9]{8,20}$/.test(id) || cod.length < 10) return null;
+  const reg = await db(env, 'GET', 'botCarreras/' + id);
+  return reg && reg.secreto === await huella(cod) ? id : null;
+}
+async function cancelarCarrera(b, env) {
+  const id = await propia(b, env); if (!id) return { ok: false, error: 'codigo' };
+  const c = await db(env, 'GET', 'carreras/' + id);
+  if (!c) return { ok: false, error: 'no existe' };
+  if (c.estado !== 'pendiente') return { ok: false, error: 'ya tiene conductor', estado: c.estado };
+  await db(env, 'PATCH', 'carreras/' + id, { estado: 'cancelada', cancelada: { '.sv': 'timestamp' }, solicitudes: null, canceladaPor: 'cliente (bot)' });
+  return { ok: true };
 }
 
 // ---------- Firebase con la cuenta de servicio ----------
