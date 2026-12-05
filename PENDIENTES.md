@@ -37,3 +37,13 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [x] El paquete de lugares ahora pone la zona y el cantón por LÍMITES reales de OpenStreetMap (antes "el más cercano": 4.800 lugares de Guayaquil en el sector equivocado, ej. Plaza Lagos en La Aurora). Lo aproximado va con "~" y se dice "cerca de".
 - [x] (3-dic, en las PRUEBAS: inicio-nuevo, app.html del cliente y prueba del panel; la app del conductor no tiene buscador) Pasar la BÚSQUEDA de lugares a nuestro paquete. [x] Publicado en el PANEL real (3-dic, el dueño lo vio en la prueba y dijo "publica"). [ ] Falta la app cliente real (cuando el dueño diga "publica").
 - [ ] El servidor de revisión de turnos (Cloudflare) tiene una copia vieja del chat de prueba: no se actualiza; el chat real usará su propio servidor (`robot/worker-chat-prueba.js`, ya corregido).
+
+## Bot publicado (4-dic-2026)
+- [x] Servidor `robot/worker-bot.js` (Cloudflare "autoamigo-bot"): cerebro Claude (fácil → Haiku, difícil → Sonnet), crea la carrera en Firebase igual que el panel, estado y cancelar.
+- [x] Página pública `pedir/` (se arma con `herramientas/bot_publico.py`): bot aprobado + ficha (nombre y celular) + avisos reales + llamada por internet sin texto.
+- [x] Panel: etiqueta "Pedida por el bot / por llamada", UNIDAD GRANDE, mascotas.
+- [ ] El dueño: cargar $5 en Anthropic y crear la clave; descargar la cuenta de servicio de Firebase; crear el worker "autoamigo-bot", pegar el código y los secretos ANTHROPIC_KEY y FIREBASE_SA.
+- [ ] Prueba real de punta a punta (carrera de prueba que se cancela enseguida; avisar antes porque les suena a los conductores).
+- [ ] Textos nuevos por aprobar: "Tu carrera #N fue cancelada…", "La unidad asignada no pudo continuar…", la ficha de nombre y celular, el error "En este momento no podemos responderte…".
+- [ ] La llamada por internet: probar en el iPhone y en Android dentro del navegador de WhatsApp.
+- [ ] Cobro real de los adicionales (mascota, silla) en el taxímetro del conductor (app protegida: pedir aprobación).
