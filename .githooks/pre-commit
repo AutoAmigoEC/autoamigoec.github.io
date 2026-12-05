@@ -1,0 +1,4 @@
+#!/bin/sh
+# Revisador antes de cada commit (pedido del dueño 4-dic-2026): mapa protegido + TODO el trabajo aprobado.
+# Si algo cambió sin "python3 herramientas/mapa_protegido.py --guardar" (solo cuando el dueño lo pidió), no deja hacer el commit.
+python3 herramientas/mapa_protegido.py || { echo "Commit detenido por el revisador."; exit 1; }

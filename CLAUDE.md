@@ -58,6 +58,13 @@ Mismas reglas: no se toca por iniciativa propia; solo exactamente lo que el due�
 - **Meta final del dueño (30-nov): tener NUESTRO PROPIO TODO y dejar de depender de otras empresas** — cerebro, oído (voz a texto) y voz (texto a voz), también para el robot que contestará llamadas por la PBX. Se usan modelos abiertos que nosotros controlamos (no se crean desde cero), entrenados con nuestros datos; Gemini u otros solo mientras tanto y como respaldo.
 - Siempre buscando que sea gratis (regla 1e): entrenar en un plan gratis (p. ej. Google Colab) y usar la cuota gratis de Cloudflare; si algo cuesta, decir el costo exacto antes.
 
+## 1h. Revisador sobre TODO el trabajo (4-dic-2026, pedido del dueño: "ponle revisador a todo nuestro trabajo hecho y mantenerlo siempre así")
+- `herramientas/mapa_protegido.py` guarda además la huella de CADA archivo del proyecto (panel, apps, bot, llamada, servidores, herramientas, imágenes).
+  No revisa lo que se regenera solo (`mapas/paquetes/`) ni `PENDIENTES.md`.
+- En el otro repositorio (`autoamigo`: app Android del conductor, reglas de Firebase, robot aprobado) hace lo mismo `herramientas/revisador.py`.
+- Antes de cada commit corre solo (gancho `.githooks/pre-commit`; en un clon nuevo: `git config core.hooksPath .githooks`).
+- Si dice `CAMBIÓ` en algo que el dueño no pidió: se deshace con git. Si el dueño pidió ese cambio exacto: `--guardar` en el mismo commit y se le dice qué cambió.
+
 ## 2. Otras reglas que siguen vigentes
 - Los cambios van primero a la prueba; a la app real solo cuando el dueño dice "publica".
 - "Déjalo como antes" = volver exactamente con git.

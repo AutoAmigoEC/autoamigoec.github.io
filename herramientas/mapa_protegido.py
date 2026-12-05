@@ -8,7 +8,13 @@ línea azul, cuadro de abajo y sus animaciones. Antes de cada commit se corre:
     python3 herramientas/mapa_protegido.py --guardar  -> SOLO cuando el dueño pidió ese cambio exacto
 
 Si dice CAMBIÓ y el dueño no lo pidió, se deshace con git (no se publica).
+
+TODO EL TRABAJO (pedido del dueño 4-dic-2026: "ponle revisador a todo nuestro trabajo hecho y mantenerlo siempre así"):
+además de las partes del mapa, se guarda la huella de CADA archivo del proyecto (panel, apps, bot, llamada, servidores,
+herramientas, imágenes). Si cambia cualquiera, el revisador lo dice. Solo se acepta (--guardar) si el dueño pidió ese cambio.
+No se revisan los datos que se regeneran solos (mapas/paquetes) ni la lista de pendientes.
 """
+import subprocess
 import hashlib, json, re, sys, os
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -91,15 +97,34 @@ def partes(ruta, nombres):
 
 def huella(s): return None if s is None else hashlib.sha256(s.encode('utf-8')).hexdigest()[:16]
 
+NO_REVISAR = re.compile(r'^(mapas/paquetes/|PENDIENTES\.md$|herramientas/mapa_protegido\.json$)')
+def todo_el_trabajo():
+    """Huella de cada archivo del proyecto que está en git (menos lo que se regenera solo)."""
+    lista = subprocess.run(['git', 'ls-files'], cwd=RAIZ, capture_output=True, text=True).stdout.split('\n')
+    out = {}
+    for ruta in sorted(x for x in lista if x and not NO_REVISAR.search(x)):
+        ab = os.path.join(RAIZ, ruta)
+        out[ruta] = hashlib.sha256(open(ab, 'rb').read()).hexdigest()[:16] if os.path.exists(ab) else None
+    return out
+
 def main():
     actual = {r: {n: huella(c) for n, c in partes(r, ns if isinstance(ns, list) else ARCHIVOS[ns]).items()} for r, ns in ARCHIVOS.items()}
+    actual['@todo'] = todo_el_trabajo()
     if '--guardar' in sys.argv:
         json.dump(actual, open(HUELLAS, 'w'), indent=1, ensure_ascii=False); print('Huellas guardadas.'); return 0
     guard = json.load(open(HUELLAS))
-    cambios = [(r, n) for r in actual for n in actual[r] if actual[r][n] != guard.get(r, {}).get(n)]
-    if not cambios: print('OK: el mapa protegido está intacto.'); return 0
-    print('CAMBIÓ una parte protegida del mapa:')
-    for r, n in cambios: print('  -', r, '→', n)
+    cambios = [(r, n) for r in actual if r != '@todo' for n in actual[r] if actual[r][n] != guard.get(r, {}).get(n)]
+    viejo = guard.get('@todo', {}); nuevo = actual['@todo']
+    archivos = sorted(set(viejo) | set(nuevo))
+    trabajo = [(a, 'nuevo' if a not in viejo else 'borrado' if a not in nuevo or nuevo[a] is None else 'cambió') for a in archivos if viejo.get(a) != nuevo.get(a)]
+    if not cambios and not trabajo: print('OK: el mapa protegido está intacto.\nOK: todo el trabajo aprobado está intacto.'); return 0
+    if cambios:
+        print('CAMBIÓ una parte protegida del mapa:')
+        for r, n in cambios: print('  -', r, '→', n)
+    else: print('OK: el mapa protegido está intacto.')
+    if trabajo:
+        print('CAMBIÓ el trabajo aprobado:')
+        for a, q in trabajo: print('  -', a, '(' + q + ')')
     print('Solo se permite si el dueño pidió ese cambio exacto. Si no, deshacer con git.')
     return 1
 
