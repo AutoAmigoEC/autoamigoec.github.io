@@ -85,7 +85,12 @@ R("  try { iaLista = window.claude.use('sample').then(function(x){ sample = x; }
           var t = j.content.filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('\n').trim();
           if (t) total += (total ? '\n\n' : '') + t;
           var usos = j.content.filter(function(c){ return c.type === 'tool_use'; });
-          if (!usos.length || ++vuelta > 6) return { text: total };
+          if (!usos.length || ++vuelta > 6) {
+            if (total || opts.reintento || usos.length) return { text: total };
+            // El cerebro no escribió nada (solo usó herramientas): se le pide el mensaje una vez más (error real del dueño 5-dic-2026)
+            msgs.push({ role: 'user', content: 'Escribe ahora tu mensaje para el cliente entre <msg> y </msg>, respondiendo a su último mensaje.' });
+            opts.reintento = true; return paso();
+          }
           return Promise.all(usos.map(function(u){
             var h = herr.filter(function(x){ return x.name === u.name; })[0];
             return Promise.resolve().then(function(){ return h ? h.execute(u.input || {}) : { error: 'herramienta desconocida' }; })
@@ -116,7 +121,7 @@ R("    if (p && !act) estado += ", "    if (p) estado += ")
 R("""      'El cliente YA tiene la carrera #' + act.numero + ' en estado: ' + ({buscando:'buscando conductor', aceptada:'conductor en camino (Unidad ' + (act.cond||[])[0] + ')', viaje:'en viaje'})[act.estado] + '. Recogida: ' + act.origen + (act.destino ? '. Destino: ' + act.destino : '') + '.';""",
   """      'El cliente YA tiene ' + listaActivas() + '.';""")
 R("'OTROS: si ya tiene una carrera activa, no crees otra, dile en qué estado va. Puede cancelarla con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.",
-  "'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: \"¿La nueva carrera es para ti o para otra persona?\". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa \"cantidad\" en mostrar_resumen (máximo 4) y dilo en el resumen. Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: \"#1038 Isla Mocolí → UEES\"), y usa \"numero\" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.")
+  "'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: \"¿La nueva carrera es para ti o para otra persona?\". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa \"cantidad\" en mostrar_resumen (máximo 10) y dilo en el resumen. Si pide MÁS de 10 unidades a la misma dirección, dile \"Por este chat podemos solicitar hasta 10 unidades a la misma dirección en cada pedido\" y pásalo a un operador con pasar_a_operador (el operador le escribirá por este mismo chat). Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: \"#1038 Isla Mocolí → UEES\"), y usa \"numero\" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.")
 
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")

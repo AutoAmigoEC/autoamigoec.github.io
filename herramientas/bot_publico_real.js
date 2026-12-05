@@ -59,7 +59,7 @@
     return crearEnServidor(c, p).then(function(j){
       c.id = j.id; c.codigo = j.codigo; c.numero = j.numero; if (j.tarifaEstimadaC) c.estimadoC = j.tarifaEstimadaC;
       S.ultimosNumeros.push(j.numero);
-      var faltan = Math.min(Math.max(+p.cantidad || 1, 1), 4) - 1, cadena = Promise.resolve();
+      var faltan = Math.min(Math.max(+p.cantidad || 1, 1), 10) - 1, cadena = Promise.resolve();
       for (var k = 0; k < faltan; k++) cadena = cadena.then(function(){
         var o = Object.assign({}, c, { id: null, codigo: null, cond: null });
         return crearEnServidor(o, p).then(function(j2){ o.id = j2.id; o.codigo = j2.codigo; o.numero = j2.numero; S.carreras.unshift(o); S.ultimosNumeros.push(j2.numero); }, function(){ });
@@ -90,10 +90,10 @@
       try { return orig(i); } finally { S.elegida = null; }
     };
   });
-  RESr.inputSchema.properties.cantidad = { type: 'number', description: 'Cuántas unidades a la MISMA dirección (por ejemplo un grupo grande). Máximo 4. Normalmente 1.' };
+  RESr.inputSchema.properties.cantidad = { type: 'number', description: 'Cuántas unidades a la MISMA dirección (por ejemplo un grupo grande). Máximo 10. Normalmente 1.' };
   RESr.inputSchema.properties.pasajero_tel = { type: 'string', description: 'Solo si viaja otra persona: su número de celular.' };
   var resVarias = RESr.execute;
-  RESr.execute = function(i){ var r = resVarias(i); if (S.pendiente) { S.pendiente.cantidad = Math.min(Math.max(+i.cantidad || 1, 1), 4); S.pendiente.pasajeroTel = String(i.pasajero_tel || '').replace(/[^\d+]/g, ''); } return r; };
+  RESr.execute = function(i){ var r = resVarias(i); if (S.pendiente) { S.pendiente.cantidad = Math.min(Math.max(+i.cantidad || 1, 1), 10); S.pendiente.pasajeroTel = String(i.pasajero_tel || '').replace(/[^\d+]/g, ''); } return r; };
   var trVarias = textoResumen;
   textoResumen = function(p){
     var t = trVarias(p);

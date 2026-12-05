@@ -16,7 +16,7 @@
 const DB = 'https://autoamigo-be443-default-rtdb.firebaseio.com';
 const ORIGENES = ['https://autoamigoec.github.io'];
 const MODELOS = ['claude-sonnet-5-5', 'claude-haiku-5-5'];   // el cerebro lo elige la página entre estos; por defecto Sonnet
-const LIM = { pensarIpDia: 600, pensarDia: 30000, carreraIpHora: 1e9, carreraTelHora: 30 };   // dueño 5-dic-2026: 30 por número por hora; por internet sin límite
+const LIM = { pensarIpDia: 600, pensarDia: 30000, carreraIpHora: 1e9, carreraTelDirHora: 10 };   // dueño 5-dic-2026: mismo número + misma dirección de recogida: 10 por hora; lo demás sin límite
 const ESTADOS_VIVOS = ['pendiente', 'aceptada', 'ejecucion'];
 
 // ---------- Misma lógica de precio y comisión que el panel (despacho.js). Si cambia allá, cambiarla aquí. ----------
@@ -83,7 +83,8 @@ async function crearCarrera(b, env, ip) {
   if (!/^\+?\d{9,15}$/.test(tel)) return { ok: false, error: 'telefono' };
   const o = b.recogida || {};
   if (!txt(o.dir) || !enEcuador(o.lat, o.lng)) return { ok: false, error: 'recogida' };
-  if (!pasa('c|' + ip, LIM.carreraIpHora, 3600e3) || !pasa('t|' + tel, LIM.carreraTelHora, 3600e3)) return { ok: false, error: 'limite' };
+  const lugar = Math.round(o.lat * 1000) + ',' + Math.round(o.lng * 1000);   // misma dirección = mismo punto (unos 100 m)
+  if (!pasa('c|' + ip, LIM.carreraIpHora, 3600e3) || !pasa('t|' + tel + '|' + lugar, LIM.carreraTelDirHora, 3600e3)) return { ok: false, error: 'limite' };
   let destino = null;
   if (b.destino && txt(b.destino.dir)) destino = enEcuador(b.destino.lat, b.destino.lng) ? { dir: txt(b.destino.dir), lat: b.destino.lat, lng: b.destino.lng } : { dir: txt(b.destino.dir) };
   const cfg = (await db(env, 'GET', 'config')) || {};
