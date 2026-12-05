@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-05 06:39",
+ "fecha": "2026-12-05 19:27",
  "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf",
  "openfreemap_version": "3.16.0",
  "estilo": {
@@ -54,7 +54,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -746,7 +746,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -907,7 +907,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -6619,7 +6619,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -7311,7 +7311,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -7472,7 +7472,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -11988,7 +11988,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -12680,7 +12680,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -12841,7 +12841,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -18302,7 +18302,7 @@
        "subclass"
       ],
       "puntos": 176,
-      "huella": "a9321e8f4e77adbb"
+      "huella": "72a8838969842874"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -18378,7 +18378,7 @@
        "class"
       ],
       "puntos": 30,
-      "huella": "6d9e261044983dfd"
+      "huella": "9fdd5026ae3099b4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -18663,13 +18663,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "d8ca9610d21a3c90"
+      "huella": "7366e09a1379c832"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 23,
-      "solo_nuestro": 23,
+      "solo_ofm": 24,
+      "solo_nuestro": 24,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -19092,7 +19092,7 @@
        "class"
       ],
       "puntos": 121,
-      "huella": "dd55c2bf7085b68f"
+      "huella": "0f7ae3104ac337c9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -19253,7 +19253,7 @@
        "class"
       ],
       "puntos": 515,
-      "huella": "ed6a2a1decc2283e"
+      "huella": "89f8c2a6528e9356"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -24671,7 +24671,7 @@
        "subclass"
       ],
       "puntos": 176,
-      "huella": "a9321e8f4e77adbb"
+      "huella": "72a8838969842874"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -24747,7 +24747,7 @@
        "class"
       ],
       "puntos": 30,
-      "huella": "6d9e261044983dfd"
+      "huella": "9fdd5026ae3099b4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -25032,13 +25032,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "d8ca9610d21a3c90"
+      "huella": "7366e09a1379c832"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 23,
-      "solo_nuestro": 23,
+      "solo_ofm": 24,
+      "solo_nuestro": 24,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -25461,7 +25461,7 @@
        "class"
       ],
       "puntos": 121,
-      "huella": "dd55c2bf7085b68f"
+      "huella": "0f7ae3104ac337c9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -25622,7 +25622,7 @@
        "class"
       ],
       "puntos": 515,
-      "huella": "ed6a2a1decc2283e"
+      "huella": "89f8c2a6528e9356"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -31138,7 +31138,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -31830,7 +31830,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -31991,7 +31991,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -37296,7 +37296,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -37988,7 +37988,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -38149,7 +38149,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -42049,7 +42049,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -42741,7 +42741,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -42902,7 +42902,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -48139,7 +48139,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -48831,7 +48831,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -48992,7 +48992,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -53490,7 +53490,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -54182,7 +54182,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -54343,7 +54343,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -58579,7 +58579,7 @@
        "subclass"
       ],
       "puntos": 176,
-      "huella": "a9321e8f4e77adbb"
+      "huella": "72a8838969842874"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -58655,7 +58655,7 @@
        "class"
       ],
       "puntos": 30,
-      "huella": "6d9e261044983dfd"
+      "huella": "9fdd5026ae3099b4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -58940,13 +58940,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "d8ca9610d21a3c90"
+      "huella": "7366e09a1379c832"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 23,
-      "solo_nuestro": 23,
+      "solo_ofm": 24,
+      "solo_nuestro": 24,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -59369,7 +59369,7 @@
        "class"
       ],
       "puntos": 121,
-      "huella": "dd55c2bf7085b68f"
+      "huella": "0f7ae3104ac337c9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -59530,7 +59530,7 @@
        "class"
       ],
       "puntos": 515,
-      "huella": "ed6a2a1decc2283e"
+      "huella": "89f8c2a6528e9356"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -64901,7 +64901,7 @@
        "class"
       ],
       "puntos": 40,
-      "huella": "92801f1d10c949b0"
+      "huella": "ab66dbc869b942db"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -65593,7 +65593,7 @@
        "class"
       ],
       "puntos": 401,
-      "huella": "86ffc77342bfa990"
+      "huella": "0b19d0ce35c8529b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -65754,7 +65754,7 @@
        "class"
       ],
       "puntos": 6,
-      "huella": "46853f6c685efcce"
+      "huella": "7978e17ac60b1152"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
