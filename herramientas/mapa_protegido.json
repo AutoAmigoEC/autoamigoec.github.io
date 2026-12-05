@@ -258,7 +258,7 @@
  },
  "@todo": {
   ".githooks/pre-commit": "224f98ba00991550",
-  ".github/workflows/mapa-propio.yml": "63f16f217edcae66",
+  ".github/workflows/mapa-propio.yml": "6790ad45d25dc856",
   ".github/workflows/paquete-lugares.yml": "f503fda7beb333cb",
   ".gitignore": "32dae3052f331ee3",
   ".nojekyll": "e3b0c44298fc1c14",
@@ -305,6 +305,8 @@
   "logo.png": "c506df39e7cc9fd6",
   "mapas.html": "97f25809e605519b",
   "mapas.js": "a77b38b289152758",
+  "mapas/propio/comparacion.json": "2ca1b0a64ce7a5ae",
+  "mapas/propio/estilo-liberty.json": "c371412b28aa5c42",
   "mapas2.html": "488a893f9e8b3870",
   "mapas3.html": "cf8db176224ae3d3",
   "mapas4.html": "99b685a4d648faf6",

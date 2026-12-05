@@ -11,7 +11,7 @@ permissions:
 jobs:
   armar:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - name: Liberar espacio en el disco (Planetiler necesita varios GB)
         run: |
@@ -23,19 +23,26 @@ jobs:
         with: { distribution: 'temurin', java-version: '25' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: Bajar el mapa de Ecuador (OpenStreetMap)
+      - name: Bajar el mapa de Ecuador y de los países vecinos (OpenStreetMap)
+        # OpenFreeMap tiene el mundo entero: en los zooms lejanos se ven también Colombia y Perú, así que los bajamos igual
         run: |
-          for URL in "https://download.geofabrik.de/south-america/ecuador-latest.osm.pbf" \
-                     "https://download.openstreetmap.fr/extracts/south-america/ecuador-latest.osm.pbf"; do
-            if curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 -o ecuador.osm.pbf "$URL"; then break; fi; rm -f ecuador.osm.pbf
+          sudo apt-get install -y -qq osmium-tool >/dev/null
+          for P in ecuador colombia peru; do
+            for URL in "https://download.geofabrik.de/south-america/$P-latest.osm.pbf" \
+                       "https://download.openstreetmap.fr/extracts/south-america/$P-latest.osm.pbf"; do
+              if curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 -o $P.osm.pbf "$URL"; then break; fi; rm -f $P.osm.pbf
+            done
+            test -s $P.osm.pbf
           done
-          test -s ecuador.osm.pbf && ls -la ecuador.osm.pbf
+          osmium merge ecuador.osm.pbf colombia.osm.pbf peru.osm.pbf -o region.osm.pbf --overwrite
+          rm -f colombia.osm.pbf peru.osm.pbf
+          ls -la *.osm.pbf
       - name: Armar las teselas con Planetiler (el programa de OpenFreeMap)
         run: |
           curl -sSfL --retry 5 -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
           java -version
           java -Xmx5g -jar planetiler.jar --version || true
-          set -o pipefail; java -Xmx5g -jar planetiler.jar --osm-path=ecuador.osm.pbf --download --force --output=ecuador.pmtiles --tmpdir=/mnt/tmp/planetiler 2>&1 | tail -60
+          set -o pipefail; java -Xmx5g -jar planetiler.jar --osm-path=region.osm.pbf --bounds=-92.5,-6,-74.5,3 --fetch-wikidata --download --force --output=ecuador.pmtiles --tmpdir=/mnt/tmp/planetiler 2>&1 | tail -60
           ls -la ecuador.pmtiles
       - name: Comparar con OpenFreeMap (estilo línea por línea y teselas una por una)
         run: |
