@@ -5,20 +5,77 @@
   // (Se agrega al final del bot aprobado; usa sus mismas piezas: S, HERRAMIENTAS, punto, pintarChat, avisos aprobados…)
   // =====================================================================================================
 
-  // ---------- Ficha del cliente: nombre y celular, solo la primera vez ----------
+  // ---------- Cuenta del cliente: nombre, celular y clave (pedido del dueño 6-dic-2026) ----------
+  // La primera vez crea su clave (y la confirma). En ese dispositivo queda abierta. En otro dispositivo, ese número pide la clave.
+  var fModo = 'nueva';
+  function modoFicha(m, aviso){
+    fModo = m; var nueva = m === 'nueva';
+    $('#f-titulo').textContent = nueva ? 'Bienvenido/a a AutoAmigo' : 'Ingresa a tu cuenta';
+    $('#f-texto').textContent = nueva ? 'Para enviarte una unidad necesitamos tu nombre, tu número de celular y una clave. Solo te los pedimos esta vez.' : 'Este número ya tiene una cuenta en AutoAmigo. Escribe tu clave para entrar.';
+    $('#f-nombre-l').hidden = !nueva; $('#f-clave2-l').hidden = !nueva;
+    $('#f-clave-t').textContent = nueva ? 'Crea una clave' : 'Tu clave';
+    $('#f-clave').setAttribute('autocomplete', nueva ? 'new-password' : 'current-password');
+    fError(aviso || '');
+  }
+  function fError(t){ $('#f-error').textContent = t; $('#f-error').hidden = !t; }
   function revisarFicha(){
     var p = S.perfil || {}, f = $('#ficha');
-    if (p.nombre && p.tel) { f.hidden = true; return; }
-    $('#f-nombre').value = p.nombre || ''; $('#f-tel').value = p.tel || ''; f.hidden = false;
+    if (p.nombre && p.tel && p.token) { f.hidden = true; return; }
+    $('#f-nombre').value = p.nombre || ''; $('#f-tel').value = p.tel || ''; $('#f-clave').value = ''; $('#f-clave2').value = '';
+    if (f.hidden) modoFicha('nueva'); f.hidden = false;
   }
-  $('#f-tel').addEventListener('input', function(){ this.setCustomValidity(''); });
+  $('#f-cambiar').addEventListener('click', function(e){ e.preventDefault(); $('#f-tel').value = ''; modoFicha('nueva'); $('#f-tel').focus(); });
   $('#ficha-f').addEventListener('submit', function(e){
     e.preventDefault();
-    var n = $('#f-nombre').value.trim().replace(/\s+/g, ' '), t = $('#f-tel').value.replace(/[^\d+]/g, '');
-    if (!/^\+?\d{9,15}$/.test(t)) { $('#f-tel').setCustomValidity('Escribe tu número de celular completo, por ejemplo 0991234567.'); $('#f-tel').reportValidity(); return; }
-    S.perfil = Object.assign({}, S.perfil || {}, { nombre: n, tel: t });
-    revisarFicha(); pintarChat();
+    var n = $('#f-nombre').value.trim().replace(/\s+/g, ' '), t = $('#f-tel').value.replace(/[^\d+]/g, ''), c = $('#f-clave').value, c2 = $('#f-clave2').value;
+    if (!/^\+?\d{9,15}$/.test(t)) return fError('Escribe tu número de celular completo, por ejemplo 0991234567.');
+    if (fModo === 'nueva' && !n) return fError('Escribe tu nombre.');
+    if (c.length < 4) return fError('La clave debe tener al menos 4 caracteres.');
+    if (fModo === 'nueva' && c !== c2) return fError('Las claves no coinciden. Escríbelas otra vez.');
+    fError(''); $('#f-boton').disabled = true;
+    iaLista.then(function(){
+      return fModo === 'nueva' ? servidor('/bot/cuenta', { telefono: t, nombre: n, clave: c }) : servidor('/bot/entrar', { telefono: t, clave: c });
+    }).then(function(j){
+      $('#f-boton').disabled = false;
+      if (j && j.ok) {
+        S.perfil = Object.assign({}, S.perfil || {}, { nombre: j.nombre || n, tel: t, token: j.token });
+        $('#f-clave').value = ''; $('#f-clave2').value = '';
+        revisarFicha(); pintarChat(); traerHistorial(); return;
+      }
+      var e2 = j && j.error;
+      if (e2 === 'existe') { modoFicha('entrar', 'Este número ya tiene una cuenta. Escribe tu clave para entrar.'); $('#f-clave').value = ''; return; }
+      if (e2 === 'nueva') { modoFicha('nueva', 'Este número todavía no tiene cuenta. Crea tu clave.'); return; }
+      fError(e2 === 'clave' && fModo === 'entrar' ? 'La clave no es correcta.' : e2 === 'intentos' ? 'Demasiados intentos. Espera 15 minutos y vuelve a intentar.' :
+        e2 === 'limite' ? 'Demasiados intentos. Espera un momento y vuelve a intentar.' : 'No pudimos conectarnos. Intenta otra vez en un momento.');
+    }, function(){ $('#f-boton').disabled = false; fError('No pudimos conectarnos. Intenta otra vez en un momento.'); });
   });
+  function cuentaDatos(){ var p = S.perfil || {}; return { cuenta: p.tel || '', token: p.token || '' }; }
+  function cuentaVencida(){ S.perfil = Object.assign({}, S.perfil || {}, { token: null }); revisarFicha(); }
+
+  // ---------- Todas las carreras de ese número que están en el sistema (app, panel, llamada, bot) ----------
+  S.panel = [];
+  var NOMBRE_EST_PANEL = { pendiente: 'buscando conductor', aceptada: 'conductor en camino', ejecucion: 'en viaje', finalizada: 'finalizada', cancelada: 'cancelada' };
+  var FUENTE = { app: 'app del cliente', bot: 'este chat', llamada: 'llamada', panel: 'la central' };
+  function traerHistorial(){
+    if (!SRV || !(S.perfil || {}).token) return Promise.resolve();
+    return servidor('/bot/historial', cuentaDatos()).then(function(j){
+      if (j && j.ok) S.panel = j.carreras || []; else if (j && j.error === 'cuenta') cuentaVencida();
+    }, function(){ });
+  }
+  function horaCorta(ms){ var d = new Date(ms - 5 * 3600e3); return d.toISOString().slice(5, 10).split('-').reverse().join('/') + ' ' + d.toISOString().slice(11, 16); }
+  function textoPanel(){
+    var l = S.panel || []; if (!l.length) return '';
+    return ' CARRERAS DE ESTE NÚMERO EN EL SISTEMA (todas: app del cliente, la central, llamadas y este chat; últimos 7 días; ESTA LISTA ES LA VERDAD y manda sobre lo anterior): ' + l.map(function(c){
+      var k = c.conductor || {};
+      return '#' + c.numero + ' ' + (c.origen || '') + (c.destino ? ' → ' + c.destino : '') + ', ' + (NOMBRE_EST_PANEL[c.estado] || c.estado) +
+        (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') : '') +
+        (c.totalC ? ', total ' + dinero(c.totalC) : '') + (c.cliente ? ', a nombre de ' + c.cliente : '') +
+        ', pedida por ' + (FUENTE[c.fuente] || c.fuente) + ' el ' + horaCorta(c.creada || Date.now());
+    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número.';
+  }
+  setInterval(function(){ if (!document.hidden) traerHistorial(); }, 20000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) traerHistorial(); });
+  iaLista.then(traerHistorial);
 
   // ---------- Hora de una carrera programada (la IA la da en formato fijo, hora de Ecuador) ----------
   var RESr = HERRAMIENTAS.filter(function(h){ return h.name === 'mostrar_resumen'; })[0], resReal = RESr.execute;
@@ -36,7 +93,7 @@
       if (!o || typeof o.lat !== 'number') throw new Error('no se pudo ubicar la recogida en el mapa');
       var km = c.km || (d && typeof d.lat === 'number' ? kmE(o.lat, o.lng, d.lat, d.lng) * 1.3 : null);
       var prog = p.programadaIso && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.programadaIso) ? Date.parse(p.programadaIso + ':00-05:00') : null;
-      return servidor('/bot/carrera', {
+      return servidor('/bot/carrera', Object.assign(cuentaDatos(), {
         cliente: c.pasajero ? String(c.pasajero).replace(/[\d+()\s-]{7,}/g, ' ').trim() : (S.perfil || {}).nombre || '',
         telefono: (c.pasajero && p.pasajeroTel) || (S.perfil || {}).tel || '', via: S.llamada ? 'llamada' : 'bot',
         recogida: { dir: c.origen, lat: o.lat, lng: o.lng },
@@ -44,15 +101,17 @@
         destino: c.destino ? { dir: c.destino, lat: d && d.lat, lng: d && d.lng } : null, km: km,
         mascotas: ex.mascotas || (ex.mascota ? 1 : 0), cocheSilla: !!ex.coche, equipaje: !!ex.equipaje, pasajeros: ex.pasajeros || 0,
         notas: c.pasajero ? 'Viaja ' + c.pasajero + ' · pedida por ' + ((S.perfil || {}).nombre || '') + ' ' + ((S.perfil || {}).tel || '') : '', programadaPara: prog
-      });
+      }));
     }).then(function(j){
+      if (j && j.error === 'cuenta') { cuentaVencida(); throw new Error('El cliente debe ingresar con su número y su clave en la ventana que se abrió; luego que vuelva a confirmar.'); }
       if (!j || !j.ok) throw new Error(j && j.error === 'limite' ? 'demasiados pedidos seguidos' : (j && j.error) || 'sin respuesta del sistema');
+      setTimeout(traerHistorial, 1500);
       return j;
     });
   }
   var CREr = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0], creReal = CREr.execute;
   CREr.execute = function(i){
-    if (!(S.perfil || {}).tel) { revisarFicha(); throw new Error('El cliente todavía no puso su número de celular: pídele que lo escriba en la ventana que se abrió y que vuelva a confirmar.'); }
+    if (!(S.perfil || {}).token) { revisarFicha(); throw new Error('El cliente todavía no ingresó con su número y su clave: pídele que lo haga en la ventana que se abrió y que vuelva a confirmar.'); }
     var p = S.pendiente, r = creReal(i), c = S.carreras[0];
     if (!c || !p) return r;
     S.ultimosNumeros = [];
@@ -134,7 +193,7 @@
   }
   function enviarLote(){
     var l = S.pendienteLote; if (!l) return;
-    if (!(S.perfil || {}).tel) { revisarFicha(); S.msgs.push({ de: 'robot', texto: 'Para enviar tus carreras necesitamos tu número de celular. Escríbelo en la ventana que se abrió y luego responde *Sí* para confirmar de nuevo.', t: Date.now() }); pintarChat(); return; }
+    if (!(S.perfil || {}).token) { revisarFicha(); S.msgs.push({ de: 'robot', texto: 'Para enviar tus carreras necesitamos tu número de celular y tu clave. Escríbelo en la ventana que se abrió y luego responde *Sí* para confirmar de nuevo.', t: Date.now() }); pintarChat(); return; }
     S.pendienteLote = null; S.pensando = true; pintarChat();
     var ok = [], fallas = [], cadena = Promise.resolve();
     l.forEach(function(x, k){
@@ -159,6 +218,15 @@
   CANr.inputSchema.properties.todas = { type: 'boolean', description: 'true si el cliente quiere cancelar todas sus carreras.' };
   CANr.execute = function(i){
     var a = activas();
+    var delPanel = (S.panel || []).filter(function(c){ return c.estado === 'pendiente' && !S.carreras.some(function(x){ return x.id === c.id; }); });
+    if (i.numero && !a.some(function(c){ return c.numero === +i.numero; })) {
+      var q = (S.panel || []).filter(function(c){ return c.numero === +i.numero; })[0];
+      if (!q) throw new Error('No hay una carrera con ese número para este cliente.');
+      if (q.estado !== 'pendiente') return { numero: q.numero, cancelada: false, motivo: 'ya tiene una unidad asignada o ya terminó: debe comunicarse con la central' };
+      return servidor('/bot/cancelar', Object.assign(cuentaDatos(), { id: q.id })).then(function(j){ traerHistorial(); return j && j.ok ? { numero: q.numero, cancelada: true } : { numero: q.numero, cancelada: false, motivo: 'no se pudo cancelar' }; });
+    }
+    if (!i.numero && !a.length && delPanel.length > 1) throw new Error('El cliente tiene varias carreras buscando conductor: ' + delPanel.map(function(c){ return '#' + c.numero + ' ' + corto(c.origen) + (c.destino ? ' → ' + corto(c.destino) : ''); }).join('; ') + '. Pregúntale cuál quiere cancelar.');
+    if (!i.numero && !a.length && delPanel.length === 1) return CANr.execute({ numero: delPanel[0].numero, motivo: i.motivo });
     if (!a.length || !a.some(function(c){ return c.id; })) return canReal(i);
     var obj = i.todas ? a : i.numero ? a.filter(function(c){ return c.numero === +i.numero; }) : (a.length === 1 ? a : null);
     if (!obj) throw new Error('El cliente tiene varias carreras: ' + a.map(breve).join('; ') + '. Pregúntale cuál quiere cancelar (o si todas) y vuelve a usar cancelar_carrera con "numero" o todas=true.');

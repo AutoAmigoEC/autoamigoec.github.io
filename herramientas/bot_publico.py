@@ -53,18 +53,25 @@ R('</style>', '''  .sim{display:none!important}
   .ficha input{font:inherit;font-size:16px;padding:12px;border:1px solid #D0D5DD;border-radius:12px}
   .ficha button{border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:15px;background:#0A0F3C;color:#fff;cursor:pointer}
   .ficha small{color:#667085;font-size:12px;line-height:1.35}
+  .ficha .f-error{color:#D92D20;font-size:13px;font-weight:700}
+  .ficha a{color:#0A0F3C}
+  .ficha [hidden]{display:none!important}
 </style>''')
 R('<b>📞 Llamada de prueba · <span id="ll-tiempo">0:00</span></b>', '<b>AutoAmigo</b><span id="ll-tiempo">0:00</span>')
 
 # ---------- Ficha del cliente (primera vez) ----------
 R('<div class="sim" id="sim" hidden></div>', '''<div class="sim" id="sim" hidden></div>
   <div class="ficha" id="ficha" hidden><form id="ficha-f">
-    <h2>Bienvenido/a a AutoAmigo</h2>
-    <p>Para enviarte una unidad necesitamos tu nombre y tu número de celular. Solo te los pedimos esta vez.</p>
-    <label>Nombre <input id="f-nombre" autocomplete="given-name" maxlength="40" required></label>
+    <h2 id="f-titulo">Bienvenido/a a AutoAmigo</h2>
+    <p id="f-texto">Para enviarte una unidad necesitamos tu nombre, tu número de celular y una clave. Solo te los pedimos esta vez.</p>
+    <label id="f-nombre-l">Nombre <input id="f-nombre" autocomplete="given-name" maxlength="40"></label>
     <label>Celular <input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="09…" maxlength="15" required></label>
-    <small>Usamos tu número solo para tu carrera: el conductor o la central pueden llamarte si hace falta.</small>
-    <button>Continuar</button>
+    <label><span id="f-clave-t">Crea una clave</span> <input id="f-clave" type="password" autocomplete="new-password" minlength="4" maxlength="40" required></label>
+    <label id="f-clave2-l">Confirma tu clave <input id="f-clave2" type="password" autocomplete="new-password" maxlength="40"></label>
+    <small id="f-error" class="f-error" hidden></small>
+    <small>Usamos tu número solo para tus carreras: el conductor o la central pueden llamarte si hace falta. Con tu clave nadie más puede ver tus carreras.</small>
+    <button id="f-boton">Continuar</button>
+    <small id="f-otra"><a href="#" id="f-cambiar">Usar otro número</a> · ¿Olvidaste tu clave? Comunícate con la central.</small>
   </form></div>''')
 
 # ---------- Cerebro: nuestro servidor (Claude). Nivel económico → Haiku; difícil → Sonnet ----------
@@ -131,7 +138,7 @@ R("var q = pl[k++], letra = MotorLugares.clave(q, 1);", "var q = pl[k++], letra 
 R("        if (carreraActiva()) throw new Error('El cliente ya tiene una carrera activa.');\n", "")
 R("        if (carreraActiva()) throw new Error('El cliente ya tiene una carrera activa; no se creó otra.');\n", "")
 R("    if (S.recienCreada || carreraActiva() || S.pendiente) return t;", "    if (S.recienCreada || S.pendiente) return t;")
-R("    if (p && !act) estado += ", "    if (p) estado += ")
+R("    if (p && !act) estado += ", "    estado += textoPanel();   // todas las carreras de ese número (dueño 6-dic-2026)\n    if (p) estado += ")
 R("""      'El cliente YA tiene la carrera #' + act.numero + ' en estado: ' + ({buscando:'buscando conductor', aceptada:'conductor en camino (Unidad ' + (act.cond||[])[0] + ')', viaje:'en viaje'})[act.estado] + '. Recogida: ' + act.origen + (act.destino ? '. Destino: ' + act.destino : '') + '.';""",
   """      'El cliente YA tiene ' + listaActivas() + '.';""")
 R("'OTROS: si ya tiene una carrera activa, no crees otra, dile en qué estado va. Puede cancelarla con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central.",
