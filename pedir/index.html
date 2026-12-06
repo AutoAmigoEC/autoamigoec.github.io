@@ -766,7 +766,7 @@ var RevisorEstilo = (function () {
     var g = LL.gen || 0;
     nuevos.forEach(function(m){ cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(m.texto) : null; }); });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
-      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 0);   // dueño 6-dic-2026: sin espacio callado
+      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
       return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
