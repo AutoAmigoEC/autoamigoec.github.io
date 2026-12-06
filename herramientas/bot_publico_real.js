@@ -133,7 +133,7 @@
   // Respaldo cuando el cerebro no devuelve nada: nunca silencio (dueño 6-dic-2026)
   function respuestaDeRespaldo(){
     var u = (S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0] || {}).texto || '';
-    if (/gracias|chao|chau|adi[oó]s|hasta luego|nos vemos|vuelvo a llamar|volver[eé] a llamar|te llamo|bendiciones/i.test(u)) return 'Aquí estamos cuando nos necesites. Que tengas un excelente día.';
+    if (/gracias|chao|chau|adi[oó]s|hasta luego|nos vemos|vuelvo a llamar|volver[eé] a llamar|te llamo|bendiciones/i.test(u)) return 'Gracias por confiar en AutoAmigo, que tengas un excelente día.';
     return '¿Te puedo ayudar con algo más?';
   }
   // ---------- Varias carreras a la vez (pedido del dueño 5-dic-2026) ----------
