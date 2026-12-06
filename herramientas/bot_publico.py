@@ -215,6 +215,11 @@ R("    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) 
   "    if (LL.escuchando && LL.rec && !LL.dict && Date.now() - (LL.escAct || 0) > 12000) { var viejo = LL.rec; LL.escuchando = false; LL.rec = null; try { viejo.onend = null; viejo.abort(); } catch (e) { } }\n    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();")
 
 
+# ---------- Pedido grande que llega de a poco (pedido del dueño 6-dic-2026) ----------
+R("    estado += textoPanel();", "    estado += textoPanel() + textoLista();")
+R("    if (!dificil && (S.pendiente || S.pendienteLote ||", "    if (!dificil && (S.pendiente || S.pendienteLote || (S.listaLote && S.listaLote.length) ||")
+R("Máximo 30 carreras por mensaje.", "Máximo 30 carreras por pedido. SI LAS MANDA DE A POCO (una o varias por mensaje, o con otras conversaciones en medio): guarda cada carrera nueva con agregar_a_lista apenas llegue (sin repetir las que ya están en LISTA DEL PEDIDO GRANDE), dile cuántas llevan (\"Llevamos 12 de 30, envíame la siguiente\") y, cuando diga que ya terminó o lleguen todas las que anunció, usa mostrar_varias SIN carreras para mostrarle el resumen de toda la lista y que confirme con un solo Sí. Si quiere quitar o corregir una, usa quitar_de_lista y vuelve a agregarla corregida.")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 

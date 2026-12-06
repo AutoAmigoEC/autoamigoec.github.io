@@ -169,17 +169,38 @@
 
   // ---------- Varias carreras a direcciones distintas en un solo pedido (pedido del dueño 5-dic-2026) ----------
   HERRAMIENTAS.push({ name: 'mostrar_varias',
-    description: 'Guarda VARIAS carreras a direcciones distintas que el cliente envió en un solo mensaje (por ejemplo una empresa). La página arma el resumen de todas y, si el cliente responde Sí, las envía todas juntas. Úsala en vez de mostrar_resumen cuando son 2 o más carreras distintas.',
+    description: 'Guarda VARIAS carreras a direcciones distintas que el cliente envió en un solo mensaje (por ejemplo una empresa). La página arma el resumen de todas y, si el cliente responde Sí, las envía todas juntas. Úsala en vez de mostrar_resumen cuando son 2 o más carreras distintas. Sin "carreras" muestra toda la LISTA DEL PEDIDO GRANDE guardada.',
     inputSchema: { type: 'object', properties: { carreras: { type: 'array', maxItems: 30, items: { type: 'object', properties: {
       recogida: { type: 'string' }, referencia: { type: 'string' }, destino: { type: 'string', description: 'Vacío si no tiene destino (taxímetro).' },
-      pasajero: { type: 'string', description: 'Nombre de quien viaja, si no es el cliente.' }, pasajero_tel: { type: 'string', description: 'Celular de quien viaja, si no es el cliente.' } }, required: ['recogida'] } } }, required: ['carreras'] },
+      pasajero: { type: 'string', description: 'Nombre de quien viaja, si no es el cliente.' }, pasajero_tel: { type: 'string', description: 'Celular de quien viaja, si no es el cliente.' } }, required: ['recogida'] } } } },
     execute: function(i){
+      if ((!i.carreras || !i.carreras.length) && S.listaLote.length) i = { carreras: S.listaLote.map(function(x){ return { recogida: x.recogida, referencia: x.referencia, destino: x.destino, pasajero: x.pasajero, pasajero_tel: x.pasajeroTel }; }) };
       var l = (i.carreras || []).slice(0, 30).map(function(x){ return { recogida: String(x.recogida || '').trim(), referencia: String(x.referencia || '').trim(), destino: String(x.destino || '').trim(),
         pasajero: String(x.pasajero || '').trim(), pasajeroTel: String(x.pasajero_tel || '').replace(/[^\d+]/g, '') }; }).filter(function(x){ return x.recogida; });
       if (!l.length) throw new Error('No llegó ninguna carrera con recogida.');
       S.pendienteLote = l; S.pendiente = null; S.turno.lote = true;
       return 'Resumen de ' + l.length + ' carreras guardado. La página se lo muestra al cliente para que confirme con Sí.';
     } });
+  // Pedido grande que llega de a poco: la PÁGINA guarda la lista (no depende de la memoria del cerebro)
+  S.listaLote = S.listaLote || [];
+  function itemLote(x){ return { recogida: String(x.recogida || '').trim(), referencia: String(x.referencia || '').trim(), destino: String(x.destino || '').trim(),
+    pasajero: String(x.pasajero || '').trim(), pasajeroTel: String(x.pasajero_tel || x.pasajeroTel || '').replace(/[^\d+]/g, '') }; }
+  var ESQ_CARRERA = { type: 'object', properties: { recogida: { type: 'string' }, referencia: { type: 'string' }, destino: { type: 'string' }, pasajero: { type: 'string' }, pasajero_tel: { type: 'string' } }, required: ['recogida'] };
+  HERRAMIENTAS.push({ name: 'agregar_a_lista', description: 'Pedido grande que el cliente manda DE A POCO: agrega una o varias carreras a la lista guardada en la página. Úsala cada vez que llegue una carrera nueva del pedido grande.',
+    inputSchema: { type: 'object', properties: { carreras: { type: 'array', items: ESQ_CARRERA }, total_anunciado: { type: 'number', description: 'Cuántas dijo el cliente que serían en total, si lo dijo.' } }, required: ['carreras'] },
+    execute: function(i){
+      (i.carreras || []).map(itemLote).filter(function(x){ return x.recogida; }).forEach(function(x){ if (S.listaLote.length < 30) S.listaLote.push(x); });
+      if (+i.total_anunciado > 0) S.totalLote = Math.min(30, +i.total_anunciado);
+      return { en_lista: S.listaLote.length, total_anunciado: S.totalLote || null };
+    } });
+  HERRAMIENTAS.push({ name: 'quitar_de_lista', description: 'Quita una carrera de la lista del pedido grande por su posición (1 = la primera).',
+    inputSchema: { type: 'object', properties: { posicion: { type: 'number' } }, required: ['posicion'] },
+    execute: function(i){ var k = (+i.posicion || 0) - 1; if (k < 0 || k >= S.listaLote.length) throw new Error('No hay una carrera en esa posición.'); S.listaLote.splice(k, 1); return { en_lista: S.listaLote.length }; } });
+  function textoLista(){
+    var l = S.listaLote || []; if (!l.length) return '';
+    return ' LISTA DEL PEDIDO GRANDE (guardada en la página, todavía NO enviada; ' + l.length + (S.totalLote ? ' de ' + S.totalLote + ' anunciadas' : '') + '): ' +
+      l.map(function(x, k){ return (k + 1) + ') ' + x.recogida + (x.destino ? ' → ' + x.destino : '') + (x.pasajero ? ' (' + x.pasajero + ')' : ''); }).join('; ') + '.';
+  }
   function textoLote(l){
     var t = ['📋 *Confirma tus ' + l.length + ' carreras*'];
     l.forEach(function(x, k){
@@ -194,7 +215,7 @@
   function enviarLote(){
     var l = S.pendienteLote; if (!l) return;
     if (!(S.perfil || {}).token) { revisarFicha(); S.msgs.push({ de: 'robot', texto: 'Para enviar tus carreras necesitamos tu número de celular y tu clave. Escríbelo en la ventana que se abrió y luego responde *Sí* para confirmar de nuevo.', t: Date.now() }); pintarChat(); return; }
-    S.pendienteLote = null; S.pensando = true; pintarChat();
+    S.pendienteLote = null; S.listaLote = []; S.totalLote = null; S.pensando = true; pintarChat();
     var ok = [], fallas = [], cadena = Promise.resolve();
     l.forEach(function(x, k){
       cadena = cadena.then(function(){
