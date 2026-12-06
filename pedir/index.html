@@ -329,7 +329,7 @@
     S.turno = {};
     S.pensando = true; S.recienCreada = false; pintarChat();
     var ya = yaDados();
-    var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo con una frase muy corta, por ejemplo "Listo." o "Con gusto."\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
+    var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo con una frase muy corta, por ejemplo "Listo." o "Con gusto." EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
     iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){
       var todo = String(r.text || ''), m = todo.match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/);
@@ -570,6 +570,7 @@
     var u = S.msgs[S.msgs.length - 1], t = MotorLugares.norm(u && u.texto);
     var palabras = t.split(' ').length;
     var dificil = palabras > 22 || /\b(porque|por que|como|cual|cuales|donde|cuando|puedo|pueden|podrian|aceptan|tienen|hay|explica|diferencia|recomienda|reclamo|queja|olvide|perdi|deje|robo|accidente|programa|manana|pasado|reserva|otra persona|mi mama|mi papa|mi hijo|mi hija|mi esposa|mi esposo|demora|tarda|cerca)\b/.test(t);
+    if (!dificil && (S.pendiente || S.pendienteLote || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;
     return dificil ? 'default' : 'quick';
   }
   // ---------- La IA (Claude en la prueba, Gemini en la app real) TAMBIÉN cumple la forma de hablar aprobada ----------

@@ -185,6 +185,12 @@ R("'OTROS: el cliente PUEDE pedir otra carrera aunque", """'CONVERSACIÓN NATURA
         '5) Nunca pidas un dato que el cliente ya te dio, aunque haya sido varios mensajes atrás. Lee TODA la conversación antes de responder.',
       'OTROS: el cliente PUEDE pedir otra carrera aunque""")
 
+# "Sí"/"ok" a mitad de un pedido: no contestar solo "Listo." (error real del dueño 6-dic-2026)
+R('responde solo con una frase muy corta, por ejemplo \"Listo.\" o \"Con gusto.\"',
+  'responde solo con una frase muy corta, por ejemplo \"Listo.\" o \"Con gusto.\" EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde \"sí\", \"ok\", \"listo\" o algo parecido, NUNCA contestes solo \"Listo.\": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo \"Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia.\"). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.')
+# A mitad de un pedido, las respuestas cortas ("sí", "ok") van al cerebro más inteligente
+R("    return dificil ? 'default' : 'quick';", "    if (!dificil && (S.pendiente || S.pendienteLote || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;\n    return dificil ? 'default' : 'quick';")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
