@@ -173,6 +173,18 @@ R("  function colgar(motivo){\n    S.llamada = false;",
   function colgar(motivo){
     S.llamada = false;""")
 
+# ---------- Conversación natural (pedido del dueño 6-dic-2026) ----------
+# Ya no se pegan frases automáticas ("Indícame una referencia…", "¿Deseas que te enviemos…?") al final de las respuestas:
+# el cerebro decide cuándo pedir un dato, como lo haría una persona.
+R("    if (S.recienCreada || S.pendiente || S.pendienteLote) return t;", "    return t;   // dueño 6-dic-2026: sin frases pegadas automáticamente")
+R("'OTROS: el cliente PUEDE pedir otra carrera aunque", """'CONVERSACIÓN NATURAL (muy importante): conversa como la mejor operadora humana, no como un formulario. ' +
+        '1) Responde SIEMPRE primero, de forma directa, a lo que el cliente acaba de decir o preguntar. ' +
+        '2) Si el cliente cambia de tema (una pregunta de la empresa, un comentario, una queja, algo personal), síguelo con naturalidad y en ESE mensaje NO le pidas datos de la carrera; no vuelvas a hacer una pregunta que ya hiciste si él habló de otra cosa. ' +
+        '3) Cuando el cliente regrese al pedido (o responda "ok", "listo", "ya", "sigamos"), retoma donde iban: recuerda todo lo que ya dio y pide solo lo que falta, con una frase natural (por ejemplo "Para enviarte la unidad solo me falta la referencia."). ' +
+        '4) Si cambia por completo de pedido (otra recogida u otro destino), usa lo nuevo y olvida lo que ya no aplica; si no está claro si quiere cambiar el pedido o hacer uno adicional, pregúntale. ' +
+        '5) Nunca pidas un dato que el cliente ya te dio, aunque haya sido varios mensajes atrás. Lee TODA la conversación antes de responder.',
+      'OTROS: el cliente PUEDE pedir otra carrera aunque""")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
