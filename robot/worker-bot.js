@@ -12,12 +12,17 @@
  *   POST /bot/estado   el cliente consulta cómo va SU carrera (con el código secreto que recibió al crearla)
  *   POST /bot/cancelar el cliente cancela SU carrera mientras todavía se busca conductor (igual que el panel)
  *   GET  /bot/estado   (sin cuerpo) dice si el servidor está bien configurado
+ *   POST /bot/cuenta   el cliente crea su cuenta (nombre, número y clave) la primera vez (dueño 6-dic-2026)
+ *   POST /bot/entrar   entra con su número y clave desde otro dispositivo
+ *   POST /bot/historial todas las carreras de ese número (bot, llamada, app del cliente, panel) para que el bot las conozca
+ * Las carreras guardan "telK" (los últimos 9 dígitos del teléfono de quien viaja) y "cuentaK" (de quien la pidió) para buscarlas por número.
  */
 const DB = 'https://autoamigo-be443-default-rtdb.firebaseio.com';
 const ORIGENES = ['https://autoamigoec.github.io'];
 const MODELOS = ['claude-sonnet-5-5', 'claude-haiku-5-5'];   // el cerebro lo elige la página entre estos; por defecto Sonnet
 const LIM = { pensarIpDia: 600, pensarDia: 30000, carreraIpHora: 1e9, carreraTelDirHora: 10 };   // dueño 5-dic-2026: mismo número + misma dirección de recogida: 10 por hora; lo demás sin límite
 const ESTADOS_VIVOS = ['pendiente', 'aceptada', 'ejecucion'];
+const telK = t => { const d = String(t || '').replace(/\D/g, ''); return d.length >= 9 ? d.slice(-9) : ''; };   // mismo número aunque se escriba 09…, +593 9…, con espacios
 
 // ---------- Misma lógica de precio y comisión que el panel (despacho.js). Si cambia allá, cambiarla aquí. ----------
 const CONFIG_DEFECTO = { cascadaSeg: 10, prioridadMin: 20, rechazoSeg: 60, arranqueC: 50, kmC: 50, esperaC: 5, esperaCadaSeg: 30, gratisSeg: 30, minimaC: 250,
@@ -55,6 +60,9 @@ export default {
       if (url.pathname.endsWith('/bot/carrera')) return json(await crearCarrera(b, env, ip), 200, origen);
       if (url.pathname.endsWith('/bot/estado')) return json(await estadoCarrera(b, env), 200, origen);
       if (url.pathname.endsWith('/bot/cancelar')) return json(await cancelarCarrera(b, env), 200, origen);
+      if (url.pathname.endsWith('/bot/cuenta')) return json(await crearCuenta(b, env, ip), 200, origen);
+      if (url.pathname.endsWith('/bot/entrar')) return json(await entrar(b, env, ip), 200, origen);
+      if (url.pathname.endsWith('/bot/historial')) return json(await historial(b, env), 200, origen);
       return json({ ok: false, error: 'ruta' }, 404, origen);
     } catch (e) {
       return json({ ok: false, error: String(e && e.message || e).slice(0, 200) }, 500, origen);
@@ -79,6 +87,7 @@ const txt = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' '
 const enEcuador = (la, lo) => typeof la === 'number' && typeof lo === 'number' && la > -5.1 && la < 1.7 && lo > -92.1 && lo < -75.1;
 async function crearCarrera(b, env, ip) {
   if (!env.FIREBASE_SA) throw new Error('Falta FIREBASE_SA en Cloudflare');
+  const cta = await autorizado(b, env); if (!cta) return { ok: false, error: 'cuenta' };
   const tel = String(b.telefono || '').replace(/[^\d+]/g, '');
   if (!/^\+?\d{9,15}$/.test(tel)) return { ok: false, error: 'telefono' };
   const o = b.recogida || {};
@@ -103,7 +112,7 @@ async function crearCarrera(b, env, ip) {
   const c = {
     numero, estado: 'pendiente', creada: { '.sv': 'timestamp' }, ofertaDesde: prog ? prog - 20 * 60e3 : { '.sv': 'timestamp' },
     creadaPor: b.via === 'llamada' ? 'llamada' : 'bot', fuente: b.via === 'llamada' ? 'llamada' : 'bot',
-    cliente: txt(b.cliente, 60) || 'Cliente del bot', telefono: tel,
+    cliente: txt(b.cliente, 60) || 'Cliente del bot', telefono: tel, telK: telK(tel), cuentaK: cta.k,
     origen: { dir: txt(o.dir), lat: o.lat, lng: o.lng }, destino,
     precioFijo: false, tarifa: null, tarifaEstimadaC: estC, kmEstimado: conKm ? Math.round(km * 10) / 10 : null,
     comisionMinC: estC ? comisionC(estC, cfg) : cfgCompleta(cfg).comisionMinC,
@@ -154,12 +163,83 @@ async function propia(b, env) {
   return reg && reg.secreto === await huella(cod) ? id : null;
 }
 async function cancelarCarrera(b, env) {
-  const id = await propia(b, env); if (!id) return { ok: false, error: 'codigo' };
-  const c = await db(env, 'GET', 'carreras/' + id);
+  let id = await propia(b, env), c = null;
+  if (!id) {   // con la cuenta: cualquier carrera de ese número (bot, llamada, app, panel)
+    const cta = await autorizado(b, env), x = String(b.id || '');
+    if (!cta || !/^-[A-Za-z0-9_-]{6,40}$/.test(x)) return { ok: false, error: 'codigo' };
+    c = await db(env, 'GET', 'carreras/' + x);
+    if (!c || (telK(c.telefono) !== cta.k && c.cuentaK !== cta.k)) return { ok: false, error: 'codigo' };
+    id = x;
+  }
+  c = c || await db(env, 'GET', 'carreras/' + id);
   if (!c) return { ok: false, error: 'no existe' };
   if (c.estado !== 'pendiente') return { ok: false, error: 'ya tiene conductor', estado: c.estado };
   await db(env, 'PATCH', 'carreras/' + id, { estado: 'cancelada', cancelada: { '.sv': 'timestamp' }, solicitudes: null, canceladaPor: 'cliente (bot)' });
   return { ok: true };
+}
+
+// ---------- Cuentas del cliente: número + clave (dueño 6-dic-2026) ----------
+// La clave se guarda cifrada (PBKDF2 con sal); nadie puede leerla. Cada dispositivo recibe una "llave" (token) y no vuelve a pedir la clave.
+async function cifrar(clave, sal) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(sal), iterations: 10000 }, k, 256);
+  return b64urlBytes(new Uint8Array(bits));
+}
+async function nuevaLlave(env, k) {
+  const t = rnd(32);
+  await db(env, 'PATCH', 'botCuentas/' + k + '/llaves', { [await huella(t)]: { '.sv': 'timestamp' } });
+  return t;
+}
+async function autorizado(b, env) {
+  const k = telK(b.cuenta), t = String(b.token || '');
+  if (!k || t.length < 20) return null;
+  const ok = await db(env, 'GET', 'botCuentas/' + k + '/llaves/' + await huella(t));
+  return ok ? { k } : null;
+}
+async function crearCuenta(b, env, ip) {
+  const k = telK(b.telefono), nombre = txt(b.nombre, 40), clave = String(b.clave || '');
+  if (!k) return { ok: false, error: 'telefono' };
+  if (!nombre) return { ok: false, error: 'nombre' };
+  if (clave.length < 4 || clave.length > 40) return { ok: false, error: 'clave' };
+  if (!pasa('cta|' + ip, 20, 3600e3)) return { ok: false, error: 'limite' };
+  if (await db(env, 'GET', 'botCuentas/' + k + '/clave')) return { ok: false, error: 'existe' };
+  const sal = rnd(16);
+  await db(env, 'PATCH', 'botCuentas/' + k, { nombre, sal, clave: await cifrar(clave, sal), creada: { '.sv': 'timestamp' } });
+  return { ok: true, token: await nuevaLlave(env, k), nombre };
+}
+async function entrar(b, env, ip) {
+  const k = telK(b.telefono), clave = String(b.clave || '');
+  if (!k) return { ok: false, error: 'telefono' };
+  if (!pasa('in|' + k, 8, 900e3) || !pasa('in|' + ip, 40, 900e3)) return { ok: false, error: 'intentos' };   // contra los que adivinan
+  const c = await db(env, 'GET', 'botCuentas/' + k);
+  if (!c || !c.clave) return { ok: false, error: 'nueva' };
+  if (await cifrar(clave, c.sal) !== c.clave) return { ok: false, error: 'clave' };
+  return { ok: true, token: await nuevaLlave(env, k), nombre: c.nombre || '' };
+}
+// Todas las carreras de ese número de los últimos 7 días (las que pidió para él y las que pidió para otros)
+async function historial(b, env) {
+  const cta = await autorizado(b, env); if (!cta) return { ok: false, error: 'cuenta' };
+  const buscar = async campo => {
+    try { return (await db(env, 'GET', 'carreras', undefined, 'orderBy=' + encodeURIComponent('"' + campo + '"') + '&equalTo=' + encodeURIComponent('"' + cta.k + '"') + '&limitToLast=25')) || {}; }
+    catch (e) { return null; }   // falta el índice en las reglas de Firebase
+  };
+  const a = await buscar('telK'), d = await buscar('cuentaK');
+  if (a === null && d === null) return { ok: true, carreras: [], aviso: 'indice' };
+  const todas = Object.assign({}, a || {}, d || {}), desde = Date.now() - 7 * 86400e3, lista = [];
+  for (const id of Object.keys(todas)) {
+    const c = todas[id]; if (!c || (c.creada || 0) < desde) continue;
+    const r = { id, numero: c.numero, estado: c.estado, creada: c.creada, cliente: c.cliente || '', telefono: c.telefono || '',
+      origen: (c.origen || {}).dir || '', destino: (c.destino || {}).dir || '', referencia: c.exacta || '', fuente: c.fuente || c.creadaPor || 'panel',
+      tarifaEstimadaC: c.tarifaEstimadaC || null, recogerEn: c.recogerEn || null, avisos: c.avisos || {} };
+    if (c.estado === 'finalizada') r.totalC = c.tarifaC || Math.round((c.tarifa || 0) * 100);
+    if (c.conductor && ESTADOS_VIVOS.includes(c.estado) && c.estado !== 'pendiente') {
+      const p = (await db(env, 'GET', 'conductores/' + c.conductor)) || {};
+      r.conductor = { nombre: c.conductorNombre || p.nombre || '', unidad: c.unidad || p.unidad || '', placa: p.placa || '', vehiculo: p.vehiculo || p.colorCarro || '' };
+    }
+    lista.push(r);
+  }
+  lista.sort((x, y) => (y.creada || 0) - (x.creada || 0));
+  return { ok: true, carreras: lista.slice(0, 25) };
 }
 
 // ---------- Firebase con la cuenta de servicio ----------
@@ -180,8 +260,8 @@ async function token(env) {
   acceso = j.access_token; accesoHasta = Date.now() + 50 * 60e3;
   return acceso;
 }
-async function db(env, metodo, ruta, cuerpo) {
-  const r = await fetch(DB + '/' + ruta + '.json', { method: metodo, headers: { authorization: 'Bearer ' + await token(env), 'content-type': 'application/json' }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+async function db(env, metodo, ruta, cuerpo, consulta) {
+  const r = await fetch(DB + '/' + ruta + '.json' + (consulta ? '?' + consulta : ''), { method: metodo, headers: { authorization: 'Bearer ' + await token(env), 'content-type': 'application/json' }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
   if (!r.ok) throw new Error('firebase ' + r.status);
   return r.json();
 }

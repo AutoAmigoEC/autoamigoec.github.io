@@ -1294,6 +1294,7 @@
       programada: prog ? true : null,
       cliente: $('#c-cliente').value.trim(),
       telefono: $('#c-telefono').value.trim(),
+      telK: (function (d) { d = d.replace(/\D/g, ''); return d.length >= 9 ? d.slice(-9) : null; })($('#c-telefono').value),   // para que el bot encuentre las carreras de ese número (dueño 6-dic-2026)
       origen: { dir: $('#c-origen').value.trim(), lat: NC.origen.lat, lng: NC.origen.lng },
       destino: destino,
       precioFijo: p.precioFijo,
