@@ -243,6 +243,11 @@ R("""    S.llamada = true; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = 
 R("    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){",
   "    var deLlamada = S.llamada ? LL.n : 0;\n    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){\n      if (deLlamada && (!S.llamada || deLlamada !== LL.n)) { S.pensando = false; pintarChat(); return; }   // era de una llamada que ya terminó")
 
+# ---------- Nunca quedarse callado (error real del dueño 6-dic-2026: "gracias, te volveré a llamar" → silencio) ----------
+R("      if (S.recienCreada) final = mensajeCreada();\n      S.msgs.push({ de: 'robot', texto: final, t: Date.now() });",
+  "      if (S.recienCreada) final = mensajeCreada();\n      if (!String(final || '').replace(/[\\s.,;:!¡?¿-]/g, '')) final = respuestaDeRespaldo();   // nunca un mensaje vacío ni silencio\n      S.msgs.push({ de: 'robot', texto: final, t: Date.now() });")
+R("'OTROS: el cliente PUEDE pedir otra carrera aunque", "'DESPEDIDAS: si el cliente agradece o se despide (\"gracias\", \"te vuelvo a llamar\", \"chao\"), respóndele SIEMPRE con una despedida corta y amable, por ejemplo \"Aquí estamos cuando nos necesites. Que tengas un excelente día.\" Nunca dejes un mensaje sin respuesta ni un mensaje vacío.',\n      'OTROS: el cliente PUEDE pedir otra carrera aunque")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
