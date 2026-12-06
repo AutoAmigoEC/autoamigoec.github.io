@@ -194,6 +194,10 @@ R("    return dificil ? 'default' : 'quick';", "    if (!dificil && (S.pendiente
 # Respuesta corta: solo "Listo." (pedido del dueño 6-dic-2026: ni "Con gusto." ni "De nada.")
 R('responde solo con una frase muy corta, por ejemplo "Listo." o "Con gusto." EXCEPCIÓN', 'responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN')
 
+# La respuesta corta FIJA (sin IA) solo justo después de que la carrera ya fue enviada; y siempre "Listo." (pedido del dueño 6-dic-2026)
+R("    if (!ant || ant.de !== 'robot') return false;", "    if (!ant || ant.de !== 'robot') return false;\n    if (!/fue enviada|fueron enviadas|Gracias por viajar/.test(ant.texto)) return false;   // a mitad de un pedido lo lee la IA: nunca \"Listo.\" que haga creer que ya se envió")
+R("    var r = /gracias/.test(t) ? 'Con gusto.' : 'Listo.';\n    if (ant.texto === r) r = r === 'Listo.' ? 'Perfecto.' : 'A ti.';", "    var r = 'Listo.';")
+
 # Después de dar un precio, siempre preguntar si quiere la unidad (pedido del dueño 6-dic-2026)
 R("'OTROS: el cliente PUEDE pedir otra carrera aunque", "'DESPUÉS DE DAR UN PRECIO (o una cotización): nunca termines solo con el precio. Si ya tienes recogida, referencia y destino, usa mostrar_resumen en ese MISMO turno para que el cliente confirme con un solo Sí. Si falta algún dato, termina con: \"¿Deseas que te enviemos una unidad? Para eso solo me falta …\" (di exactamente qué falta).',\n      'OTROS: el cliente PUEDE pedir otra carrera aunque")
 

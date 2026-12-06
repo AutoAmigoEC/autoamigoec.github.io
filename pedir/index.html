@@ -966,9 +966,9 @@ var RevisorEstilo = (function () {
     var t = quitarTildes(u.texto).replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!/^((si|ok|okey|okay|listo|perfecto|ya|bueno|vale|excelente|genial|chevere|dale|esta bien|si esta bien|ok esta bien|todo bien|entendido)( (gracias|muchas gracias))?|(muchas )?gracias)$/.test(t)) return false;
     if (!ant || ant.de !== 'robot') return false;
+    if (!/fue enviada|fueron enviadas|Gracias por viajar/.test(ant.texto)) return false;   // a mitad de un pedido lo lee la IA: nunca "Listo." que haga creer que ya se envió
     if (/\?/.test(ant.texto)) return false;   // si el robot preguntó algo, el "sí" es una respuesta: lo lee la IA   // solo si el robot ya le respondió justo antes (la primera vez la IA explica)
-    var r = /gracias/.test(t) ? 'Con gusto.' : 'Listo.';
-    if (ant.texto === r) r = r === 'Listo.' ? 'Perfecto.' : 'A ti.';
+    var r = 'Listo.';
     S.msgs.push({ de: 'robot', texto: r, t: Date.now() }); pintarChat(); return true;
   }
   function sinRepetir(t){
