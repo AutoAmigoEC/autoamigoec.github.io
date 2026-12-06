@@ -216,6 +216,33 @@ R("    estado += textoPanel();", "    estado += textoPanel() + textoLista();")
 R("    if (!dificil && (S.pendiente || S.pendienteLote ||", "    if (!dificil && (S.pendiente || S.pendienteLote || (S.listaLote && S.listaLote.length) ||")
 R("Máximo 30 carreras por mensaje.", "Máximo 30 carreras por pedido. SI LAS MANDA DE A POCO (una o varias por mensaje, o con otras conversaciones en medio): guarda cada carrera nueva con agregar_a_lista apenas llegue (sin repetir las que ya están en LISTA DEL PEDIDO GRANDE), dile cuántas llevan (\"Llevamos 12 de 30, envíame la siguiente\") y, cuando diga que ya terminó o lleguen todas las que anunció, usa mostrar_varias SIN carreras para mostrarle el resumen de toda la lista y que confirme con un solo Sí. Si quiere quitar o corregir una, usa quitar_de_lista y vuelve a agregarla corregida.")
 
+# ---------- Cada llamada empieza totalmente limpia (pedido del dueño 6-dic-2026) ----------
+# Sin tocar cómo escucha ni cómo habla (la versión 10/10): solo se limpia lo que quedaba de la llamada anterior.
+R("""  function colgar(motivo){
+    S.llamada = false; pararEscucha();""", """  function limpiarLlamada(){   // ambos micrófonos cerrados, voz callada, cola y marcas en cero
+    LL.gen = (LL.gen || 0) + 1; LL.n = (LL.n || 0) + 1;
+    try { pararVigia(); } catch (e) { } pararEscucha();
+    try { speechSynthesis.cancel(); } catch (e) { } try { if (LL.voz) LL.voz.stop(); } catch (e) { }
+    cola = Promise.resolve(); clearTimeout(LL.tMomento);
+    LL.hablando = false; LL.escuchando = false; LL.diciendo = ''; LL.diciendoTodo = []; LL.ecoHasta = 0; LL.sordoHasta = 0; LL.trabado = 0; LL.momento = null;
+  }
+  // Pantalla encendida mientras dura la llamada (si el teléfono se bloquea solo, el navegador corta el micrófono)
+  function pantallaEncendida(si){
+    try {
+      if (si && navigator.wakeLock && !LL.pantalla) navigator.wakeLock.request('screen').then(function(w){ LL.pantalla = w; w.addEventListener('release', function(){ LL.pantalla = null; }); }, function(){ });
+      if (!si && LL.pantalla) { LL.pantalla.release(); LL.pantalla = null; }
+    } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', function(){ if (S.llamada && !document.hidden) pantallaEncendida(true); });
+  function colgar(motivo){
+    S.llamada = false; limpiarLlamada(); pantallaEncendida(false); S.pensando = false;""")
+R("""    S.llamada = true; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();""",
+  """    limpiarLlamada(); pantallaEncendida(true);
+    S.llamada = true; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();""")
+# Una respuesta que llega tarde (de una llamada que ya terminó) no se dice en la llamada siguiente
+R("    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){",
+  "    var deLlamada = S.llamada ? LL.n : 0;\n    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){\n      if (deLlamada && (!S.llamada || deLlamada !== LL.n)) { S.pensando = false; pintarChat(); return; }   // era de una llamada que ya terminó")
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
