@@ -191,6 +191,9 @@ R('responde solo con una frase muy corta, por ejemplo \"Listo.\" o \"Con gusto.\
 # A mitad de un pedido, las respuestas cortas ("sí", "ok") van al cerebro más inteligente
 R("    return dificil ? 'default' : 'quick';", "    if (!dificil && (S.pendiente || S.pendienteLote || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;\n    return dificil ? 'default' : 'quick';")
 
+# Respuesta corta: "De nada." en vez de "Con gusto." (pedido del dueño 6-dic-2026)
+R('por ejemplo "Listo." o "Con gusto." EXCEPCIÓN', 'por ejemplo "Listo." o "De nada." (NUNCA "Con gusto.") EXCEPCIÓN')
+
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
 
