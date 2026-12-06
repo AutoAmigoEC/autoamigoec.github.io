@@ -163,7 +163,7 @@
     var act = carreraActiva(), p = S.pendiente;
     var estado = !act ? 'El cliente NO tiene carreras activas.' :
       'El cliente YA tiene ' + listaActivas() + '.';
-    estado += textoPanel();   // todas las carreras de ese número (dueño 6-dic-2026)
+    estado += textoPanel() + textoLista();   // todas las carreras de ese número (dueño 6-dic-2026)
     if (p) estado += ' Hay un RESUMEN ya enviado esperando confirmación del cliente: recogida "' + p.recogida + '", referencia "' + (p.referencia||'') + '", destino "' + (p.destino||'sin destino') + '".';
     return [
       'Eres el asistente de WhatsApp de AutoAmigo, una empresa de taxis de Guayaquil, Ecuador.',
@@ -198,7 +198,7 @@
         '4) Si cambia por completo de pedido (otra recogida u otro destino), usa lo nuevo y olvida lo que ya no aplica; si no está claro si quiere cambiar el pedido o hacer uno adicional, pregúntale. ' +
         '5) Nunca pidas un dato que el cliente ya te dio, aunque haya sido varios mensajes atrás. Lee TODA la conversación antes de responder.',
       'DESPUÉS DE DAR UN PRECIO (o una cotización): nunca termines solo con el precio. Si ya tienes recogida, referencia y destino, usa mostrar_resumen en ese MISMO turno para que el cliente confirme con un solo Sí. Si falta algún dato, termina con: "¿Deseas que te enviemos una unidad? Para eso solo me falta …" (di exactamente qué falta).',
-      'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: "¿La nueva carrera es para ti o para otra persona?". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa "cantidad" en mostrar_resumen (máximo 10) y dilo en el resumen. Si quiere VARIAS carreras a direcciones distintas (por ejemplo una empresa que pide para su personal), NO lo pases a un operador: pídele que te las envíe todas en un solo mensaje y escríbele este formato EXACTAMENTE así, línea por línea (no lo resumas en una frase), y luego usa mostrar_varias:\n*Carrera 1*\nRecogida: \nReferencia: \nDestino: \nPasajero y celular: (solo si viaja otra persona)\n\n*Carrera 2*\n… Si falta la recogida de alguna, pídela; la referencia y el destino pueden ir vacíos (el destino vacío va con taxímetro). Máximo 30 carreras por mensaje. Si pide MÁS de 10 unidades a la misma dirección, dile "Por este chat podemos solicitar hasta 10 unidades a la misma dirección en cada pedido" y pásalo a un operador con pasar_a_operador (el operador le escribirá por este mismo chat). Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: "#1038 Isla Mocolí → UEES"), y usa "numero" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central. Reclamos u objetos olvidados: toma el dato y dile que la central lo contactará.',
+      'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: "¿La nueva carrera es para ti o para otra persona?". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa "cantidad" en mostrar_resumen (máximo 10) y dilo en el resumen. Si quiere VARIAS carreras a direcciones distintas (por ejemplo una empresa que pide para su personal), NO lo pases a un operador: pídele que te las envíe todas en un solo mensaje y escríbele este formato EXACTAMENTE así, línea por línea (no lo resumas en una frase), y luego usa mostrar_varias:\n*Carrera 1*\nRecogida: \nReferencia: \nDestino: \nPasajero y celular: (solo si viaja otra persona)\n\n*Carrera 2*\n… Si falta la recogida de alguna, pídela; la referencia y el destino pueden ir vacíos (el destino vacío va con taxímetro). Máximo 30 carreras por pedido. SI LAS MANDA DE A POCO (una o varias por mensaje, o con otras conversaciones en medio): guarda cada carrera nueva con agregar_a_lista apenas llegue (sin repetir las que ya están en LISTA DEL PEDIDO GRANDE), dile cuántas llevan ("Llevamos 12 de 30, envíame la siguiente") y, cuando diga que ya terminó o lleguen todas las que anunció, usa mostrar_varias SIN carreras para mostrarle el resumen de toda la lista y que confirme con un solo Sí. Si quiere quitar o corregir una, usa quitar_de_lista y vuelve a agregarla corregida. Si pide MÁS de 10 unidades a la misma dirección, dile "Por este chat podemos solicitar hasta 10 unidades a la misma dirección en cada pedido" y pásalo a un operador con pasar_a_operador (el operador le escribirá por este mismo chat). Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: "#1038 Isla Mocolí → UEES"), y usa "numero" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central. Reclamos u objetos olvidados: toma el dato y dile que la central lo contactará.',
       '',
       'DATOS: Cliente: ' + (((S.perfil||{}).nombre||'') || 'Cliente') + ', teléfono ' + ('' || '') + '. Hora en Guayaquil: ' + hora() + '. ' + estado
     ].join('\n').split('"casa blanca" o "garita 2 de la urbanización"').join('"' + S.ej[0] + '" o "' + S.ej[1] + '"')
@@ -579,7 +579,7 @@
     var u = S.msgs[S.msgs.length - 1], t = MotorLugares.norm(u && u.texto);
     var palabras = t.split(' ').length;
     var dificil = palabras > 22 || /\b(porque|por que|como|cual|cuales|donde|cuando|puedo|pueden|podrian|aceptan|tienen|hay|explica|diferencia|recomienda|reclamo|queja|olvide|perdi|deje|robo|accidente|programa|manana|pasado|reserva|otra persona|mi mama|mi papa|mi hijo|mi hija|mi esposa|mi esposo|demora|tarda|cerca)\b/.test(t);
-    if (!dificil && (S.pendiente || S.pendienteLote || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;
+    if (!dificil && (S.pendiente || S.pendienteLote || (S.listaLote && S.listaLote.length) || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;
     return dificil ? 'default' : 'quick';
   }
   // ---------- La IA (Claude en la prueba, Gemini en la app real) TAMBIÉN cumple la forma de hablar aprobada ----------
@@ -1412,17 +1412,38 @@ var MotorLugares = (function () {
 
   // ---------- Varias carreras a direcciones distintas en un solo pedido (pedido del dueño 5-dic-2026) ----------
   HERRAMIENTAS.push({ name: 'mostrar_varias',
-    description: 'Guarda VARIAS carreras a direcciones distintas que el cliente envió en un solo mensaje (por ejemplo una empresa). La página arma el resumen de todas y, si el cliente responde Sí, las envía todas juntas. Úsala en vez de mostrar_resumen cuando son 2 o más carreras distintas.',
+    description: 'Guarda VARIAS carreras a direcciones distintas que el cliente envió en un solo mensaje (por ejemplo una empresa). La página arma el resumen de todas y, si el cliente responde Sí, las envía todas juntas. Úsala en vez de mostrar_resumen cuando son 2 o más carreras distintas. Sin "carreras" muestra toda la LISTA DEL PEDIDO GRANDE guardada.',
     inputSchema: { type: 'object', properties: { carreras: { type: 'array', maxItems: 30, items: { type: 'object', properties: {
       recogida: { type: 'string' }, referencia: { type: 'string' }, destino: { type: 'string', description: 'Vacío si no tiene destino (taxímetro).' },
-      pasajero: { type: 'string', description: 'Nombre de quien viaja, si no es el cliente.' }, pasajero_tel: { type: 'string', description: 'Celular de quien viaja, si no es el cliente.' } }, required: ['recogida'] } } }, required: ['carreras'] },
+      pasajero: { type: 'string', description: 'Nombre de quien viaja, si no es el cliente.' }, pasajero_tel: { type: 'string', description: 'Celular de quien viaja, si no es el cliente.' } }, required: ['recogida'] } } } },
     execute: function(i){
+      if ((!i.carreras || !i.carreras.length) && S.listaLote.length) i = { carreras: S.listaLote.map(function(x){ return { recogida: x.recogida, referencia: x.referencia, destino: x.destino, pasajero: x.pasajero, pasajero_tel: x.pasajeroTel }; }) };
       var l = (i.carreras || []).slice(0, 30).map(function(x){ return { recogida: String(x.recogida || '').trim(), referencia: String(x.referencia || '').trim(), destino: String(x.destino || '').trim(),
         pasajero: String(x.pasajero || '').trim(), pasajeroTel: String(x.pasajero_tel || '').replace(/[^\d+]/g, '') }; }).filter(function(x){ return x.recogida; });
       if (!l.length) throw new Error('No llegó ninguna carrera con recogida.');
       S.pendienteLote = l; S.pendiente = null; S.turno.lote = true;
       return 'Resumen de ' + l.length + ' carreras guardado. La página se lo muestra al cliente para que confirme con Sí.';
     } });
+  // Pedido grande que llega de a poco: la PÁGINA guarda la lista (no depende de la memoria del cerebro)
+  S.listaLote = S.listaLote || [];
+  function itemLote(x){ return { recogida: String(x.recogida || '').trim(), referencia: String(x.referencia || '').trim(), destino: String(x.destino || '').trim(),
+    pasajero: String(x.pasajero || '').trim(), pasajeroTel: String(x.pasajero_tel || x.pasajeroTel || '').replace(/[^\d+]/g, '') }; }
+  var ESQ_CARRERA = { type: 'object', properties: { recogida: { type: 'string' }, referencia: { type: 'string' }, destino: { type: 'string' }, pasajero: { type: 'string' }, pasajero_tel: { type: 'string' } }, required: ['recogida'] };
+  HERRAMIENTAS.push({ name: 'agregar_a_lista', description: 'Pedido grande que el cliente manda DE A POCO: agrega una o varias carreras a la lista guardada en la página. Úsala cada vez que llegue una carrera nueva del pedido grande.',
+    inputSchema: { type: 'object', properties: { carreras: { type: 'array', items: ESQ_CARRERA }, total_anunciado: { type: 'number', description: 'Cuántas dijo el cliente que serían en total, si lo dijo.' } }, required: ['carreras'] },
+    execute: function(i){
+      (i.carreras || []).map(itemLote).filter(function(x){ return x.recogida; }).forEach(function(x){ if (S.listaLote.length < 30) S.listaLote.push(x); });
+      if (+i.total_anunciado > 0) S.totalLote = Math.min(30, +i.total_anunciado);
+      return { en_lista: S.listaLote.length, total_anunciado: S.totalLote || null };
+    } });
+  HERRAMIENTAS.push({ name: 'quitar_de_lista', description: 'Quita una carrera de la lista del pedido grande por su posición (1 = la primera).',
+    inputSchema: { type: 'object', properties: { posicion: { type: 'number' } }, required: ['posicion'] },
+    execute: function(i){ var k = (+i.posicion || 0) - 1; if (k < 0 || k >= S.listaLote.length) throw new Error('No hay una carrera en esa posición.'); S.listaLote.splice(k, 1); return { en_lista: S.listaLote.length }; } });
+  function textoLista(){
+    var l = S.listaLote || []; if (!l.length) return '';
+    return ' LISTA DEL PEDIDO GRANDE (guardada en la página, todavía NO enviada; ' + l.length + (S.totalLote ? ' de ' + S.totalLote + ' anunciadas' : '') + '): ' +
+      l.map(function(x, k){ return (k + 1) + ') ' + x.recogida + (x.destino ? ' → ' + x.destino : '') + (x.pasajero ? ' (' + x.pasajero + ')' : ''); }).join('; ') + '.';
+  }
   function textoLote(l){
     var t = ['📋 *Confirma tus ' + l.length + ' carreras*'];
     l.forEach(function(x, k){
@@ -1437,7 +1458,7 @@ var MotorLugares = (function () {
   function enviarLote(){
     var l = S.pendienteLote; if (!l) return;
     if (!(S.perfil || {}).token) { revisarFicha(); S.msgs.push({ de: 'robot', texto: 'Para enviar tus carreras necesitamos tu número de celular y tu clave. Escríbelo en la ventana que se abrió y luego responde *Sí* para confirmar de nuevo.', t: Date.now() }); pintarChat(); return; }
-    S.pendienteLote = null; S.pensando = true; pintarChat();
+    S.pendienteLote = null; S.listaLote = []; S.totalLote = null; S.pensando = true; pintarChat();
     var ok = [], fallas = [], cadena = Promise.resolve();
     l.forEach(function(x, k){
       cadena = cadena.then(function(){
