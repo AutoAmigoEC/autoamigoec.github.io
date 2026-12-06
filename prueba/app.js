@@ -426,7 +426,7 @@
         esc(cd.unidad ? 'Unidad ' + cd.unidad : '') + ' · ' + esc(cd.placa || '') + '<br>' +
         '<span class="pill ' + est + '">' + NOMBRE_ESTADO[est] + '</span> · Saldo ' + dineroC(saldoC(uid)) + '<br>' +
         '<small>GPS hace ' + duracion(Math.floor((t - e.t) / 10000) * 10000) + '</small>' +
-        (cd.telefono ? '<br><a href="tel:' + esc(cd.telefono) + '">Llamar ' + esc(cd.telefono) + '</a>' : '');
+        (cd.telefono ? '<br><a href="tel:' + esc(telVista(cd.telefono)) + '">Llamar ' + esc(telVista(cd.telefono)) + '</a>' : '');
       var m = marcadores[uid];
       if (!m) {
         var el = document.createElement('div');
@@ -475,7 +475,7 @@
       var pop = '<strong>#' + esc(c.numero) + ' · ' + esc(c.cliente) + '</strong><br>' + esc(c.origen.dir || '') +
         (c.exacta ? '<br><small>' + esc(c.exacta) + '</small>' : '') +
         (desdeE > 0 ? '<br><small' + (tarde ? ' class="texto-rojo"' : '') + '>Esperando ' + duracion(Math.floor((t - desdeE) / 60000) * 60000) + '</small>' : '') +
-        (c.telefono ? '<br><strong>' + esc(c.telefono) + '</strong>' + opcionesTel(c.telefono) : '');
+        (c.telefono ? '<br><strong>' + esc(telVista(c.telefono)) + '</strong>' + opcionesTel(c.telefono) : '');
       if (mc.__popup !== pop) { mc.getPopup().setHTML(pop); mc.__popup = pop; }
       puntos.push([c.origen.lat, c.origen.lng]);
     });
@@ -610,7 +610,7 @@
         '<div class="fila"><strong>#' + esc(c.numero) + ' · ' + esc(c.cliente) + '</strong>' +
         '<span class="pill ' + c.estado + '">' + NOMBRE_CARRERA[c.estado] +
         (c.estado === 'pendiente' ? ' · ' + duracion(espera) : '') + '</span></div>' +
-        (c.telefono ? '<div class="cliente-tel">' + telMenu(c.telefono, 'a-' + id) + '</div>' : '') +
+        (c.telefono ? '<div class="cliente-tel">' + telMenu(telVista(c.telefono), 'a-' + id) + '</div>' : '') +
         etiquetaCancelada(c) + avisoRevisar(c) +
         (typeof c.recogerEn === 'number' ? '<span class="etiqueta-prog">Programada · recoger ' + fechaHora(c.recogerEn) + '</span>' : '') +
         '<div class="ruta">De: ' + esc((c.origen || {}).dir || '—') + (c.exacta ? '<br><small>' + esc(c.exacta) + '</small>' : '') + '<br>A: ' + esc((c.destino || {}).dir || 'Sin destino') + '</div>' +
@@ -680,7 +680,7 @@
         (c.aceptada ? duracion(c.aceptada - c.creada) : '—');
       var com = c.estado === 'finalizada' ? dineroC(c.comisionC) + (c.perdidaC ? '<small>pérdida ' + dineroC(c.perdidaC) + '</small>' : '') : '—';
       return '<tr><td><strong>#' + esc(c.numero) + '</strong><small>' + fechaHora(c.creada) + '</small></td>' +
-        '<td>' + esc(c.cliente) + '<small>' + esc(c.telefono || '') + '</small></td>' +
+        '<td>' + esc(c.cliente) + '<small>' + esc(telVista(c.telefono)) + '</small></td>' +
         '<td>' + esc((c.origen || {}).dir || '—') + '<small>→ ' + esc((c.destino || {}).dir || 'Sin destino') + '</small></td>' +
         '<td>' + (c.conductor ? esc(c.conductorNombre || nombreCond(c.conductor)) + '<small>' + esc(c.unidad ? 'U' + c.unidad : '') + '</small>' : '—') + '</td>' +
         '<td><span class="pill ' + (prog ? 'programada' : c.estado) + '">' + (prog ? 'Programada' : NOMBRE_CARRERA[c.estado]) + '</span>' + avisoRevisar(c) + '</td>' +
@@ -731,7 +731,7 @@
         ? '<button class="btn btn-chico" data-bloquear="' + uid + '" data-valor="1">Desbloquear</button>'
         : '<button class="btn btn-chico btn-peligro" data-bloquear="' + uid + '" data-valor="0">Bloquear</button>';
       return '<tr><td><strong>U' + esc(c.unidad || '') + '</strong></td>' +
-        '<td>' + esc(c.nombre) + '<small>' + esc(c.telefono || '') + '</small></td>' +
+        '<td>' + esc(c.nombre) + '<small>' + esc(telVista(c.telefono)) + '</small></td>' +
         '<td>' + esc(c.vehiculo || '') + '<small>' + esc(c.placa || '') + '</small></td>' +
         '<td>' + esc(c.usuario || '') + '</td>' +
         '<td><span class="pill ' + est + '">' + etiqueta + '</span></td>' +
@@ -1064,7 +1064,7 @@
     MapaAA.ruta(NC.mapa, null, null);
     if (c) {
       $('#c-cliente').value = c.cliente || '';
-      $('#c-telefono').value = c.telefono || '';
+      $('#c-telefono').value = telVista(c.telefono);
       $('#c-notas').value = c.notas || '';
       $('#c-exacta').value = c.exacta || '';
       if (c.precioFijo) $('#c-tarifa').value = Number(c.tarifa).toFixed(2);
@@ -1379,6 +1379,8 @@
   // ------------------------------------------------------------------
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
   function soloNum(t) { return String(t || '').replace(/\D/g, ''); }
+  // Teléfonos a la vista siempre como 09… (pedido del dueño 6-dic-2026): +593 96 903 6818 → 0969036818
+  function telVista(t) { var d = String(t || '').replace(/\D/g, ''); if (/^5930\d{8,9}$/.test(d)) return d.slice(3); if (/^593\d{8,9}$/.test(d)) return '0' + d.slice(3); if (/^9\d{8}$/.test(d)) return '0' + d; return String(t || '').trim(); }
   function listaLugares(v) {
     var arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort(function (a, b) { return a - b; }).map(function (k) { return v[k]; }) : []);
     return arr.filter(function (x) { return x && x.dir; });
@@ -1488,7 +1490,7 @@
     $('#sug-cli-telefono').hidden = true;
     NC.cliente = c;
     $('#c-cliente').value = c.nombre;
-    $('#c-telefono').value = c.telefono;
+    $('#c-telefono').value = telVista(c.telefono);
     if (c.restringido) { mostrarRestringido(c); pintarGuardadas(); return; }
     $('#c-cliente-mal').hidden = true;
     $('#c-guardar').disabled = false;
@@ -1524,7 +1526,7 @@
       pintarGuardadas();
       resultados = buscarClientes(inp.value);
       caja.innerHTML = resultados.map(function (c, i) {
-        return '<button type="button" data-i="' + i + '"><strong>' + esc(c.nombre) + ' · ' + esc(c.telefono) +
+        return '<button type="button" data-i="' + i + '"><strong>' + esc(c.nombre) + ' · ' + esc(telVista(c.telefono)) +
           (c.restringido ? ' <em class="tag-rest">Restringido</em>' : '') + '</strong><span>' +
           esc(c.direcciones[0] ? c.direcciones[0].dir : '') + (c.destinos[0] ? ' → ' + esc(c.destinos[0].dir) : '') + '</span></button>';
       }).join('');
@@ -1587,7 +1589,7 @@
       return esc(arr[0].dir) + (arr.length > 1 ? '<small>+' + (arr.length - 1) + ' más</small>' : '');
     }
     var filas = lista.slice(0, 300).map(function (c) {
-      return '<tr class="' + (c.restringido ? 'restringido' : '') + '"><td><strong>' + esc(c.nombre) + '</strong><small>' + esc(c.telefono) + '</small>' +
+      return '<tr class="' + (c.restringido ? 'restringido' : '') + '"><td><strong>' + esc(c.nombre) + '</strong><small>' + esc(telVista(c.telefono)) + '</small>' +
         (c.restringido ? '<span class="tag-rest">Restringido</span><small class="just">' + esc(c.justificacion) + '</small>' : '') +
         '</td><td>' + corta(c.direcciones) + '</td><td>' + corta(c.destinos) + '</td><td>' + c.completadas + '</td><td>' +
         (c.ultima ? fechaHora(c.ultima) : '—') + '</td><td><div class="acciones acciones-cli">' +
@@ -1619,7 +1621,7 @@
     $('#mc-error').hidden = true;
     $('#mc-titulo').textContent = c ? 'Editar cliente' : 'Nuevo cliente';
     if (c) {
-      $('#mc-nombre').value = c.nombre; $('#mc-telefono').value = c.telefono; $('#mc-notas').value = c.notas;
+      $('#mc-nombre').value = c.nombre; $('#mc-telefono').value = telVista(c.telefono); $('#mc-notas').value = c.notas;
       $('#mc-direcciones').value = c.direcciones.map(function (x) { return x.dir; }).join('\n');
       $('#mc-destinos').value = c.destinos.map(function (x) { return x.dir; }).join('\n');
     }
@@ -1671,7 +1673,7 @@
     if ((id = b.getAttribute('data-cli-restringir'))) {
       clienteRestringiendo = clientePorId(id);
       if (!clienteRestringiendo) return true;
-      $('#mr-nombre').textContent = clienteRestringiendo.nombre + ' · ' + clienteRestringiendo.telefono;
+      $('#mr-nombre').textContent = clienteRestringiendo.nombre + ' · ' + telVista(clienteRestringiendo.telefono);
       $('#form-restringir').reset();
       $('#modal-restringir').showModal();
       return true;
@@ -1713,7 +1715,7 @@
     if (!nuevo) {
       var c = S.conductores[uid];
       $('#cd-nombre').value = c.nombre || '';
-      $('#cd-telefono').value = c.telefono || '';
+      $('#cd-telefono').value = telVista(c.telefono);
       $('#cd-unidad').value = c.unidad || '';
       $('#cd-placa').value = c.placa || '';
       $('#cd-vehiculo').value = c.vehiculo || '';
@@ -2103,7 +2105,7 @@
     var cs = S.reporte.carreras;
     Object.keys(cs).sort(function (a, b) { return (cs[a].creada || 0) - (cs[b].creada || 0); }).forEach(function (id) {
       var c = cs[id];
-      filas.push([c.numero, fechaHora(c.creada), c.cliente, c.telefono || '', (c.origen || {}).dir || '', (c.destino || {}).dir || '',
+      filas.push([c.numero, fechaHora(c.creada), c.cliente, telVista(c.telefono), (c.origen || {}).dir || '', (c.destino || {}).dir || '',
         c.unidad || '', c.conductorNombre || '', NOMBRE_CARRERA[c.estado] || c.estado, c.precioFijo ? 'Precio fijo' : 'Taxímetro',
         (Number(c.tarifa) || 0).toFixed(2), ((Number(c.comisionC) || 0) / 100).toFixed(2),
         ((Number(c.comisionCobradaC) || 0) / 100).toFixed(2), ((Number(c.perdidaC) || 0) / 100).toFixed(2),
