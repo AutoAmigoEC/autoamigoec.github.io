@@ -161,7 +161,7 @@ R("    S = { msgs: [], carreras: S.carreras || [], numero: S.numero || 30214, pe
   "    S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat\n    S.llamada = true; LL.hablados = S.msgs.length;")
 # 2) Si tarda en pensar, dice "Un momento, por favor." (como hacía Gemini) en vez de quedarse callado.
 R("    if (S.pensando) { estado('Pensando…'); return; }",
-  "    if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);\n      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 1800);\n      return; }")
+  "    if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);\n      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: espacio mudo más corto\n      return; }")
 # 3) Si algo la deja trabada (por ejemplo un ruido fuerte), vuelve a escuchar sola.
 R("  function colgar(motivo){\n    S.llamada = false;",
   """  setInterval(function(){   // vigilante: la llamada nunca se queda sorda
