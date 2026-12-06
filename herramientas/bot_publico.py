@@ -192,7 +192,17 @@ R('responde solo con una frase muy corta, por ejemplo \"Listo.\" o \"Con gusto.\
 R("    return dificil ? 'default' : 'quick';", "    if (!dificil && (S.pendiente || S.pendienteLote || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;\n    return dificil ? 'default' : 'quick';")
 
 # Respuesta corta: solo "Listo." (pedido del dueño 6-dic-2026: ni "Con gusto." ni "De nada.")
-R('responde solo con una frase muy corta, por ejemplo "Listo." o "Con gusto." EXCEPCIÓN', 'responde solo "Listo." (NUNCA "Con gusto." ni "De nada.") EXCEPCIÓN')
+R('responde solo con una frase muy corta, por ejemplo "Listo." o "Con gusto." EXCEPCIÓN', 'responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN')
+
+# Después de dar un precio, siempre preguntar si quiere la unidad (pedido del dueño 6-dic-2026)
+R("'OTROS: el cliente PUEDE pedir otra carrera aunque", "'DESPUÉS DE DAR UN PRECIO (o una cotización): nunca termines solo con el precio. Si ya tienes recogida, referencia y destino, usa mostrar_resumen en ese MISMO turno para que el cliente confirme con un solo Sí. Si falta algún dato, termina con: \"¿Deseas que te enviemos una unidad? Para eso solo me falta …\" (di exactamente qué falta).',\n      'OTROS: el cliente PUEDE pedir otra carrera aunque")
+
+# Llamada: si el micrófono de Chrome se queda colgado (no termina ni oye nada), se reinicia solo
+R("      try { r.start(); LL.escuchando = true; estado('Te escucho…'); } catch (e) { }",
+  "      r.onspeechstart = r.onaudiostart = function(){ LL.escAct = Date.now(); };\n      var resOrig = r.onresult; r.onresult = function(e){ LL.escAct = Date.now(); return resOrig.call(this, e); };\n      try { r.start(); LL.escuchando = true; LL.escAct = Date.now(); estado('Te escucho…'); } catch (e) { }")
+R("    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();",
+  "    if (LL.escuchando && LL.rec && !LL.dict && Date.now() - (LL.escAct || 0) > 12000) { var viejo = LL.rec; LL.escuchando = false; LL.rec = null; try { viejo.onend = null; viejo.abort(); } catch (e) { } }\n    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();")
+
 
 # ---------- Lo real: crear la carrera, avisos de verdad, cancelar ----------
 R("  pintarChat(); pintarPanel();\n})();\n</script>", open(os.path.join(RAIZ, 'herramientas/bot_publico_real.js')).read() + "\n  pintarChat(); pintarPanel(); revisarFicha(); seguirCarreras();\n})();\n</script>")
