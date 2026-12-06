@@ -59,6 +59,16 @@ ARCHIVOS = {
         'pintarInicio', '@css-inicio',
         '@archivo:prueba-cliente/img/atajos/viaje-dibujo.jpg',
     ],
+    # El BOT publicado y su LLAMADA (pedido del dueño 6-dic-2026: "ponle revisador al bot y a la llamada actual").
+    # Versión aprobada guardada en la rama bot-aprobado-2026-12-06 (commit 2a4c544). Solo se cambia lo que el dueño pida.
+    'pedir/index.html': [
+        # llamada: escuchar, hablar, interrumpir, eco, empezar y colgar
+        'iniciarLlamada', 'colgar', 'limpiarLlamada', 'pantallaEncendida', 'escuchar', 'pararEscucha', 'hablar', 'interrumpir', 'esEco',
+        'revisarLlamada', 'vozNavegador', 'vigilar', 'pararVigia', 'decirCorto', 'paraDecir', 'nuevasPalabras', 'vozFija',
+        # bot: cerebro, reglas, resumen, envío de carreras, cuentas e historial
+        'sampleServidor', 'instrucciones', 'textoExtra', 'nivelIA', 'respuestaCorta', 'pasoSiguiente', 'yaDados', 'textoResumen',
+        'crearEnServidor', 'enviarLote', 'textoLote', 'textoPanel', 'traerHistorial', 'revisarFicha', 'modoFicha', 'mensajeCreada',
+    ],
 }
 
 def bloque(txt, inicio):
@@ -117,9 +127,9 @@ def main():
     viejo = guard.get('@todo', {}); nuevo = actual['@todo']
     archivos = sorted(set(viejo) | set(nuevo))
     trabajo = [(a, 'nuevo' if a not in viejo else 'borrado' if a not in nuevo or nuevo[a] is None else 'cambió') for a in archivos if viejo.get(a) != nuevo.get(a)]
-    if not cambios and not trabajo: print('OK: el mapa protegido está intacto.\nOK: todo el trabajo aprobado está intacto.'); return 0
+    if not cambios and not trabajo: print('OK: el mapa protegido está intacto.\nOK: el bot y la llamada aprobados están intactos.\nOK: todo el trabajo aprobado está intacto.'); return 0
     if cambios:
-        print('CAMBIÓ una parte protegida del mapa:')
+        print('CAMBIÓ una parte protegida (mapa, bot o llamada):')
         for r, n in cambios: print('  -', r, '→', n)
     else: print('OK: el mapa protegido está intacto.')
     if trabajo:
