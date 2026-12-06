@@ -1613,12 +1613,27 @@
         '<button class="btn btn-chico" data-cli-editar="' + c.id + '">Editar</button>' +
         (c.restringido ? '<button class="btn btn-chico" data-cli-quitar="' + c.id + '">Quitar restricción</button>'
                        : '<button class="btn btn-chico btn-peligro" data-cli-restringir="' + c.id + '">Restringir</button>') +
+        '<button class="btn btn-chico" data-cli-clave="' + c.id + '" title="Si olvidó la clave del bot, la borra para que cree una nueva">Borrar clave del bot</button>' +
         '<button class="btn btn-chico btn-peligro" data-cli-eliminar="' + c.id + '">Eliminar</button></div></td></tr>';
     }).join('');
     setHTML('#tabla-clientes', '<thead><tr><th>Cliente</th><th>Recogidas</th><th>Destinos</th><th>Completadas</th><th>Última</th><th></th></tr></thead><tbody>' +
       (filas || '<tr><td colspan="6"><div class="vacio">' + (q.trim() ? 'Ningún cliente coincide.' : 'Aún no hay clientes. Se guardan solos al crear carreras, o usa "+ Nuevo cliente".') + '</div></td></tr>') + '</tbody>');
   }
   $('#buscar-clientes').addEventListener('input', renderClientes);
+  // Clave del bot (pedido del dueño 6-dic-2026): si el cliente la olvidó, la central la borra y él crea una nueva al volver a entrar
+  function borrarClaveBot(tel, nombre) {
+    var d = soloNum(tel), k = d.length >= 9 ? d.slice(-9) : '';
+    if (!k) { toast('Ese número no es válido.', true); return; }
+    db.ref('botCuentas/' + k + '/nombre').once('value').then(function (s) {
+      if (!s.exists()) { toast('El ' + telVista(tel) + ' no tiene cuenta en el bot.'); return; }
+      if (!confirm('¿Borrar la clave del bot del ' + telVista(tel) + ' (' + (s.val() || nombre || 'cliente') + ')?\n\nLa próxima vez que entre al bot creará una clave nueva. Sus carreras no se borran.')) return;
+      return db.ref('botCuentas/' + k).remove().then(function () { toast('Clave borrada. El cliente creará una nueva al entrar.'); });
+    }).catch(function (e) { toast(errorTexto(e), true); });
+  }
+  $('#clave-bot').addEventListener('click', function () {
+    var t = prompt('Número de celular del cliente que olvidó su clave del bot:');
+    if (t) borrarClaveBot(t, '');
+  });
 
   var clienteEditando = null, clienteRestringiendo = null;
   function lineasLugares(texto, previos) {
@@ -1698,6 +1713,7 @@
         .then(function () { toast('Se quitó la restricción.'); }).catch(function (e) { toast(errorTexto(e), true); });
       return true;
     }
+    if ((id = b.getAttribute('data-cli-clave'))) { var cc = clientePorId(id); if (cc) borrarClaveBot(cc.telefono, cc.nombre); return true; }
     if ((id = b.getAttribute('data-cli-eliminar'))) {
       var ce = clientePorId(id);
       if (ce && confirm('¿Eliminar al cliente ' + ce.nombre + '? Sus carreras pasadas no se borran.')) {

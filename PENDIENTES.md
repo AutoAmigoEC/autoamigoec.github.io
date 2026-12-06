@@ -40,8 +40,7 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 
 ## Bot: cuentas con clave e historial (6-dic-2026) — HECHO
 - Publicado: cuenta con número + clave; el bot conoce todas las carreras del número (app, panel, llamada, bot); panel muestra teléfonos como 09… y guarda telK.
-- Opcional: completar telK en las carreras viejas (de antes del 6-dic) para que el bot también las vea.
-- Opcional: botón en el panel para borrar la clave de un cliente que la olvidó (hoy se borra en Firebase: botCuentas/<últimos 9 dígitos>).
+- Hecho: botón "Borrar clave del bot" en Clientes del panel (necesita la regla botCuentas en Firebase).
 - Opcional: "pedido grande" (lista que se va llenando + Sonnet mientras dure) y pensar menos en mensajes simples (ahorro).
 
 ## Mapa dibujado propio — EN PAUSA (5-dic-2026, pedido del dueño)
