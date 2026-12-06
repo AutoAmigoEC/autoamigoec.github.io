@@ -168,7 +168,7 @@ R("    S = { msgs: [], carreras: S.carreras || [], numero: S.numero || 30214, pe
   "    S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat\n    S.llamada = true; LL.hablados = S.msgs.length;")
 # 2) Si tarda en pensar, dice "Un momento, por favor." (como hacía Gemini) en vez de quedarse callado.
 R("    if (S.pensando) { estado('Pensando…'); return; }",
-  "    if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);\n      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: espacio mudo más corto\n      return; }")
+  "    if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);\n      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 0);   // dueño 6-dic-2026: sin espacio callado\n      return; }")
 # 3) Si algo la deja trabada (por ejemplo un ruido fuerte), vuelve a escuchar sola.
 R("  function colgar(motivo){\n    S.llamada = false;",
   """  setInterval(function(){   // vigilante: la llamada nunca se queda sorda
@@ -208,11 +208,7 @@ R("    var r = /gracias/.test(t) ? 'Con gusto.' : 'Listo.';\n    if (ant.texto =
 # Después de dar un precio, siempre preguntar si quiere la unidad (pedido del dueño 6-dic-2026)
 R("'OTROS: el cliente PUEDE pedir otra carrera aunque", "'DESPUÉS DE DAR UN PRECIO (o una cotización): nunca termines solo con el precio. Si ya tienes recogida, referencia y destino, usa mostrar_resumen en ese MISMO turno para que el cliente confirme con un solo Sí. Si falta algún dato, termina con: \"¿Deseas que te enviemos una unidad? Para eso solo me falta …\" (di exactamente qué falta).',\n      'OTROS: el cliente PUEDE pedir otra carrera aunque")
 
-# Llamada: si el micrófono de Chrome se queda colgado (no termina ni oye nada), se reinicia solo
-R("      try { r.start(); LL.escuchando = true; estado('Te escucho…'); } catch (e) { }",
-  "      r.onspeechstart = r.onaudiostart = function(){ LL.escAct = Date.now(); };\n      var resOrig = r.onresult; r.onresult = function(e){ LL.escAct = Date.now(); return resOrig.call(this, e); };\n      try { r.start(); LL.escuchando = true; LL.escAct = Date.now(); estado('Te escucho…'); } catch (e) { }")
-R("    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();",
-  "    if (LL.escuchando && LL.rec && !LL.dict && Date.now() - (LL.escAct || 0) > 12000) { var viejo = LL.rec; LL.escuchando = false; LL.rec = null; try { viejo.onend = null; viejo.abort(); } catch (e) { } }\n    if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();")
+# (6-dic-2026) Se quitó el reinicio del micrófono a los 12 s: hacía que Chrome dijera que no podía conectarse al micrófono.
 
 
 # ---------- Pedido grande que llega de a poco (pedido del dueño 6-dic-2026) ----------

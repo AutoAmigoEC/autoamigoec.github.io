@@ -766,7 +766,7 @@ var RevisorEstilo = (function () {
     var g = LL.gen || 0;
     nuevos.forEach(function(m){ cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(m.texto) : null; }); });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
-      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: espacio mudo más corto
+      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 0);   // dueño 6-dic-2026: sin espacio callado
       return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
@@ -789,9 +789,7 @@ var RevisorEstilo = (function () {
         if (final.trim()) { parcial(''); enviar(final.trim()); }
         else if (++silencio < 3) setTimeout(escuchar, 150); else { estado('No te escucho. Toca la pantalla para volver a intentar.'); } };
       r.onerror = function(ev){ LL.errMic = 'navegador: ' + (ev && ev.error); diag(); if (ev && /not-allowed|service-not-allowed/.test(ev.error)) { silencio = 9; estado('El navegador no deja usar el micrófono aquí. Dale permiso al micrófono o abre la prueba en la app de Claude.'); } };
-      r.onspeechstart = r.onaudiostart = function(){ LL.escAct = Date.now(); };
-      var resOrig = r.onresult; r.onresult = function(e){ LL.escAct = Date.now(); return resOrig.call(this, e); };
-      try { r.start(); LL.escuchando = true; LL.escAct = Date.now(); estado('Te escucho…'); } catch (e) { }
+      try { r.start(); LL.escuchando = true; estado('Te escucho…'); } catch (e) { }
       return;
     }
     estado('Este navegador no puede escucharte. Abre la prueba en Chrome o en la app de Claude en la computadora.');
@@ -829,7 +827,6 @@ var RevisorEstilo = (function () {
     if (!S.llamada) return;
     var suena = window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending);
     if (LL.hablando && !suena) { LL.trabado = (LL.trabado || 0) + 1; if (LL.trabado >= 3) { LL.hablando = false; LL.trabado = 0; cola = Promise.resolve(); } } else LL.trabado = 0;
-    if (LL.escuchando && LL.rec && !LL.dict && Date.now() - (LL.escAct || 0) > 12000) { var viejo = LL.rec; LL.escuchando = false; LL.rec = null; try { viejo.onend = null; viejo.abort(); } catch (e) { } }
     if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
   }, 1500);
   function colgar(motivo){
