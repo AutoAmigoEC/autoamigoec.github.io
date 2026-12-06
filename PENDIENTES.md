@@ -38,6 +38,12 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [x] (3-dic, en las PRUEBAS: inicio-nuevo, app.html del cliente y prueba del panel; la app del conductor no tiene buscador) Pasar la BÚSQUEDA de lugares a nuestro paquete. [x] Publicado en el PANEL real (3-dic, el dueño lo vio en la prueba y dijo "publica"). [ ] Falta la app cliente real (cuando el dueño diga "publica").
 - [ ] El servidor de revisión de turnos (Cloudflare) tiene una copia vieja del chat de prueba: no se actualiza; el chat real usará su propio servidor (`robot/worker-chat-prueba.js`, ya corregido).
 
+## Bot: cuentas con clave e historial (6-dic-2026) — HECHO
+- Publicado: cuenta con número + clave; el bot conoce todas las carreras del número (app, panel, llamada, bot); panel muestra teléfonos como 09… y guarda telK.
+- Opcional: completar telK en las carreras viejas (de antes del 6-dic) para que el bot también las vea.
+- Opcional: botón en el panel para borrar la clave de un cliente que la olvidó (hoy se borra en Firebase: botCuentas/<últimos 9 dígitos>).
+- Opcional: "pedido grande" (lista que se va llenando + Sonnet mientras dure) y pensar menos en mensajes simples (ahorro).
+
 ## Mapa dibujado propio — EN PAUSA (5-dic-2026, pedido del dueño)
 - Ya sale idéntico a OpenFreeMap en forma, coordenadas, diseño y nombres en español (solo cambian traducciones a otros idiomas, que no se ven).
 - Quedaba: el zoom más lejano (unas 40 capas). Se lanzó la versión con toda Sudamérica (corrida 47548142160): revisar `mapas/propio/comparacion.json`.
