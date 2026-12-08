@@ -768,7 +768,7 @@ var RevisorEstilo = (function () {
     var g = LL.gen || 0;
     nuevos.forEach(function(m){ cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(m.texto) : null; }); });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
-      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 0);   // dueño 7-dic-2026: 0 segundos de espera
+      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
       return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
@@ -814,24 +814,7 @@ var RevisorEstilo = (function () {
     estado('Este navegador no puede escucharte. Abre la prueba en Chrome o en la app de Claude en la computadora.');
   }
   document.addEventListener('click', function(e){ if (S.llamada && !e.target.closest('#ll-colgar') && LL.dict && !LL.dict.active()) arrancarDictado(); }, true);
-  // Primero el permiso del micrófono; recién con el permiso dado el robot saluda y escucha (dueño 7-dic-2026:
-  // la ventana de "Permitir" salía en medio del saludo y la llamada se trababa). Si ya estaba permitido, no cambia nada.
   function iniciarLlamada(){
-    if (S.pensando || LL.pidiendo) return;
-    if (LL.dict || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return iniciarLlamadaYa();
-    if (window.speechSynthesis) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { } }   // desbloquea la voz con el toque
-    var pedir = function(){
-      LL.pidiendo = true;
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(m){
-        m.getTracks().forEach(function(t){ t.stop(); }); LL.pidiendo = false; iniciarLlamadaYa();
-      }, function(){
-        LL.pidiendo = false;
-        S.msgs.push({ de: 'auto', texto: 'Para llamarnos necesitamos permiso para usar el micrófono. Tócale al candado de arriba, permite el micrófono y vuelve a llamar.', t: Date.now() }); pintarChat();
-      });
-    };
-    try { navigator.permissions.query({ name: 'microphone' }).then(function(r){ if (r.state === 'granted') iniciarLlamadaYa(); else pedir(); }, pedir); } catch (e) { pedir(); }
-  }
-  function iniciarLlamadaYa(){
     if (S.pensando) return;
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
     S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat
