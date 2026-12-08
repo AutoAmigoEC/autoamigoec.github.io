@@ -2,6 +2,15 @@
 
 Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con [x] y la fecha.
 
+
+## Para mañana (anotado 7-dic-2026)
+- [ ] **Encender el oído propio de la llamada** (ya está hecho en `pedir-prueba/` y en `robot/worker-bot.js`, falta Cloudflare). El 7-dic el panel de Cloudflare no cargaba.
+  1. dash.cloudflare.com → Workers y Pages → autoamigo-bot → Settings → Bindings → Add → Workers AI, nombre `AI`.
+  2. Edit code → pegar el `robot/worker-bot.js` nuevo → Deploy.
+  3. Comprobar `/bot/estado` → `"oido": true`. Probar `pedir-prueba/` (varias llamadas) y, si el dueño dice "publica", pasarlo a `pedir/`.
+- [ ] Probar la llamada publicada con los arreglos del 7-dic: permiso del micrófono antes del saludo y sin llamada vieja pegada.
+- [ ] Medir el costo real por carrera en la consola de Anthropic (Usage) y decidir si todo va a Haiku (~$200/mes con 1.000 carreras/día) o se deja Sonnet en los casos difíciles (~$1.200/mes).
+
 ## Recordatorios pedidos por el dueño (30-nov-2026) — decírselos CUANDO ABRAN (no antes)
 - [ ] **Número de la central**: el dueño lo dará cuando abran. Ponerlo en el chat (datos de la empresa), en la app cliente y donde haga falta.
 - [ ] **Pagos con tarjeta de débito, crédito y transferencia**: hacerlo junto con el dueño cuando tenga cuenta y medio de cobro. (Recordar la regla: sin recargo por tarjeta.) Hasta entonces: solo efectivo.
