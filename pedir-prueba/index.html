@@ -369,7 +369,7 @@
 
   function escogerEjemplos(){ var a = REFERENCIAS.slice().sort(function(){ return Math.random() - 0.5; }); return [a[0], a[1]]; }
   S.ej = escogerEjemplos();
-  try { var g = JSON.parse(localStorage.getItem('aa_bot') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; } } catch (e) { }
+  try { var g = JSON.parse(localStorage.getItem('aa_bot') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; S.llamada = false; /* al entrar nunca se sigue una llamada vieja (dueño 7-dic-2026) */ } } catch (e) { }
   // =====================================================================================================
   // NIVEL 2 (pedido del dueño 30-nov-2026): responde casi cualquier cosa sin cambiar la forma de hablar aprobada.
   // Conocimiento de la empresa, programar carreras, pedir para otra persona, tiempos de viaje, cambios durante
