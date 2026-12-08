@@ -9,7 +9,7 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
   2. Edit code → pegar el `robot/worker-bot.js` nuevo → Deploy.
   3. Comprobar `/bot/estado` → `"oido": true`. Probar `pedir-prueba/` (varias llamadas) y, si el dueño dice "publica", pasarlo a `pedir/`.
 - [ ] Probar la llamada publicada con los arreglos del 7-dic: permiso del micrófono antes del saludo y sin llamada vieja pegada.
-- [ ] Medir el costo real por carrera en la consola de Anthropic (Usage) y decidir si todo va a Haiku (~$200/mes con 1.000 carreras/día) o se deja Sonnet en los casos difíciles (~$1.200/mes).
+- [ ] Medir el costo real por carrera: el servidor nuevo ya suma lo que gasta el cerebro por día y por modelo en Firebase (`botGasto/<día>/<modelo>`: consultas, tokens y microDolares). Se enciende con el mismo pegado de Cloudflare. Después de unos días, dividir el gasto entre las carreras del bot y decidir si todo va a Haiku (~$200/mes con 1.000 carreras/día) o se deja Sonnet en los casos difíciles (~$1.200/mes).
 
 ## Recordatorios pedidos por el dueño (30-nov-2026) — decírselos CUANDO ABRAN (no antes)
 - [ ] **Número de la central**: el dueño lo dará cuando abran. Ponerlo en el chat (datos de la empresa), en la app cliente y donde haga falta.

@@ -48,7 +48,7 @@ function pasa(clave, max, ventanaMs) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), origen = req.headers.get('origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(origen) });
     if (req.method === 'GET' && url.pathname.endsWith('/bot/estado'))
@@ -59,7 +59,7 @@ export default {
     try {
       if (url.pathname.endsWith('/bot/oir')) return json(await oir(req, env, ip), 200, origen);
       const b = await req.json();
-      if (url.pathname.endsWith('/bot/pensar')) return await pensar(b, env, ip, origen);
+      if (url.pathname.endsWith('/bot/pensar')) return await pensar(b, env, ip, origen, ctx);
       if (url.pathname.endsWith('/bot/carrera')) return json(await crearCarrera(b, env, ip), 200, origen);
       if (url.pathname.endsWith('/bot/estado')) return json(await estadoCarrera(b, env), 200, origen);
       if (url.pathname.endsWith('/bot/cancelar')) return json(await cancelarCarrera(b, env), 200, origen);
@@ -94,7 +94,17 @@ async function oir(req, env, ip) {
 }
 
 // ---------- Cerebro (Claude) ----------
-async function pensar(b, env, ip, origen) {
+// Lo que gasta el cerebro, sumado por día (hora de Guayaquil) y por modelo en Firebase: botGasto/<día>/<modelo> (dueño 7-dic-2026).
+// Precios oficiales de Anthropic en dólares por millón de tokens = millonésimas de dólar por token.
+const PRECIO = { 'claude-haiku-5-5': { ent: 0.10, esc: 0.125, lee: 0.01, sal: 0.50 }, 'claude-sonnet-5-5': { ent: 2, esc: 2.5, lee: 0.10, sal: 10 } };
+function anotarGasto(env, modelo, u) {
+  const p = PRECIO[modelo]; if (!p || !u) return Promise.resolve();
+  const ent = +u.input_tokens || 0, esc = +u.cache_creation_input_tokens || 0, lee = +u.cache_read_input_tokens || 0, sal = +u.output_tokens || 0;
+  const micro = Math.round(ent * p.ent + esc * p.esc + lee * p.lee + sal * p.sal);   // millonésimas de dólar
+  const dia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10), mas = n => ({ '.sv': { increment: n } });
+  return db(env, 'PATCH', 'botGasto/' + dia + '/' + modelo.replace(/\./g, '-'), { consultas: mas(1), entrada: mas(ent), cacheEscrito: mas(esc), cacheLeido: mas(lee), salida: mas(sal), microDolares: mas(micro) }).catch(() => {});
+}
+async function pensar(b, env, ip, origen, ctx) {
   if (!env.ANTHROPIC_KEY) return json({ error: 'Falta la clave ANTHROPIC_KEY en Cloudflare' }, 500, origen);
   if (!pasa('p|' + ip, LIM.pensarIpDia, 86400e3) || !pasa('p|todos', LIM.pensarDia, 86400e3)) return json({ error: 'Límite de uso de hoy' }, 429, origen);
   const sys = JSON.stringify(b.system || '');
@@ -102,7 +112,9 @@ async function pensar(b, env, ip, origen) {
   const cuerpo = { model: MODELOS.includes(b.modelo) ? b.modelo : MODELOS[0], max_tokens: Math.min(+b.max_tokens || 700, 1200), system: b.system, messages: b.messages };
   if (Array.isArray(b.tools) && b.tools.length) cuerpo.tools = b.tools.slice(0, 30);
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo) });
-  return new Response(await r.text(), { status: r.status, headers: Object.assign({ 'content-type': 'application/json' }, cors(origen)) });
+  const texto = await r.text();
+  if (r.ok && env.FIREBASE_SA) { try { const g = anotarGasto(env, cuerpo.model, JSON.parse(texto).usage); if (ctx && ctx.waitUntil) ctx.waitUntil(g); } catch (e) { } }   // no demora la respuesta al cliente
+  return new Response(texto, { status: r.status, headers: Object.assign({ 'content-type': 'application/json' }, cors(origen)) });
 }
 
 // ---------- Crear la carrera (igual que el panel) ----------
