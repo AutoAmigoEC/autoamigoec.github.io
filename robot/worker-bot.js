@@ -5,6 +5,7 @@
  * Secretos que pega el DUEÑO en Cloudflare (Settings → Variables and Secrets):
  *   ANTHROPIC_KEY   la clave de la consola de Anthropic (cerebro Claude)
  *   FIREBASE_SA     el archivo JSON de la cuenta de servicio de Firebase (para crear las carreras que ve el panel)
+ * Enlace (Settings → Bindings → Add → Workers AI), nombre AI: el OÍDO propio de la llamada (Whisper, cuota gratis de Cloudflare; dueño 7-dic-2026)
  *
  * Rutas:
  *   POST /bot/pensar   la página manda la conversación; aquí se agrega la clave y se limita el uso
@@ -14,6 +15,7 @@
  *   GET  /bot/estado   (sin cuerpo) dice si el servidor está bien configurado
  *   POST /bot/cuenta   el cliente crea su cuenta (nombre, número y clave) la primera vez (dueño 6-dic-2026)
  *   POST /bot/entrar   entra con su número y clave desde otro dispositivo
+ *   POST /bot/oir      la llamada manda la voz del cliente (audio WAV) y recibe el texto (Whisper en Cloudflare, sin Chrome)
  *   POST /bot/historial todas las carreras de ese número (bot, llamada, app del cliente, panel) para que el bot las conozca
  * Las carreras guardan "telK" (los últimos 9 dígitos del teléfono de quien viaja) y "cuentaK" (de quien la pidió) para buscarlas por número.
  */
@@ -50,11 +52,12 @@ export default {
     const url = new URL(req.url), origen = req.headers.get('origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(origen) });
     if (req.method === 'GET' && url.pathname.endsWith('/bot/estado'))
-      return json({ ok: true, cerebro: !!env.ANTHROPIC_KEY, firebase: !!env.FIREBASE_SA, modelos: MODELOS }, 200, origen);
+      return json({ ok: true, cerebro: !!env.ANTHROPIC_KEY, firebase: !!env.FIREBASE_SA, oido: !!env.AI, modelos: MODELOS }, 200, origen);
     if (req.method !== 'POST') return json({ ok: true, servicio: 'AutoAmigo bot' }, 200, origen);
     if (!ORIGENES.includes(origen) && !/^http:\/\/localhost(:\d+)?$/.test(origen)) return json({ ok: false, error: 'Origen no permitido' }, 403, origen);
     const ip = req.headers.get('cf-connecting-ip') || 'x';
     try {
+      if (url.pathname.endsWith('/bot/oir')) return json(await oir(req, env, ip), 200, origen);
       const b = await req.json();
       if (url.pathname.endsWith('/bot/pensar')) return await pensar(b, env, ip, origen);
       if (url.pathname.endsWith('/bot/carrera')) return json(await crearCarrera(b, env, ip), 200, origen);
@@ -69,6 +72,26 @@ export default {
     }
   }
 };
+
+// ---------- Oído propio de la llamada (dueño 7-dic-2026: no depender del reconocimiento de voz de Chrome) ----------
+// La página graba la voz del cliente (WAV, 16 kHz, mono) y la manda aquí; Whisper la convierte en texto.
+// Cuota gratis de Cloudflare: 10.000 neuronas al día ≈ 214 minutos de voz; después $0,0005 por minuto.
+const PISTA_OIDO = 'Llamada a AutoAmigo, cooperativa de unidades en Guayaquil, Ecuador. El cliente pide una unidad y dice su dirección: ' +
+  'Urdesa, Alborada, Sauces, Samanes, Kennedy, Garzota, Ceibos, Los Ceibos, Vía a la Costa, Samborondón, La Puntilla, Isla Mocolí, Ciudad Celeste, ' +
+  'Mall del Sol, San Marino, Policentro, Riocentro, Terminal Terrestre, aeropuerto, Malecón, Puerto Santa Ana, Mucho Lote, Orquídeas, Guayacanes, ' +
+  'Pascuales, Bastión Popular, Fortín, Socio Vivienda, Martha de Roldós, Atarazana, Centenario, Puerto Seymour, Daule, Durán. Etapa, manzana, solar, villa.';
+async function oir(req, env, ip) {
+  if (!env.AI) return { ok: false, error: 'sin-oido' };
+  if (!pasa('o|' + ip, 3000, 86400e3)) return { ok: false, error: 'limite' };
+  const u = new Uint8Array(await req.arrayBuffer());
+  if (u.length < 3000) return { ok: true, texto: '' };          // casi nada de audio
+  if (u.length > 1500000) return { ok: false, error: 'largo' }; // más de unos 45 segundos
+  let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: btoa(s), language: 'es', initial_prompt: PISTA_OIDO, condition_on_previous_text: false });
+  let t = String((r && r.text) || '').trim();
+  if (/^(subt[ií]tulos|gracias por ver|suscr[ií]bete|\.+)$/i.test(t) || t.indexOf('AutoAmigo, cooperativa') >= 0) t = '';   // frases que Whisper inventa con ruido
+  return { ok: true, texto: t };
+}
 
 // ---------- Cerebro (Claude) ----------
 async function pensar(b, env, ip, origen) {

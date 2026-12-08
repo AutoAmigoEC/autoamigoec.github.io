@@ -778,6 +778,7 @@ var RevisorEstilo = (function () {
   }
   function escuchar(){
     if (!S.llamada || LL.hablando || S.pensando || LL.escuchando || LL.esperaPermiso) return;
+    if (OIDO.on) { if (OIDO.enviando) return; OIDO.armado = true; LL.escuchando = true; estado('Te escucho…'); return; }   // oído propio
     if (LL.dict) {
       if (LL.dictOn || LL.dict.active()) estado('Te escucho…');
       else estado('Toca la pantalla una vez para activar el micrófono');
@@ -814,6 +815,71 @@ var RevisorEstilo = (function () {
     estado('Este navegador no puede escucharte. Abre la prueba en Chrome o en la app de Claude en la computadora.');
   }
   document.addEventListener('click', function(e){ if (S.llamada && !e.target.closest('#ll-colgar') && LL.dict && !LL.dict.active()) arrancarDictado(); }, true);
+  // ---------- Oído propio de la llamada (dueño 7-dic-2026: no depender del reconocimiento de voz de Chrome) ----------
+  // El micrófono se abre UNA vez al empezar la llamada (permiso antes del saludo) y queda abierto hasta colgar.
+  // La página detecta cuándo el cliente habla y cuándo calla, y manda ese pedacito de voz a NUESTRO servidor (Whisper en Cloudflare).
+  var OIDO = { listo: false, on: false, ctx: null, stream: null, src: null, nodo: null, armado: false, grabando: false, enviando: false,
+    partes: [], previo: [], piso: 0.004, vozMs: 0, silMs: 0, habMs: 0, totMs: 0 };
+  setTimeout(function(){ iaLista.then(function(){ if (!SRV) return; fetch(SRV + '/bot/estado').then(function(r){ return r.json(); }).then(function(j){ OIDO.listo = !!(j && j.oido); }, function(){ }); }); }, 0);
+  function oidoContexto(){   // se crea con el mismo toque de "llamar" (si no, el teléfono lo deja dormido)
+    try { if (!OIDO.ctx) OIDO.ctx = new (window.AudioContext || window.webkitAudioContext)(); OIDO.ctx.resume(); } catch (e) { OIDO.ctx = null; }
+  }
+  function oidoAbrir(){
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function(st){
+      if (!OIDO.ctx) throw new Error('sin audio');
+      OIDO.stream = st; OIDO.src = OIDO.ctx.createMediaStreamSource(st); OIDO.nodo = OIDO.ctx.createScriptProcessor(4096, 1, 1);
+      OIDO.nodo.onaudioprocess = oidoMuestra; OIDO.src.connect(OIDO.nodo); OIDO.nodo.connect(OIDO.ctx.destination);
+      OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.piso = 0.004;
+    });
+  }
+  function oidoCerrar(){
+    OIDO.on = false; window.AA_OIDO_ON = false; OIDO.armado = false; OIDO.grabando = false; OIDO.partes = []; OIDO.previo = [];
+    try { if (OIDO.nodo) { OIDO.nodo.onaudioprocess = null; OIDO.nodo.disconnect(); } if (OIDO.src) OIDO.src.disconnect(); } catch (e) { }
+    try { if (OIDO.stream) OIDO.stream.getTracks().forEach(function(t){ t.stop(); }); } catch (e) { }
+    OIDO.nodo = OIDO.src = OIDO.stream = null;
+  }
+  function oidoMuestra(e){
+    var d = e.inputBuffer.getChannelData(0), sr = OIDO.ctx.sampleRate, ms = d.length / sr * 1000, suma = 0;
+    for (var i = 0; i < d.length; i++) suma += d[i] * d[i];
+    var rms = Math.sqrt(suma / d.length);
+    var activo = S.llamada && OIDO.armado && !OIDO.enviando && !LL.hablando && !S.pensando && Date.now() > (LL.sordoHasta || 0);
+    if (!activo) { OIDO.previo = []; OIDO.vozMs = 0; if (OIDO.grabando) { OIDO.grabando = false; OIDO.partes = []; } return; }
+    var umbral = Math.max(0.006, OIDO.piso * 3), copia = new Float32Array(d);
+    if (!OIDO.grabando) {
+      OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
+      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= 150) { OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
+      else { OIDO.vozMs = 0; OIDO.piso = Math.max(0.0015, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
+      return;
+    }
+    OIDO.partes.push(copia); OIDO.totMs += ms;
+    if (rms > umbral * 0.7) { OIDO.silMs = 0; OIDO.habMs += ms; } else OIDO.silMs += ms;
+    if (OIDO.silMs >= 900 || OIDO.totMs >= 20000) oidoTerminar(sr);
+  }
+  function oidoWav(partes, sr){   // WAV 16 kHz mono (lo que mejor entiende Whisper y pesa poco)
+    var n = 0; partes.forEach(function(p){ n += p.length; });
+    var todo = new Float32Array(n), k = 0; partes.forEach(function(p){ todo.set(p, k); k += p.length; });
+    var paso = sr / 16000, m = Math.floor(n / paso), buf = new ArrayBuffer(44 + m * 2), v = new DataView(buf);
+    function txt(o, t){ for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
+    txt(0, 'RIFF'); v.setUint32(4, 36 + m * 2, true); txt(8, 'WAVE'); txt(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, m * 2, true);
+    var pico = 0; for (var j = 0; j < n; j++) pico = Math.max(pico, Math.abs(todo[j]));
+    var g = pico > 0 ? Math.min(8, 0.9 / pico) : 1;   // sube el volumen si el cliente habló bajito
+    for (var i = 0; i < m; i++) { var x = Math.max(-1, Math.min(1, todo[Math.floor(i * paso)] * g)); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true); }
+    return buf;
+  }
+  function oidoTerminar(sr){
+    var partes = OIDO.partes, hablo = OIDO.habMs;
+    OIDO.grabando = false; OIDO.partes = []; OIDO.armado = false; LL.escuchando = false;
+    if (hablo < 250) { escuchar(); return; }   // fue un ruido corto
+    OIDO.enviando = true; estado('…');
+    var llamada = LL.t0;
+    fetch(SRV + '/bot/oir', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: oidoWav(partes, sr) }).then(function(r){ return r.json(); }).then(function(j){
+      OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
+      var t = String((j && j.texto) || '').trim();
+      if (t && !(Date.now() < (LL.ecoHasta || 0) && esEco(t))) { diag(t); parcial(''); enviar(t); }
+      else escuchar();
+    }, function(){ OIDO.enviando = false; if (S.llamada) escuchar(); });
+  }
   function iniciarLlamada(){
     if (S.pensando) return;
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
@@ -830,6 +896,12 @@ var RevisorEstilo = (function () {
         function(){ LL.esperaPermiso = false; if (S.llamada) colgar('sin permiso del micrófono. Toca el candado de arriba, permite el micrófono y vuelve a llamar'); });
     };
     if (LL.dict || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setTimeout(saludar, 700); return; }
+    if (OIDO.listo) {   // oído propio: un solo permiso, antes del saludo, y el micrófono queda abierto toda la llamada
+      oidoContexto(); LL.esperaPermiso = true;
+      navigator.permissions && navigator.permissions.query({ name: 'microphone' }).then(function(r){ if (r.state !== 'granted' && LL.esperaPermiso) estado('Toca "Permitir" para hablar con nosotros'); }, function(){ });
+      oidoAbrir().then(function(){ setTimeout(saludar, 300); }, function(){ LL.esperaPermiso = false; if (S.llamada) colgar('sin permiso del micrófono. Toca el candado de arriba, permite el micrófono y vuelve a llamar'); });
+      return;
+    }
     LL.esperaPermiso = true;
     try { navigator.permissions.query({ name: 'microphone' }).then(function(r){ if (r.state === 'granted') setTimeout(saludar, 700); else { estado('Toca "Permitir" para hablar con nosotros'); pedirPermiso(); } }, pedirPermiso); }
     catch (e) { pedirPermiso(); }
@@ -841,7 +913,7 @@ var RevisorEstilo = (function () {
     if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
   }, 1500);
   function colgar(motivo){
-    S.llamada = false; pararEscucha(); try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
+    S.llamada = false; pararEscucha(); oidoCerrar(); LL.esperaPermiso = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
     clearInterval(LL.reloj); document.body.classList.remove('en-llamada');
     S.msgs.push({ de: 'auto', texto: 'Llamada terminada' + (motivo ? ': ' + motivo : '.'), t: Date.now() }); pintarChat();
   }
@@ -1569,7 +1641,7 @@ var MotorLugares = (function () {
     return todas.filter(function(x){ return x.length > 2 && dicho.indexOf(' ' + x + ' ') < 0; });
   }
   function vigilar(){   // mientras el robot habla: si el cliente le habla encima, se calla y dice "sí, dime"
-    if (!RecNav || vigia) return;
+    if (!RecNav || vigia || window.AA_OIDO_ON) return;   // con el oído propio no se usa el reconocimiento de Chrome
     try {
       var r = new RecNav(); vigia = r; r.lang = 'es-EC'; r.interimResults = true; r.continuous = true;
       r.onresult = function(e){
