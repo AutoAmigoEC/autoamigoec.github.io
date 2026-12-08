@@ -341,9 +341,7 @@
     var ya = yaDados();
     var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
-    var deLlamada = S.llamada ? LL.n : 0;
     iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){
-      if (deLlamada && (!S.llamada || deLlamada !== LL.n)) { S.pensando = false; pintarChat(); return; }   // era de una llamada que ya terminó
       var todo = String(r.text || ''), m = todo.match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/);
       var final = (m ? m[1] : todo.replace(/<\/?msg>/g, '')).replace(/^ROBOT:\s*/i, '').trim();
       final = final.replace(/\bun taxi\b/gi, 'una unidad').replace(/\bel taxi\b/gi, 'la unidad').replace(/\bsu taxi\b/gi, 'tu unidad').replace(/\btu taxi\b/gi, 'tu unidad')
@@ -820,7 +818,6 @@ var RevisorEstilo = (function () {
     if (S.pensando) return;
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
     S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat
-    limpiarLlamada(); pantallaEncendida(true);
     S.llamada = true; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
     document.body.classList.add('en-llamada');
     clearInterval(LL.reloj); LL.reloj = setInterval(function(){ var s = Math.round((Date.now() - LL.t0) / 1000), e = $('#ll-tiempo'); if (e) e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
@@ -834,23 +831,8 @@ var RevisorEstilo = (function () {
     if (LL.hablando && !suena) { LL.trabado = (LL.trabado || 0) + 1; if (LL.trabado >= 3) { LL.hablando = false; LL.trabado = 0; cola = Promise.resolve(); } } else LL.trabado = 0;
     if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
   }, 1500);
-  function limpiarLlamada(){   // ambos micrófonos cerrados, voz callada, cola y marcas en cero
-    LL.gen = (LL.gen || 0) + 1; LL.n = (LL.n || 0) + 1;
-    try { pararVigia(); } catch (e) { } pararEscucha();
-    try { speechSynthesis.cancel(); } catch (e) { } try { if (LL.voz) LL.voz.stop(); } catch (e) { }
-    cola = Promise.resolve(); clearTimeout(LL.tMomento);
-    LL.hablando = false; LL.escuchando = false; LL.diciendo = ''; LL.diciendoTodo = []; LL.ecoHasta = 0; LL.sordoHasta = 0; LL.trabado = 0; LL.momento = null;
-  }
-  // Pantalla encendida mientras dura la llamada (si el teléfono se bloquea solo, el navegador corta el micrófono)
-  function pantallaEncendida(si){
-    try {
-      if (si && navigator.wakeLock && !LL.pantalla) navigator.wakeLock.request('screen').then(function(w){ LL.pantalla = w; w.addEventListener('release', function(){ LL.pantalla = null; }); }, function(){ });
-      if (!si && LL.pantalla) { LL.pantalla.release(); LL.pantalla = null; }
-    } catch (e) { }
-  }
-  document.addEventListener('visibilitychange', function(){ if (S.llamada && !document.hidden) pantallaEncendida(true); });
   function colgar(motivo){
-    S.llamada = false; limpiarLlamada(); pantallaEncendida(false); S.pensando = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
+    S.llamada = false; pararEscucha(); try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
     clearInterval(LL.reloj); document.body.classList.remove('en-llamada');
     S.msgs.push({ de: 'auto', texto: 'Llamada terminada' + (motivo ? ': ' + motivo : '.'), t: Date.now() }); pintarChat();
   }
