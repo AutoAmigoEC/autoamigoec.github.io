@@ -777,7 +777,7 @@ var RevisorEstilo = (function () {
     });
   }
   function escuchar(){
-    if (!S.llamada || LL.hablando || S.pensando || LL.escuchando) return;
+    if (!S.llamada || LL.hablando || S.pensando || LL.escuchando || LL.esperaPermiso) return;
     if (LL.dict) {
       if (LL.dictOn || LL.dict.active()) estado('Te escucho…');
       else estado('Toca la pantalla una vez para activar el micrófono');
@@ -823,7 +823,16 @@ var RevisorEstilo = (function () {
     clearInterval(LL.reloj); LL.reloj = setInterval(function(){ var s = Math.round((Date.now() - LL.t0) / 1000), e = $('#ll-tiempo'); if (e) e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
     if (window.speechSynthesis) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { } }   // desbloquea la voz con el toque
     estado('Conectando…');
-    setTimeout(function(){ S.msgs.push({ de: 'robot', texto: saludoLlamada(), t: Date.now() }); pintarChat(); pintarPanel(); }, 700);
+    // Primero el permiso del micrófono y después el saludo: la ventana de "Permitir" en medio del saludo callaba la llamada (dueño 7-dic-2026)
+    var saludar = function(){ LL.esperaPermiso = false; if (!S.llamada) return; S.msgs.push({ de: 'robot', texto: saludoLlamada(), t: Date.now() }); pintarChat(); pintarPanel(); };
+    var pedirPermiso = function(){
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(m){ m.getTracks().forEach(function(t){ t.stop(); }); setTimeout(saludar, 300); },
+        function(){ LL.esperaPermiso = false; if (S.llamada) colgar('sin permiso del micrófono. Toca el candado de arriba, permite el micrófono y vuelve a llamar'); });
+    };
+    if (LL.dict || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setTimeout(saludar, 700); return; }
+    LL.esperaPermiso = true;
+    try { navigator.permissions.query({ name: 'microphone' }).then(function(r){ if (r.state === 'granted') setTimeout(saludar, 700); else { estado('Toca "Permitir" para hablar con nosotros'); pedirPermiso(); } }, pedirPermiso); }
+    catch (e) { pedirPermiso(); }
   }
   setInterval(function(){   // vigilante: la llamada nunca se queda sorda
     if (!S.llamada) return;
