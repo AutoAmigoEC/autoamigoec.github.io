@@ -88,6 +88,9 @@
   .ficha input{font:inherit;font-size:16px;padding:12px;border:1px solid #D0D5DD;border-radius:12px}
   .ficha button{border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:15px;background:#0A0F3C;color:#fff;cursor:pointer}
   .ficha small{color:#667085;font-size:12px;line-height:1.35}
+  .ficha .f-error{color:#D92D20;font-size:13px;font-weight:700}
+  .ficha a{color:#0A0F3C}
+  .ficha [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -99,12 +102,16 @@
   <div class="msgs" id="msgs"></div>
   <div class="sim" id="sim" hidden></div>
   <div class="ficha" id="ficha" hidden><form id="ficha-f">
-    <h2>Bienvenido/a a AutoAmigo</h2>
-    <p>Para enviarte una unidad necesitamos tu nombre y tu número de celular. Solo te los pedimos esta vez.</p>
-    <label>Nombre <input id="f-nombre" autocomplete="given-name" maxlength="40" required></label>
+    <h2 id="f-titulo">Bienvenido/a a AutoAmigo</h2>
+    <p id="f-texto">Para enviarte una unidad necesitamos tu nombre, tu número de celular y una clave. Solo te los pedimos esta vez.</p>
+    <label id="f-nombre-l">Nombre <input id="f-nombre" autocomplete="given-name" maxlength="40"></label>
     <label>Celular <input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="09…" maxlength="15" required></label>
-    <small>Usamos tu número solo para tu carrera: el conductor o la central pueden llamarte si hace falta.</small>
-    <button>Continuar</button>
+    <label><span id="f-clave-t">Crea una clave</span> <input id="f-clave" type="password" autocomplete="new-password" minlength="4" maxlength="40" required></label>
+    <label id="f-clave2-l">Confirma tu clave <input id="f-clave2" type="password" autocomplete="new-password" maxlength="40"></label>
+    <small id="f-error" class="f-error" hidden></small>
+    <small>Usamos tu número solo para tus carreras: el conductor o la central pueden llamarte si hace falta. Con tu clave nadie más puede ver tus carreras.</small>
+    <button id="f-boton">Continuar</button>
+    <small id="f-otra"><a href="#" id="f-cambiar">Usar otro número</a> · ¿Olvidaste tu clave? Comunícate con la central.</small>
   </form></div>
   <div class="llbar" id="ll"><div class="ll-i"><b>AutoAmigo</b><span id="ll-tiempo">0:00</span><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>
   <div class="pie">
@@ -156,6 +163,7 @@
     var act = carreraActiva(), p = S.pendiente;
     var estado = !act ? 'El cliente NO tiene carreras activas.' :
       'El cliente YA tiene ' + listaActivas() + '.';
+    estado += textoPanel() + textoLista();   // todas las carreras de ese número (dueño 6-dic-2026)
     if (p) estado += ' Hay un RESUMEN ya enviado esperando confirmación del cliente: recogida "' + p.recogida + '", referencia "' + (p.referencia||'') + '", destino "' + (p.destino||'sin destino') + '".';
     return [
       'Eres el asistente de WhatsApp de AutoAmigo, una empresa de taxis de Guayaquil, Ecuador.',
@@ -189,7 +197,9 @@
         '3) Cuando el cliente regrese al pedido (o responda "ok", "listo", "ya", "sigamos"), retoma donde iban: recuerda todo lo que ya dio y pide solo lo que falta, con una frase natural (por ejemplo "Para enviarte la unidad solo me falta la referencia."). ' +
         '4) Si cambia por completo de pedido (otra recogida u otro destino), usa lo nuevo y olvida lo que ya no aplica; si no está claro si quiere cambiar el pedido o hacer uno adicional, pregúntale. ' +
         '5) Nunca pidas un dato que el cliente ya te dio, aunque haya sido varios mensajes atrás. Lee TODA la conversación antes de responder.',
-      'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: "¿La nueva carrera es para ti o para otra persona?". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa "cantidad" en mostrar_resumen (máximo 10) y dilo en el resumen. Si quiere VARIAS carreras a direcciones distintas (por ejemplo una empresa que pide para su personal), NO lo pases a un operador: pídele que te las envíe todas en un solo mensaje y escríbele este formato EXACTAMENTE así, línea por línea (no lo resumas en una frase), y luego usa mostrar_varias:\n*Carrera 1*\nRecogida: \nReferencia: \nDestino: \nPasajero y celular: (solo si viaja otra persona)\n\n*Carrera 2*\n… Si falta la recogida de alguna, pídela; la referencia y el destino pueden ir vacíos (el destino vacío va con taxímetro). Máximo 30 carreras por mensaje. Si pide MÁS de 10 unidades a la misma dirección, dile "Por este chat podemos solicitar hasta 10 unidades a la misma dirección en cada pedido" y pásalo a un operador con pasar_a_operador (el operador le escribirá por este mismo chat). Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: "#1038 Isla Mocolí → UEES"), y usa "numero" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central. Reclamos u objetos olvidados: toma el dato y dile que la central lo contactará.',
+      'DESPUÉS DE DAR UN PRECIO (o una cotización): nunca termines solo con el precio. Si ya tienes recogida, referencia y destino, usa mostrar_resumen en ese MISMO turno para que el cliente confirme con un solo Sí. Si falta algún dato, termina con: "¿Deseas que te enviemos una unidad? Para eso solo me falta …" (di exactamente qué falta).',
+      'DESPEDIDAS: si el cliente agradece o se despide ("gracias", "te vuelvo a llamar", "chao"), respóndele SIEMPRE con una despedida corta y amable, por ejemplo "Gracias por confiar en AutoAmigo, que tengas un excelente día." Nunca dejes un mensaje sin respuesta ni un mensaje vacío.',
+      'OTROS: el cliente PUEDE pedir otra carrera aunque ya tenga una en curso (no tiene que esperar a que la acepten). Si ya tiene una y pide otra, pregúntale primero: "¿La nueva carrera es para ti o para otra persona?". Si es para otra persona, pide su nombre y su número de celular y ponlos en mostrar_resumen (pasajero y pasajero_tel). Si pide varias unidades a la misma dirección (por ejemplo un grupo grande), usa "cantidad" en mostrar_resumen (máximo 10) y dilo en el resumen. Si quiere VARIAS carreras a direcciones distintas (por ejemplo una empresa que pide para su personal), NO lo pases a un operador: pídele que te las envíe todas en un solo mensaje y escríbele este formato EXACTAMENTE así, línea por línea (no lo resumas en una frase), y luego usa mostrar_varias:\n*Carrera 1*\nRecogida: \nReferencia: \nDestino: \nPasajero y celular: (solo si viaja otra persona)\n\n*Carrera 2*\n… Si falta la recogida de alguna, pídela; la referencia y el destino pueden ir vacíos (el destino vacío va con taxímetro). Máximo 30 carreras por pedido. SI LAS MANDA DE A POCO (una o varias por mensaje, o con otras conversaciones en medio): guarda cada carrera nueva con agregar_a_lista apenas llegue (sin repetir las que ya están en LISTA DEL PEDIDO GRANDE), dile cuántas llevan ("Llevamos 12 de 30, envíame la siguiente") y, cuando diga que ya terminó o lleguen todas las que anunció, usa mostrar_varias SIN carreras para mostrarle el resumen de toda la lista y que confirme con un solo Sí. Si quiere quitar o corregir una, usa quitar_de_lista y vuelve a agregarla corregida. Si pide MÁS de 10 unidades a la misma dirección, dile "Por este chat podemos solicitar hasta 10 unidades a la misma dirección en cada pedido" y pásalo a un operador con pasar_a_operador (el operador le escribirá por este mismo chat). Para cancelar, cambiar destino o avisar al conductor: si tiene varias carreras activas, pregúntale cuál, nombrando cada una con su número, recogida y destino de forma breve (por ejemplo: "#1038 Isla Mocolí → UEES"), y usa "numero" en la herramienta; si quiere cancelar todas, usa todas=true. Puede cancelar con cancelar_carrera SOLO mientras se busca conductor; si ya hay un conductor en camino, que llame a la central. Reclamos u objetos olvidados: toma el dato y dile que la central lo contactará.',
       '',
       'DATOS: Cliente: ' + (((S.perfil||{}).nombre||'') || 'Cliente') + ', teléfono ' + ('' || '') + '. Hora en Guayaquil: ' + hora() + '. ' + estado
     ].join('\n').split('"casa blanca" o "garita 2 de la urbanización"').join('"' + S.ej[0] + '" o "' + S.ej[1] + '"')
@@ -329,7 +339,7 @@
     S.turno = {};
     S.pensando = true; S.recienCreada = false; pintarChat();
     var ya = yaDados();
-    var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada.") EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
+    var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
     iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){
       var todo = String(r.text || ''), m = todo.match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/);
@@ -349,6 +359,7 @@
       final = RevisorEstilo.revisarEstilo(final).texto;
       final = pasoSiguiente(final);
       if (S.recienCreada) final = mensajeCreada();
+      if (!String(final || '').replace(/[\s.,;:!¡?¿-]/g, '')) final = respuestaDeRespaldo();   // nunca un mensaje vacío ni silencio
       S.msgs.push({ de: 'robot', texto: final, t: Date.now() });
     }).catch(function(e){
       if (e && e.code === 'not_granted') { sample = null; mostrarSinIA(); }
@@ -358,7 +369,7 @@
 
   function escogerEjemplos(){ var a = REFERENCIAS.slice().sort(function(){ return Math.random() - 0.5; }); return [a[0], a[1]]; }
   S.ej = escogerEjemplos();
-  try { var g = JSON.parse(localStorage.getItem('aa_bot') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; } } catch (e) { }
+  try { var g = JSON.parse(localStorage.getItem('aa_bot') || 'null'); if (g && g.msgs) { S = g; S.pensando = false; S.turno = {}; S.llamada = false; /* al entrar nunca se sigue una llamada vieja (dueño 7-dic-2026) */ } } catch (e) { }
   // =====================================================================================================
   // NIVEL 2 (pedido del dueño 30-nov-2026): responde casi cualquier cosa sin cambiar la forma de hablar aprobada.
   // Conocimiento de la empresa, programar carreras, pedir para otra persona, tiempos de viaje, cambios durante
@@ -570,7 +581,7 @@
     var u = S.msgs[S.msgs.length - 1], t = MotorLugares.norm(u && u.texto);
     var palabras = t.split(' ').length;
     var dificil = palabras > 22 || /\b(porque|por que|como|cual|cuales|donde|cuando|puedo|pueden|podrian|aceptan|tienen|hay|explica|diferencia|recomienda|reclamo|queja|olvide|perdi|deje|robo|accidente|programa|manana|pasado|reserva|otra persona|mi mama|mi papa|mi hijo|mi hija|mi esposa|mi esposo|demora|tarda|cerca)\b/.test(t);
-    if (!dificil && (S.pendiente || S.pendienteLote || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;
+    if (!dificil && (S.pendiente || S.pendienteLote || (S.listaLote && S.listaLote.length) || /Te recogemos en|me falta|necesito|Indícame/.test(((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0]) || {}).texto || ''))) dificil = true;
     return dificil ? 'default' : 'quick';
   }
   // ---------- La IA (Claude en la prueba, Gemini en la app real) TAMBIÉN cumple la forma de hablar aprobada ----------
@@ -757,7 +768,7 @@ var RevisorEstilo = (function () {
     var g = LL.gen || 0;
     nuevos.forEach(function(m){ cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(m.texto) : null; }); });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
-      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: espacio mudo más corto
+      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
       return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
@@ -962,9 +973,9 @@ var RevisorEstilo = (function () {
     var t = quitarTildes(u.texto).replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!/^((si|ok|okey|okay|listo|perfecto|ya|bueno|vale|excelente|genial|chevere|dale|esta bien|si esta bien|ok esta bien|todo bien|entendido)( (gracias|muchas gracias))?|(muchas )?gracias)$/.test(t)) return false;
     if (!ant || ant.de !== 'robot') return false;
+    if (!/fue enviada|fueron enviadas|Gracias por viajar/.test(ant.texto)) return false;   // a mitad de un pedido lo lee la IA: nunca "Listo." que haga creer que ya se envió
     if (/\?/.test(ant.texto)) return false;   // si el robot preguntó algo, el "sí" es una respuesta: lo lee la IA   // solo si el robot ya le respondió justo antes (la primera vez la IA explica)
-    var r = /gracias/.test(t) ? 'Con gusto.' : 'Listo.';
-    if (ant.texto === r) r = r === 'Listo.' ? 'Perfecto.' : 'A ti.';
+    var r = 'Listo.';
     S.msgs.push({ de: 'robot', texto: r, t: Date.now() }); pintarChat(); return true;
   }
   function sinRepetir(t){
@@ -1236,20 +1247,77 @@ var MotorLugares = (function () {
   // (Se agrega al final del bot aprobado; usa sus mismas piezas: S, HERRAMIENTAS, punto, pintarChat, avisos aprobados…)
   // =====================================================================================================
 
-  // ---------- Ficha del cliente: nombre y celular, solo la primera vez ----------
+  // ---------- Cuenta del cliente: nombre, celular y clave (pedido del dueño 6-dic-2026) ----------
+  // La primera vez crea su clave (y la confirma). En ese dispositivo queda abierta. En otro dispositivo, ese número pide la clave.
+  var fModo = 'nueva';
+  function modoFicha(m, aviso){
+    fModo = m; var nueva = m === 'nueva';
+    $('#f-titulo').textContent = nueva ? 'Bienvenido/a a AutoAmigo' : 'Ingresa a tu cuenta';
+    $('#f-texto').textContent = nueva ? 'Para enviarte una unidad necesitamos tu nombre, tu número de celular y una clave. Solo te los pedimos esta vez.' : 'Este número ya tiene una cuenta en AutoAmigo. Escribe tu clave para entrar.';
+    $('#f-nombre-l').hidden = !nueva; $('#f-clave2-l').hidden = !nueva;
+    $('#f-clave-t').textContent = nueva ? 'Crea una clave' : 'Tu clave';
+    $('#f-clave').setAttribute('autocomplete', nueva ? 'new-password' : 'current-password');
+    fError(aviso || '');
+  }
+  function fError(t){ $('#f-error').textContent = t; $('#f-error').hidden = !t; }
   function revisarFicha(){
     var p = S.perfil || {}, f = $('#ficha');
-    if (p.nombre && p.tel) { f.hidden = true; return; }
-    $('#f-nombre').value = p.nombre || ''; $('#f-tel').value = p.tel || ''; f.hidden = false;
+    if (p.nombre && p.tel && p.token) { f.hidden = true; return; }
+    $('#f-nombre').value = p.nombre || ''; $('#f-tel').value = p.tel || ''; $('#f-clave').value = ''; $('#f-clave2').value = '';
+    if (f.hidden) modoFicha('nueva'); f.hidden = false;
   }
-  $('#f-tel').addEventListener('input', function(){ this.setCustomValidity(''); });
+  $('#f-cambiar').addEventListener('click', function(e){ e.preventDefault(); $('#f-tel').value = ''; modoFicha('nueva'); $('#f-tel').focus(); });
   $('#ficha-f').addEventListener('submit', function(e){
     e.preventDefault();
-    var n = $('#f-nombre').value.trim().replace(/\s+/g, ' '), t = $('#f-tel').value.replace(/[^\d+]/g, '');
-    if (!/^\+?\d{9,15}$/.test(t)) { $('#f-tel').setCustomValidity('Escribe tu número de celular completo, por ejemplo 0991234567.'); $('#f-tel').reportValidity(); return; }
-    S.perfil = Object.assign({}, S.perfil || {}, { nombre: n, tel: t });
-    revisarFicha(); pintarChat();
+    var n = $('#f-nombre').value.trim().replace(/\s+/g, ' '), t = $('#f-tel').value.replace(/[^\d+]/g, ''), c = $('#f-clave').value, c2 = $('#f-clave2').value;
+    if (!/^\+?\d{9,15}$/.test(t)) return fError('Escribe tu número de celular completo, por ejemplo 0991234567.');
+    if (fModo === 'nueva' && !n) return fError('Escribe tu nombre.');
+    if (c.length < 4) return fError('La clave debe tener al menos 4 caracteres.');
+    if (fModo === 'nueva' && c !== c2) return fError('Las claves no coinciden. Escríbelas otra vez.');
+    fError(''); $('#f-boton').disabled = true;
+    iaLista.then(function(){
+      return fModo === 'nueva' ? servidor('/bot/cuenta', { telefono: t, nombre: n, clave: c }) : servidor('/bot/entrar', { telefono: t, clave: c });
+    }).then(function(j){
+      $('#f-boton').disabled = false;
+      if (j && j.ok) {
+        S.perfil = Object.assign({}, S.perfil || {}, { nombre: j.nombre || n, tel: t, token: j.token });
+        $('#f-clave').value = ''; $('#f-clave2').value = '';
+        revisarFicha(); pintarChat(); traerHistorial(); return;
+      }
+      var e2 = j && j.error;
+      if (e2 === 'existe') { modoFicha('entrar', 'Este número ya tiene una cuenta. Escribe tu clave para entrar.'); $('#f-clave').value = ''; return; }
+      if (e2 === 'nueva') { modoFicha('nueva', 'Este número todavía no tiene cuenta. Crea tu clave.'); return; }
+      fError(e2 === 'clave' && fModo === 'entrar' ? 'La clave no es correcta.' : e2 === 'intentos' ? 'Demasiados intentos. Espera 15 minutos y vuelve a intentar.' :
+        e2 === 'limite' ? 'Demasiados intentos. Espera un momento y vuelve a intentar.' : 'No pudimos conectarnos. Intenta otra vez en un momento.');
+    }, function(){ $('#f-boton').disabled = false; fError('No pudimos conectarnos. Intenta otra vez en un momento.'); });
   });
+  function cuentaDatos(){ var p = S.perfil || {}; return { cuenta: p.tel || '', token: p.token || '' }; }
+  function cuentaVencida(){ S.perfil = Object.assign({}, S.perfil || {}, { token: null }); revisarFicha(); }
+
+  // ---------- Todas las carreras de ese número que están en el sistema (app, panel, llamada, bot) ----------
+  S.panel = [];
+  var NOMBRE_EST_PANEL = { pendiente: 'buscando conductor', aceptada: 'conductor en camino', ejecucion: 'en viaje', finalizada: 'finalizada', cancelada: 'cancelada' };
+  var FUENTE = { app: 'app del cliente', bot: 'este chat', llamada: 'llamada', panel: 'la central' };
+  function traerHistorial(){
+    if (!SRV || !(S.perfil || {}).token) return Promise.resolve();
+    return servidor('/bot/historial', cuentaDatos()).then(function(j){
+      if (j && j.ok) S.panel = j.carreras || []; else if (j && j.error === 'cuenta') cuentaVencida();
+    }, function(){ });
+  }
+  function horaCorta(ms){ var d = new Date(ms - 5 * 3600e3); return d.toISOString().slice(5, 10).split('-').reverse().join('/') + ' ' + d.toISOString().slice(11, 16); }
+  function textoPanel(){
+    var l = S.panel || []; if (!l.length) return '';
+    return ' CARRERAS DE ESTE NÚMERO EN EL SISTEMA (todas: app del cliente, la central, llamadas y este chat; últimos 7 días; ESTA LISTA ES LA VERDAD y manda sobre lo anterior): ' + l.map(function(c){
+      var k = c.conductor || {};
+      return '#' + c.numero + ' ' + (c.origen || '') + (c.destino ? ' → ' + c.destino : '') + ', ' + (NOMBRE_EST_PANEL[c.estado] || c.estado) +
+        (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') : '') +
+        (c.totalC ? ', total ' + dinero(c.totalC) : '') + (c.cliente ? ', a nombre de ' + c.cliente : '') +
+        ', pedida por ' + (FUENTE[c.fuente] || c.fuente) + ' el ' + horaCorta(c.creada || Date.now());
+    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número.';
+  }
+  setInterval(function(){ if (!document.hidden) traerHistorial(); }, 20000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) traerHistorial(); });
+  iaLista.then(traerHistorial);
 
   // ---------- Hora de una carrera programada (la IA la da en formato fijo, hora de Ecuador) ----------
   var RESr = HERRAMIENTAS.filter(function(h){ return h.name === 'mostrar_resumen'; })[0], resReal = RESr.execute;
@@ -1267,7 +1335,7 @@ var MotorLugares = (function () {
       if (!o || typeof o.lat !== 'number') throw new Error('no se pudo ubicar la recogida en el mapa');
       var km = c.km || (d && typeof d.lat === 'number' ? kmE(o.lat, o.lng, d.lat, d.lng) * 1.3 : null);
       var prog = p.programadaIso && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.programadaIso) ? Date.parse(p.programadaIso + ':00-05:00') : null;
-      return servidor('/bot/carrera', {
+      return servidor('/bot/carrera', Object.assign(cuentaDatos(), {
         cliente: c.pasajero ? String(c.pasajero).replace(/[\d+()\s-]{7,}/g, ' ').trim() : (S.perfil || {}).nombre || '',
         telefono: (c.pasajero && p.pasajeroTel) || (S.perfil || {}).tel || '', via: S.llamada ? 'llamada' : 'bot',
         recogida: { dir: c.origen, lat: o.lat, lng: o.lng },
@@ -1275,15 +1343,17 @@ var MotorLugares = (function () {
         destino: c.destino ? { dir: c.destino, lat: d && d.lat, lng: d && d.lng } : null, km: km,
         mascotas: ex.mascotas || (ex.mascota ? 1 : 0), cocheSilla: !!ex.coche, equipaje: !!ex.equipaje, pasajeros: ex.pasajeros || 0,
         notas: c.pasajero ? 'Viaja ' + c.pasajero + ' · pedida por ' + ((S.perfil || {}).nombre || '') + ' ' + ((S.perfil || {}).tel || '') : '', programadaPara: prog
-      });
+      }));
     }).then(function(j){
+      if (j && j.error === 'cuenta') { cuentaVencida(); throw new Error('El cliente debe ingresar con su número y su clave en la ventana que se abrió; luego que vuelva a confirmar.'); }
       if (!j || !j.ok) throw new Error(j && j.error === 'limite' ? 'demasiados pedidos seguidos' : (j && j.error) || 'sin respuesta del sistema');
+      setTimeout(traerHistorial, 1500);
       return j;
     });
   }
   var CREr = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0], creReal = CREr.execute;
   CREr.execute = function(i){
-    if (!(S.perfil || {}).tel) { revisarFicha(); throw new Error('El cliente todavía no puso su número de celular: pídele que lo escriba en la ventana que se abrió y que vuelva a confirmar.'); }
+    if (!(S.perfil || {}).token) { revisarFicha(); throw new Error('El cliente todavía no ingresó con su número y su clave: pídele que lo haga en la ventana que se abrió y que vuelva a confirmar.'); }
     var p = S.pendiente, r = creReal(i), c = S.carreras[0];
     if (!c || !p) return r;
     S.ultimosNumeros = [];
@@ -1302,6 +1372,12 @@ var MotorLugares = (function () {
     });
   };
 
+  // Respaldo cuando el cerebro no devuelve nada: nunca silencio (dueño 6-dic-2026)
+  function respuestaDeRespaldo(){
+    var u = (S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0] || {}).texto || '';
+    if (/gracias|chao|chau|adi[oó]s|hasta luego|nos vemos|vuelvo a llamar|volver[eé] a llamar|te llamo|bendiciones/i.test(u)) return 'Gracias por confiar en AutoAmigo, que tengas un excelente día.';
+    return '¿Te puedo ayudar con algo más?';
+  }
   // ---------- Varias carreras a la vez (pedido del dueño 5-dic-2026) ----------
   function activas(){ return S.carreras.filter(function(c){ return ['buscando', 'aceptada', 'viaje', 'programada'].indexOf(c.estado) >= 0; }); }
   var NOMBRE_ESTADO = { buscando: 'buscando conductor', aceptada: 'conductor en camino', viaje: 'en viaje', programada: 'programada' };
@@ -1341,17 +1417,38 @@ var MotorLugares = (function () {
 
   // ---------- Varias carreras a direcciones distintas en un solo pedido (pedido del dueño 5-dic-2026) ----------
   HERRAMIENTAS.push({ name: 'mostrar_varias',
-    description: 'Guarda VARIAS carreras a direcciones distintas que el cliente envió en un solo mensaje (por ejemplo una empresa). La página arma el resumen de todas y, si el cliente responde Sí, las envía todas juntas. Úsala en vez de mostrar_resumen cuando son 2 o más carreras distintas.',
+    description: 'Guarda VARIAS carreras a direcciones distintas que el cliente envió en un solo mensaje (por ejemplo una empresa). La página arma el resumen de todas y, si el cliente responde Sí, las envía todas juntas. Úsala en vez de mostrar_resumen cuando son 2 o más carreras distintas. Sin "carreras" muestra toda la LISTA DEL PEDIDO GRANDE guardada.',
     inputSchema: { type: 'object', properties: { carreras: { type: 'array', maxItems: 30, items: { type: 'object', properties: {
       recogida: { type: 'string' }, referencia: { type: 'string' }, destino: { type: 'string', description: 'Vacío si no tiene destino (taxímetro).' },
-      pasajero: { type: 'string', description: 'Nombre de quien viaja, si no es el cliente.' }, pasajero_tel: { type: 'string', description: 'Celular de quien viaja, si no es el cliente.' } }, required: ['recogida'] } } }, required: ['carreras'] },
+      pasajero: { type: 'string', description: 'Nombre de quien viaja, si no es el cliente.' }, pasajero_tel: { type: 'string', description: 'Celular de quien viaja, si no es el cliente.' } }, required: ['recogida'] } } } },
     execute: function(i){
+      if ((!i.carreras || !i.carreras.length) && S.listaLote.length) i = { carreras: S.listaLote.map(function(x){ return { recogida: x.recogida, referencia: x.referencia, destino: x.destino, pasajero: x.pasajero, pasajero_tel: x.pasajeroTel }; }) };
       var l = (i.carreras || []).slice(0, 30).map(function(x){ return { recogida: String(x.recogida || '').trim(), referencia: String(x.referencia || '').trim(), destino: String(x.destino || '').trim(),
         pasajero: String(x.pasajero || '').trim(), pasajeroTel: String(x.pasajero_tel || '').replace(/[^\d+]/g, '') }; }).filter(function(x){ return x.recogida; });
       if (!l.length) throw new Error('No llegó ninguna carrera con recogida.');
       S.pendienteLote = l; S.pendiente = null; S.turno.lote = true;
       return 'Resumen de ' + l.length + ' carreras guardado. La página se lo muestra al cliente para que confirme con Sí.';
     } });
+  // Pedido grande que llega de a poco: la PÁGINA guarda la lista (no depende de la memoria del cerebro)
+  S.listaLote = S.listaLote || [];
+  function itemLote(x){ return { recogida: String(x.recogida || '').trim(), referencia: String(x.referencia || '').trim(), destino: String(x.destino || '').trim(),
+    pasajero: String(x.pasajero || '').trim(), pasajeroTel: String(x.pasajero_tel || x.pasajeroTel || '').replace(/[^\d+]/g, '') }; }
+  var ESQ_CARRERA = { type: 'object', properties: { recogida: { type: 'string' }, referencia: { type: 'string' }, destino: { type: 'string' }, pasajero: { type: 'string' }, pasajero_tel: { type: 'string' } }, required: ['recogida'] };
+  HERRAMIENTAS.push({ name: 'agregar_a_lista', description: 'Pedido grande que el cliente manda DE A POCO: agrega una o varias carreras a la lista guardada en la página. Úsala cada vez que llegue una carrera nueva del pedido grande.',
+    inputSchema: { type: 'object', properties: { carreras: { type: 'array', items: ESQ_CARRERA }, total_anunciado: { type: 'number', description: 'Cuántas dijo el cliente que serían en total, si lo dijo.' } }, required: ['carreras'] },
+    execute: function(i){
+      (i.carreras || []).map(itemLote).filter(function(x){ return x.recogida; }).forEach(function(x){ if (S.listaLote.length < 30) S.listaLote.push(x); });
+      if (+i.total_anunciado > 0) S.totalLote = Math.min(30, +i.total_anunciado);
+      return { en_lista: S.listaLote.length, total_anunciado: S.totalLote || null };
+    } });
+  HERRAMIENTAS.push({ name: 'quitar_de_lista', description: 'Quita una carrera de la lista del pedido grande por su posición (1 = la primera).',
+    inputSchema: { type: 'object', properties: { posicion: { type: 'number' } }, required: ['posicion'] },
+    execute: function(i){ var k = (+i.posicion || 0) - 1; if (k < 0 || k >= S.listaLote.length) throw new Error('No hay una carrera en esa posición.'); S.listaLote.splice(k, 1); return { en_lista: S.listaLote.length }; } });
+  function textoLista(){
+    var l = S.listaLote || []; if (!l.length) return '';
+    return ' LISTA DEL PEDIDO GRANDE (guardada en la página, todavía NO enviada; ' + l.length + (S.totalLote ? ' de ' + S.totalLote + ' anunciadas' : '') + '): ' +
+      l.map(function(x, k){ return (k + 1) + ') ' + x.recogida + (x.destino ? ' → ' + x.destino : '') + (x.pasajero ? ' (' + x.pasajero + ')' : ''); }).join('; ') + '.';
+  }
   function textoLote(l){
     var t = ['📋 *Confirma tus ' + l.length + ' carreras*'];
     l.forEach(function(x, k){
@@ -1365,8 +1462,8 @@ var MotorLugares = (function () {
   }
   function enviarLote(){
     var l = S.pendienteLote; if (!l) return;
-    if (!(S.perfil || {}).tel) { revisarFicha(); S.msgs.push({ de: 'robot', texto: 'Para enviar tus carreras necesitamos tu número de celular. Escríbelo en la ventana que se abrió y luego responde *Sí* para confirmar de nuevo.', t: Date.now() }); pintarChat(); return; }
-    S.pendienteLote = null; S.pensando = true; pintarChat();
+    if (!(S.perfil || {}).token) { revisarFicha(); S.msgs.push({ de: 'robot', texto: 'Para enviar tus carreras necesitamos tu número de celular y tu clave. Escríbelo en la ventana que se abrió y luego responde *Sí* para confirmar de nuevo.', t: Date.now() }); pintarChat(); return; }
+    S.pendienteLote = null; S.listaLote = []; S.totalLote = null; S.pensando = true; pintarChat();
     var ok = [], fallas = [], cadena = Promise.resolve();
     l.forEach(function(x, k){
       cadena = cadena.then(function(){
@@ -1390,6 +1487,15 @@ var MotorLugares = (function () {
   CANr.inputSchema.properties.todas = { type: 'boolean', description: 'true si el cliente quiere cancelar todas sus carreras.' };
   CANr.execute = function(i){
     var a = activas();
+    var delPanel = (S.panel || []).filter(function(c){ return c.estado === 'pendiente' && !S.carreras.some(function(x){ return x.id === c.id; }); });
+    if (i.numero && !a.some(function(c){ return c.numero === +i.numero; })) {
+      var q = (S.panel || []).filter(function(c){ return c.numero === +i.numero; })[0];
+      if (!q) throw new Error('No hay una carrera con ese número para este cliente.');
+      if (q.estado !== 'pendiente') return { numero: q.numero, cancelada: false, motivo: 'ya tiene una unidad asignada o ya terminó: debe comunicarse con la central' };
+      return servidor('/bot/cancelar', Object.assign(cuentaDatos(), { id: q.id })).then(function(j){ traerHistorial(); return j && j.ok ? { numero: q.numero, cancelada: true } : { numero: q.numero, cancelada: false, motivo: 'no se pudo cancelar' }; });
+    }
+    if (!i.numero && !a.length && delPanel.length > 1) throw new Error('El cliente tiene varias carreras buscando conductor: ' + delPanel.map(function(c){ return '#' + c.numero + ' ' + corto(c.origen) + (c.destino ? ' → ' + corto(c.destino) : ''); }).join('; ') + '. Pregúntale cuál quiere cancelar.');
+    if (!i.numero && !a.length && delPanel.length === 1) return CANr.execute({ numero: delPanel[0].numero, motivo: i.motivo });
     if (!a.length || !a.some(function(c){ return c.id; })) return canReal(i);
     var obj = i.todas ? a : i.numero ? a.filter(function(c){ return c.numero === +i.numero; }) : (a.length === 1 ? a : null);
     if (!obj) throw new Error('El cliente tiene varias carreras: ' + a.map(breve).join('; ') + '. Pregúntale cuál quiere cancelar (o si todas) y vuelve a usar cancelar_carrera con "numero" o todas=true.');
