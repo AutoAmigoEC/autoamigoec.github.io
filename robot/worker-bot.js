@@ -89,7 +89,7 @@ async function oir(req, env, ip) {
   let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
   const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: btoa(s), language: 'es', initial_prompt: PISTA_OIDO, condition_on_previous_text: false });
   let t = String((r && r.text) || '').trim();
-  if (/^(subt[ií]tulos|gracias por ver|suscr[ií]bete|\.+)$/i.test(t) || t.indexOf('AutoAmigo, cooperativa') >= 0) t = '';   // frases que Whisper inventa con ruido
+  if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t) || t.indexOf('AutoAmigo, cooperativa') >= 0) t = '';   // frases que Whisper inventa con ruido
   return { ok: true, texto: t };
 }
 

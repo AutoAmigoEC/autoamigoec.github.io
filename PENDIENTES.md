@@ -4,7 +4,7 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 
 
 ## Para mañana (anotado 7-dic-2026)
-- [ ] **Encender el oído propio de la llamada** (ya está hecho en `pedir-prueba/` y en `robot/worker-bot.js`, falta Cloudflare). El 7-dic el panel de Cloudflare no cargaba.
+- [x] **Encender el oído propio de la llamada** (hecho 10-dic: enlace AI + código 1857a87 en Cloudflare; /bot/estado dice oido:true). Pendiente menor: pegar otra vez el servidor con el filtro ampliado de frases inventadas por Whisper (ya está en la página de prueba) (ya está hecho en `pedir-prueba/` y en `robot/worker-bot.js`, falta Cloudflare). El 7-dic el panel de Cloudflare no cargaba.
   1. dash.cloudflare.com → Workers y Pages → autoamigo-bot → Settings → Bindings → Add → Workers AI, nombre `AI`.
   2. Edit code → pegar el `robot/worker-bot.js` nuevo → Deploy.
   3. Comprobar `/bot/estado` → `"oido": true`. Probar `pedir-prueba/` (varias llamadas) y, si el dueño dice "publica", pasarlo a `pedir/`.

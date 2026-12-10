@@ -876,6 +876,7 @@ var RevisorEstilo = (function () {
     fetch(SRV + '/bot/oir', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: oidoWav(partes, sr) }).then(function(r){ return r.json(); }).then(function(j){
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
       var t = String((j && j.texto) || '').trim();
+      if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // frases que Whisper inventa con ruido
       if (t && !(Date.now() < (LL.ecoHasta || 0) && esEco(t))) { diag(t); parcial(''); enviar(t); }
       else escuchar();
     }, function(){ OIDO.enviando = false; if (S.llamada) escuchar(); });
