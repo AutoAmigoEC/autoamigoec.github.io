@@ -342,7 +342,8 @@
     var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
     LL.adelantado = ''; LL.tPrimera = 0;
-    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false, adelanto: S.llamada ? adelantoLlamada : null }).then(function(r){
+    var nivel = nivelIA(); if (S.llamada) { LL.grande = nivel !== 'quick'; LL.avisoGrande = false; rellenar(0); }
+    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivel, cache: false, adelanto: S.llamada ? adelantoLlamada : null }).then(function(r){
       var todo = String(r.text || ''), m = todo.match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/);
       var final = (m ? m[1] : todo.replace(/<\/?msg>/g, '')).replace(/^ROBOT:\s*/i, '').trim();
       final = final.replace(/\bun taxi\b/gi, 'una unidad').replace(/\bel taxi\b/gi, 'la unidad').replace(/\bsu taxi\b/gi, 'tu unidad').replace(/\btu taxi\b/gi, 'tu unidad')
@@ -580,7 +581,8 @@
   // Dos niveles: económico para lo normal; avanzado para preguntas difíciles o de otros temas
   function nivelIA(){
     // En la llamada contesta Haiku (más rápido); Sonnet solo para pedidos grandes de varias carreras (dueño 10-dic-2026: tardaba ~6 s)
-    if (S.llamada && !S.pendienteLote && !(S.listaLote && S.listaLote.length)) return 'quick';
+    var pideVarias = /\b([2-9]|\d{2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|varias|muchas)\s+(carreras|unidades|taxis|carros|autos)\b/.test(MotorLugares.norm((S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0] || {}).texto));
+    if (S.llamada) return (pideVarias || S.pendienteLote || (S.listaLote && S.listaLote.length)) ? 'default' : 'quick';
     var u = S.msgs[S.msgs.length - 1], t = MotorLugares.norm(u && u.texto);
     var palabras = t.split(' ').length;
     var dificil = palabras > 22 || /\b(porque|por que|como|cual|cuales|donde|cuando|puedo|pueden|podrian|aceptan|tienen|hay|explica|diferencia|recomienda|reclamo|queja|olvide|perdi|deje|robo|accidente|programa|manana|pasado|reserva|otra persona|mi mama|mi papa|mi hijo|mi hija|mi esposa|mi esposo|demora|tarda|cerca)\b/.test(t);
@@ -773,7 +775,12 @@ var RevisorEstilo = (function () {
       try { var h = JSON.parse(localStorage.getItem('aa_tiempos') || '[]'); h.push({ t: ahora, oido: LL.tOido - LL.tFin, cerebro: ahora - LL.tOido }); localStorage.setItem('aa_tiempos', JSON.stringify(h.slice(-100))); } catch (e) { }
       LL.tFin = 0;
     }
-    if (LL.extra && !S.pensando) { var x = LL.extra; LL.extra = ''; LL.hablados = S.msgs.length; setTimeout(function(){ if (S.llamada) enviar(x); }, 0); return; }   // dijo algo más mientras pensaba
+    if (!S.pensando) clearTimeout(LL.tRelleno);
+    var despues = '';
+    if (LL.extra && !S.pensando) {   // dijo algo más mientras pensaba
+      if (LL.grande) { despues = LL.extra; LL.extra = ''; }   // pedido grande: primero lee el pedido armado y después atiende lo que dijo
+      else { var x = LL.extra; LL.extra = ''; LL.hablados = S.msgs.length; setTimeout(function(){ if (S.llamada) enviar(x); }, 0); return; }
+    }
     var nuevos = S.msgs.slice(LL.hablados).filter(function(m){ return m.de === 'robot' || m.de === 'auto'; });
     LL.hablados = S.msgs.length;
     var g = LL.gen || 0;
@@ -792,6 +799,7 @@ var RevisorEstilo = (function () {
       return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
+      if (despues) { enviar(despues); return; }
       if (LL.fin || /Gracias por llamar a AutoAmigo/.test((S.msgs[S.msgs.length - 1] || {}).texto || '')) return colgar('El robot terminó la llamada.');
       escuchar();
     });
@@ -911,7 +919,10 @@ var RevisorEstilo = (function () {
       }
       if (t && (limpio || !((fueEncima || Date.now() < (LL.ecoHasta || 0)) && esEco(t)))) {
         diag(t); parcial(''); LL.tOido = Date.now();
-        if (S.pensando) { LL.extra = (LL.extra ? LL.extra + ' ' : '') + t; estado('Pensando…'); }   // lo dijo mientras pensaba: se suma
+        if (S.pensando) {   // lo dijo mientras pensaba: se suma
+          LL.extra = (LL.extra ? LL.extra + ' ' : '') + t; estado('Pensando…');
+          if (LL.grande && !LL.avisoGrande) { LL.avisoGrande = true; cola = cola.then(function(){ return S.llamada && S.pensando ? hablar('Te escuché, apenas termine de armar tu pedido lo reviso.') : null; }); }
+        }
         else { if (LL.hablando) interrumpir(); enviar(t); }   // si ya estaba leyendo otra respuesta, se calla primero
       }
       else if (fueEncima) { cola = cola.then(function(){ return S.llamada ? hablar('Perdón, ¿me decías?') : null; }); }
@@ -921,6 +932,20 @@ var RevisorEstilo = (function () {
   }
   // Primera frase por adelantado (dueño 10-dic-2026): solo si la página no va a armar ella el texto (resumen, precio, carrera creada, pedido grande)
   // y si pasa las mismas correcciones y el revisor de estilo aprobado. El resto se dice cuando la respuesta está completa.
+  // Mientras piensa no hay silencio (dueño 10-dic-2026): después del "Un momento", cada ~5 s una frase corta.
+  var RELLENO = {
+    grande: ['Estoy armando tu pedido, dame unos segundos más.', 'Sigo con tu pedido, ya casi termino.', 'Gracias por esperar, estoy organizando todas las unidades.', 'Ya casi lo tengo listo.'],
+    normal: ['Ya casi, gracias por esperar.', 'Un momento más, por favor.', 'Sigo revisando, ya te confirmo.']
+  };
+  function rellenar(n){
+    clearTimeout(LL.tRelleno);
+    LL.tRelleno = setTimeout(function(){
+      if (!S.llamada || !S.pensando) return;
+      var l = LL.grande ? RELLENO.grande : RELLENO.normal;
+      if (n < l.length && !LL.hablando && !OIDO.grabando) { var g = LL.gen || 0; cola = cola.then(function(){ return (S.llamada && S.pensando && g === (LL.gen || 0)) ? hablar(l[n]) : null; }); n++; }
+      rellenar(n);
+    }, n === 0 ? 4000 : 4500);
+  }
   function adelantoLlamada(txt){
     if (!S.llamada || !S.pensando || LL.adelantado || S.turno.lote || S.turno.resumen || S.turno.cot || S.recienCreada) return;
     var i = txt.lastIndexOf('<msg>'); if (i < 0) return;
@@ -968,7 +993,7 @@ var RevisorEstilo = (function () {
     if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
   }, 1500);
   function colgar(motivo){
-    S.llamada = false; LL.extra = ''; LL.adelantado = ''; pararEscucha(); oidoCerrar(); LL.esperaPermiso = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
+    S.llamada = false; LL.extra = ''; LL.adelantado = ''; clearTimeout(LL.tRelleno); pararEscucha(); oidoCerrar(); LL.esperaPermiso = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
     clearInterval(LL.reloj); document.body.classList.remove('en-llamada');
     S.msgs.push({ de: 'auto', texto: 'Llamada terminada' + (motivo ? ': ' + motivo : '.'), t: Date.now() }); pintarChat();
   }
