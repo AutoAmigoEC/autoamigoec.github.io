@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-05 19:27",
+ "fecha": "2026-12-10 01:13",
  "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf",
  "openfreemap_version": "3.16.0",
  "estilo": {
@@ -16,8 +16,8 @@
  "teselas": {
   "comparadas": 120,
   "capas": 1299,
-  "capas_iguales": 960,
-  "porcentaje_igual": 73.9
+  "capas_iguales": 958,
+  "porcentaje_igual": 73.7
  },
  "por_tesela": [
   {
@@ -1407,13 +1407,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -2368,13 +2368,13 @@
        "rank"
       ],
       "puntos": 88,
-      "huella": "99d099d073e1ee58"
+      "huella": "c64fb6ef1a0102d6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 30,
-      "solo_nuestro": 30,
+      "solo_ofm": 31,
+      "solo_nuestro": 31,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -2433,6 +2433,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -2442,16 +2452,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -3379,13 +3379,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "4720d0223140fab1"
+      "huella": "bf8362754a49dd48"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -3434,6 +3434,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
@@ -3449,16 +3459,6 @@
          "name:hi": [
           null,
           "जिपिजापा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Tena",
-        "datos_distintos": {
-         "name:fa": [
-          "تنا (اکوادور)",
-          "تنا"
          ]
         },
         "forma_igual": true
@@ -7972,13 +7972,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -8933,13 +8933,13 @@
        "rank"
       ],
       "puntos": 88,
-      "huella": "99d099d073e1ee58"
+      "huella": "c64fb6ef1a0102d6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 30,
-      "solo_nuestro": 30,
+      "solo_ofm": 31,
+      "solo_nuestro": 31,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -8998,6 +8998,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -9007,16 +9017,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -9944,13 +9944,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "4720d0223140fab1"
+      "huella": "bf8362754a49dd48"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -9999,6 +9999,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
@@ -10014,16 +10024,6 @@
          "name:hi": [
           null,
           "जिपिजापा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Tena",
-        "datos_distintos": {
-         "name:fa": [
-          "تنا (اکوادور)",
-          "تنا"
          ]
         },
         "forma_igual": true
@@ -13341,13 +13341,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -14302,13 +14302,13 @@
        "rank"
       ],
       "puntos": 88,
-      "huella": "99d099d073e1ee58"
+      "huella": "c64fb6ef1a0102d6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 30,
-      "solo_nuestro": 30,
+      "solo_ofm": 31,
+      "solo_nuestro": 31,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -14367,6 +14367,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -14376,16 +14386,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -15313,13 +15313,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "4720d0223140fab1"
+      "huella": "bf8362754a49dd48"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -15368,6 +15368,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
@@ -15383,16 +15393,6 @@
          "name:hi": [
           null,
           "जिपिजापा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Tena",
-        "datos_distintos": {
-         "name:fa": [
-          "تنا (اکوادور)",
-          "تنا"
          ]
         },
         "forma_igual": true
@@ -19784,13 +19784,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "6e71f86d17e07629"
+      "huella": "54389087f17a1e9b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -21047,13 +21047,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "5565c21c56af7b4e"
+      "huella": "ab48a08b898bc114"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 33,
+      "solo_nuestro": 33,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -21112,6 +21112,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -21121,16 +21131,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -22117,14 +22117,24 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "e9f3b3e6a72fc111"
+      "huella": "82508c56594cbb35"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 26,
-      "solo_nuestro": 26,
+      "solo_ofm": 27,
+      "solo_nuestro": 27,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ibarra",
         "datos_distintos": {
@@ -22175,16 +22185,6 @@
          "name:hi": [
           null,
           "चोने"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cayambe",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "कायांबे"
          ]
         },
         "forma_igual": true
@@ -22697,14 +22697,24 @@
        "rank"
       ],
       "puntos": 210,
-      "huella": "a78b346d70153bcf"
+      "huella": "64e5f51a3d2fd8de"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 17,
+      "solo_nuestro": 17,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ibarra",
         "datos_distintos": {
@@ -22755,16 +22765,6 @@
          "name:hi": [
           null,
           "सैन गैब्रियल"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "La Concordia",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "ला कॉनकॉर्डिया"
          ]
         },
         "forma_igual": true
@@ -26153,13 +26153,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "6e71f86d17e07629"
+      "huella": "54389087f17a1e9b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -27416,13 +27416,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "5565c21c56af7b4e"
+      "huella": "ab48a08b898bc114"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 33,
+      "solo_nuestro": 33,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -27481,6 +27481,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -27490,16 +27500,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -28486,14 +28486,24 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "e9f3b3e6a72fc111"
+      "huella": "82508c56594cbb35"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 26,
-      "solo_nuestro": 26,
+      "solo_ofm": 27,
+      "solo_nuestro": 27,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ibarra",
         "datos_distintos": {
@@ -28544,16 +28554,6 @@
          "name:hi": [
           null,
           "चोने"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cayambe",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "कायांबे"
          ]
         },
         "forma_igual": true
@@ -29066,14 +29066,24 @@
        "rank"
       ],
       "puntos": 210,
-      "huella": "a78b346d70153bcf"
+      "huella": "64e5f51a3d2fd8de"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 17,
+      "solo_nuestro": 17,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ibarra",
         "datos_distintos": {
@@ -29124,16 +29134,6 @@
          "name:hi": [
           null,
           "सैन गैब्रियल"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "La Concordia",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "ला कॉनकॉर्डिया"
          ]
         },
         "forma_igual": true
@@ -32491,13 +32491,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -33189,13 +33189,13 @@
        "rank"
       ],
       "puntos": 93,
-      "huella": "8fc6930e6a2335fd"
+      "huella": "50f28257409a54c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 36,
-      "solo_nuestro": 36,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -33264,11 +33264,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Babahoyo",
+        "nombre": "Ambato",
         "datos_distintos": {
-         "name:sv": [
-          "Babahoyo (provinshuvudstad)",
-          "Babahoyo"
+         "name:az": [
+          null,
+          "Ambato"
          ]
         },
         "forma_igual": true
@@ -38649,13 +38649,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -39610,13 +39610,13 @@
        "rank"
       ],
       "puntos": 88,
-      "huella": "99d099d073e1ee58"
+      "huella": "c64fb6ef1a0102d6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 30,
-      "solo_nuestro": 30,
+      "solo_ofm": 31,
+      "solo_nuestro": 31,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -39675,6 +39675,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -39684,16 +39694,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -43402,13 +43402,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -44363,13 +44363,13 @@
        "rank"
       ],
       "puntos": 88,
-      "huella": "99d099d073e1ee58"
+      "huella": "c64fb6ef1a0102d6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 30,
-      "solo_nuestro": 30,
+      "solo_ofm": 31,
+      "solo_nuestro": 31,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -44428,6 +44428,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -44437,16 +44447,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -45374,13 +45374,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "4720d0223140fab1"
+      "huella": "bf8362754a49dd48"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -45429,6 +45429,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
@@ -45444,16 +45454,6 @@
          "name:hi": [
           null,
           "जिपिजापा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Tena",
-        "datos_distintos": {
-         "name:fa": [
-          "تنا (اکوادور)",
-          "تنا"
          ]
         },
         "forma_igual": true
@@ -49492,13 +49492,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -50453,13 +50453,13 @@
        "rank"
       ],
       "puntos": 88,
-      "huella": "99d099d073e1ee58"
+      "huella": "c64fb6ef1a0102d6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 30,
-      "solo_nuestro": 30,
+      "solo_ofm": 31,
+      "solo_nuestro": 31,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -50518,6 +50518,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -50527,16 +50537,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -51464,13 +51464,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "4720d0223140fab1"
+      "huella": "bf8362754a49dd48"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -51519,6 +51519,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
@@ -51534,16 +51544,6 @@
          "name:hi": [
           null,
           "जिपिजापा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Tena",
-        "datos_distintos": {
-         "name:fa": [
-          "تنا (اکوادور)",
-          "تنا"
          ]
         },
         "forma_igual": true
@@ -54843,13 +54843,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -55804,13 +55804,13 @@
        "rank"
       ],
       "puntos": 88,
-      "huella": "99d099d073e1ee58"
+      "huella": "c64fb6ef1a0102d6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 30,
-      "solo_nuestro": 30,
+      "solo_ofm": 31,
+      "solo_nuestro": 31,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -55869,6 +55869,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -55878,16 +55888,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -60061,13 +60061,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "6e71f86d17e07629"
+      "huella": "54389087f17a1e9b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 34,
-      "solo_nuestro": 34,
+      "solo_ofm": 35,
+      "solo_nuestro": 35,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -61324,13 +61324,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "5565c21c56af7b4e"
+      "huella": "ab48a08b898bc114"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 33,
+      "solo_nuestro": 33,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -61389,6 +61389,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ibarra",
         "datos_distintos": {
          "name:ka": [
@@ -61398,16 +61408,6 @@
          "name:sv": [
           "Ibarra (kanton)",
           "Ibarra"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Esmeraldas",
-        "datos_distintos": {
-         "name:eu": [
-          "Esmeraldas (Ekuador)",
-          "Esmeraldas"
          ]
         },
         "forma_igual": true
@@ -62394,14 +62394,24 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "e9f3b3e6a72fc111"
+      "huella": "82508c56594cbb35"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 26,
-      "solo_nuestro": 26,
+      "solo_ofm": 27,
+      "solo_nuestro": 27,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ibarra",
         "datos_distintos": {
@@ -62452,16 +62462,6 @@
          "name:hi": [
           null,
           "चोने"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cayambe",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "कायांबे"
          ]
         },
         "forma_igual": true
@@ -63149,14 +63149,24 @@
        "rank"
       ],
       "puntos": 214,
-      "huella": "abf25596148680af"
+      "huella": "2514f75d1d698334"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 12,
-      "solo_nuestro": 12,
+      "solo_ofm": 13,
+      "solo_nuestro": 13,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Tena",
         "datos_distintos": {
@@ -63211,16 +63221,6 @@
          "name:hi": [
           null,
           "पेलिलेओ"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Píllaro",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "पिलारो"
          ]
         },
         "forma_igual": true
@@ -63839,14 +63839,24 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "3f5fc40c094582da"
+      "huella": "408919da5d04d2dd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 6,
-      "solo_nuestro": 6,
+      "solo_ofm": 7,
+      "solo_nuestro": 7,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Baños",
         "datos_distintos": {
@@ -63897,16 +63907,6 @@
          "name:hi": [
           null,
           "सान मिगुएल"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Chugchilán",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "चुगचिलान"
          ]
         },
         "forma_igual": true
@@ -64407,14 +64407,24 @@
        "rank"
       ],
       "puntos": 326,
-      "huella": "277cca0c8c7062ff"
+      "huella": "0b35cd0f493fb65e"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 3,
-      "solo_nuestro": 3,
+      "solo_ofm": 4,
+      "solo_nuestro": 4,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Baños",
         "datos_distintos": {
@@ -64680,6 +64690,7 @@
        "class",
        "name",
        "name:ar",
+       "name:az",
        "name:be",
        "name:bn",
        "name:bs",
@@ -64733,14 +64744,24 @@
        "rank"
       ],
       "puntos": 300,
-      "huella": "29cf54e9c0fe98d6"
+      "huella": "094fbda3ef4ba108"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 2,
-      "solo_nuestro": 2,
+      "solo_ofm": 3,
+      "solo_nuestro": 3,
       "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Píllaro",
         "datos_distintos": {
@@ -64787,7 +64808,7 @@
    "x": 2307,
    "y": 4124,
    "capas": 10,
-   "capas_iguales": 10,
+   "capas_iguales": 9,
    "detalle": {
     "boundary": {
      "igual": true
@@ -64802,7 +64823,195 @@
      "igual": true
     },
     "place": {
-     "igual": true
+     "openfreemap": {
+      "n": 69,
+      "nombres": [
+       "10 de Agosto",
+       "Ambatillo",
+       "Ambato",
+       "Angamarquillo",
+       "Atahualpa",
+       "Atocha",
+       "Augusto Martínez",
+       "Bautistaloma",
+       "Bautistaloma Alta",
+       "Bellavista",
+       "Capillapamba Llikakama",
+       "Catimbo",
+       "Chambiato",
+       "Chilkapamba",
+       "Chiquicha Alto"
+      ],
+      "clases": [
+       "city/",
+       "hamlet/",
+       "suburb/",
+       "town/",
+       "village/"
+      ],
+      "campos": [
+       "capital",
+       "class",
+       "name",
+       "name:ar",
+       "name:be",
+       "name:bn",
+       "name:bs",
+       "name:ca",
+       "name:cs",
+       "name:cy",
+       "name:da",
+       "name:de",
+       "name:el",
+       "name:en",
+       "name:eo",
+       "name:es",
+       "name:eu",
+       "name:fa",
+       "name:fi",
+       "name:fr",
+       "name:hi",
+       "name:hr",
+       "name:hy",
+       "name:id",
+       "name:it",
+       "name:ja",
+       "name:ka",
+       "name:kn",
+       "name:ko",
+       "name:latin",
+       "name:lt",
+       "name:lv",
+       "name:nl",
+       "name:pl",
+       "name:pnb",
+       "name:pt",
+       "name:ro",
+       "name:ru",
+       "name:sk",
+       "name:sl",
+       "name:sr",
+       "name:sv",
+       "name:ta",
+       "name:te",
+       "name:th",
+       "name:tr",
+       "name:uk",
+       "name:ur",
+       "name:vi",
+       "name:zh",
+       "name_de",
+       "name_en",
+       "name_int",
+       "rank"
+      ],
+      "puntos": 69,
+      "huella": "92003659b76027a3"
+     },
+     "nuestro": {
+      "n": 69,
+      "nombres": [
+       "10 de Agosto",
+       "Ambatillo",
+       "Ambato",
+       "Angamarquillo",
+       "Atahualpa",
+       "Atocha",
+       "Augusto Martínez",
+       "Bautistaloma",
+       "Bautistaloma Alta",
+       "Bellavista",
+       "Capillapamba Llikakama",
+       "Catimbo",
+       "Chambiato",
+       "Chilkapamba",
+       "Chiquicha Alto"
+      ],
+      "clases": [
+       "city/",
+       "hamlet/",
+       "suburb/",
+       "town/",
+       "village/"
+      ],
+      "campos": [
+       "capital",
+       "class",
+       "name",
+       "name:ar",
+       "name:az",
+       "name:be",
+       "name:bn",
+       "name:bs",
+       "name:ca",
+       "name:cs",
+       "name:cy",
+       "name:da",
+       "name:de",
+       "name:el",
+       "name:en",
+       "name:eo",
+       "name:es",
+       "name:eu",
+       "name:fa",
+       "name:fi",
+       "name:fr",
+       "name:hi",
+       "name:hr",
+       "name:hy",
+       "name:id",
+       "name:it",
+       "name:ja",
+       "name:ka",
+       "name:kn",
+       "name:ko",
+       "name:latin",
+       "name:lt",
+       "name:lv",
+       "name:nl",
+       "name:pl",
+       "name:pnb",
+       "name:pt",
+       "name:ro",
+       "name:ru",
+       "name:sk",
+       "name:sl",
+       "name:sr",
+       "name:sv",
+       "name:ta",
+       "name:te",
+       "name:th",
+       "name:tr",
+       "name:uk",
+       "name:ur",
+       "name:vi",
+       "name:zh",
+       "name_de",
+       "name_en",
+       "name_int",
+       "rank"
+      ],
+      "puntos": 69,
+      "huella": "d58630298bba01cf"
+     },
+     "solo_openfreemap": [],
+     "solo_nuestro": [],
+     "ejemplos": {
+      "solo_ofm": 1,
+      "solo_nuestro": 1,
+      "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       }
+      ]
+     }
     },
     "poi": {
      "igual": true
@@ -64827,7 +65036,7 @@
    "x": 4614,
    "y": 8248,
    "capas": 12,
-   "capas_iguales": 12,
+   "capas_iguales": 11,
    "detalle": {
     "boundary": {
      "igual": true
@@ -64845,7 +65054,201 @@
      "igual": true
     },
     "place": {
-     "igual": true
+     "openfreemap": {
+      "n": 23,
+      "nombres": [
+       "Ambato",
+       "Atahualpa",
+       "Atocha",
+       "Augusto Martínez",
+       "Barrio Obrero",
+       "Cashapamba",
+       "El Recreo",
+       "El Vergel",
+       "Ingahurco",
+       "Izamba",
+       "La Dolorosa",
+       "La Península",
+       "La Rioja",
+       "La Vicentina",
+       "Laquigo"
+      ],
+      "clases": [
+       "city/",
+       "hamlet/",
+       "isolated_dwelling/",
+       "neighbourhood/",
+       "quarter/",
+       "suburb/",
+       "town/",
+       "village/"
+      ],
+      "campos": [
+       "capital",
+       "class",
+       "name",
+       "name:ar",
+       "name:be",
+       "name:bn",
+       "name:bs",
+       "name:ca",
+       "name:cs",
+       "name:cy",
+       "name:da",
+       "name:de",
+       "name:el",
+       "name:en",
+       "name:eo",
+       "name:es",
+       "name:eu",
+       "name:fa",
+       "name:fi",
+       "name:fr",
+       "name:hi",
+       "name:hr",
+       "name:hy",
+       "name:id",
+       "name:it",
+       "name:ja",
+       "name:ka",
+       "name:kn",
+       "name:ko",
+       "name:latin",
+       "name:lt",
+       "name:lv",
+       "name:nl",
+       "name:pl",
+       "name:pnb",
+       "name:pt",
+       "name:ro",
+       "name:ru",
+       "name:sk",
+       "name:sl",
+       "name:sr",
+       "name:sv",
+       "name:ta",
+       "name:te",
+       "name:th",
+       "name:tr",
+       "name:uk",
+       "name:ur",
+       "name:vi",
+       "name:zh",
+       "name_de",
+       "name_en",
+       "name_int",
+       "rank"
+      ],
+      "puntos": 23,
+      "huella": "4df4e49447a6d3c7"
+     },
+     "nuestro": {
+      "n": 23,
+      "nombres": [
+       "Ambato",
+       "Atahualpa",
+       "Atocha",
+       "Augusto Martínez",
+       "Barrio Obrero",
+       "Cashapamba",
+       "El Recreo",
+       "El Vergel",
+       "Ingahurco",
+       "Izamba",
+       "La Dolorosa",
+       "La Península",
+       "La Rioja",
+       "La Vicentina",
+       "Laquigo"
+      ],
+      "clases": [
+       "city/",
+       "hamlet/",
+       "isolated_dwelling/",
+       "neighbourhood/",
+       "quarter/",
+       "suburb/",
+       "town/",
+       "village/"
+      ],
+      "campos": [
+       "capital",
+       "class",
+       "name",
+       "name:ar",
+       "name:az",
+       "name:be",
+       "name:bn",
+       "name:bs",
+       "name:ca",
+       "name:cs",
+       "name:cy",
+       "name:da",
+       "name:de",
+       "name:el",
+       "name:en",
+       "name:eo",
+       "name:es",
+       "name:eu",
+       "name:fa",
+       "name:fi",
+       "name:fr",
+       "name:hi",
+       "name:hr",
+       "name:hy",
+       "name:id",
+       "name:it",
+       "name:ja",
+       "name:ka",
+       "name:kn",
+       "name:ko",
+       "name:latin",
+       "name:lt",
+       "name:lv",
+       "name:nl",
+       "name:pl",
+       "name:pnb",
+       "name:pt",
+       "name:ro",
+       "name:ru",
+       "name:sk",
+       "name:sl",
+       "name:sr",
+       "name:sv",
+       "name:ta",
+       "name:te",
+       "name:th",
+       "name:tr",
+       "name:uk",
+       "name:ur",
+       "name:vi",
+       "name:zh",
+       "name_de",
+       "name_en",
+       "name_int",
+       "rank"
+      ],
+      "puntos": 23,
+      "huella": "ba5e9b1d16862ce7"
+     },
+     "solo_openfreemap": [],
+     "solo_nuestro": [],
+     "ejemplos": {
+      "solo_ofm": 1,
+      "solo_nuestro": 1,
+      "muestra": [
+       {
+        "nombre": "Ambato",
+        "datos_distintos": {
+         "name:az": [
+          null,
+          "Ambato"
+         ]
+        },
+        "forma_igual": true
+       }
+      ]
+     }
     },
     "poi": {
      "igual": true
@@ -66254,13 +66657,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "13e71c6ee58f4603"
+      "huella": "4f7fe992c6811bf3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -66952,13 +67355,13 @@
        "rank"
       ],
       "puntos": 93,
-      "huella": "8fc6930e6a2335fd"
+      "huella": "50f28257409a54c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 36,
-      "solo_nuestro": 36,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -67027,11 +67430,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Babahoyo",
+        "nombre": "Ambato",
         "datos_distintos": {
-         "name:sv": [
-          "Babahoyo (provinshuvudstad)",
-          "Babahoyo"
+         "name:az": [
+          null,
+          "Ambato"
          ]
         },
         "forma_igual": true
