@@ -825,7 +825,7 @@ var RevisorEstilo = (function () {
     try { if (!OIDO.ctx) OIDO.ctx = new (window.AudioContext || window.webkitAudioContext)(); OIDO.ctx.resume(); } catch (e) { OIDO.ctx = null; }
   }
   function oidoAbrir(){
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function(st){
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }).then(function(st){
       if (!OIDO.ctx) throw new Error('sin audio');
       OIDO.stream = st; OIDO.src = OIDO.ctx.createMediaStreamSource(st); OIDO.nodo = OIDO.ctx.createScriptProcessor(4096, 1, 1);
       OIDO.nodo.onaudioprocess = oidoMuestra; OIDO.src.connect(OIDO.nodo); OIDO.nodo.connect(OIDO.ctx.destination);
@@ -844,16 +844,16 @@ var RevisorEstilo = (function () {
     var rms = Math.sqrt(suma / d.length);
     var activo = S.llamada && OIDO.armado && !OIDO.enviando && !LL.hablando && !S.pensando && Date.now() > (LL.sordoHasta || 0);
     if (!activo) { OIDO.previo = []; OIDO.vozMs = 0; if (OIDO.grabando) { OIDO.grabando = false; OIDO.partes = []; } return; }
-    var umbral = Math.max(0.006, OIDO.piso * 3), copia = new Float32Array(d);
+    var umbral = Math.max(0.0025, OIDO.piso * 2.5), copia = new Float32Array(d);
     if (!OIDO.grabando) {
       OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
-      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= 150) { OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
-      else { OIDO.vozMs = 0; OIDO.piso = Math.max(0.0015, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
+      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= 120) { OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
+      else { OIDO.vozMs = 0; OIDO.piso = Math.max(0.001, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
       return;
     }
     OIDO.partes.push(copia); OIDO.totMs += ms;
     if (rms > umbral * 0.7) { OIDO.silMs = 0; OIDO.habMs += ms; } else OIDO.silMs += ms;
-    if (OIDO.silMs >= 900 || OIDO.totMs >= 20000) oidoTerminar(sr);
+    if (OIDO.silMs >= 700 || OIDO.totMs >= 20000) oidoTerminar(sr);
   }
   function oidoWav(partes, sr){   // WAV 16 kHz mono (lo que mejor entiende Whisper y pesa poco)
     var n = 0; partes.forEach(function(p){ n += p.length; });
@@ -868,16 +868,18 @@ var RevisorEstilo = (function () {
     return buf;
   }
   function oidoTerminar(sr){
-    var partes = OIDO.partes, hablo = OIDO.habMs;
+    var partes = OIDO.partes, hablo = OIDO.habMs, duro = OIDO.totMs - OIDO.silMs;   // duro: cuánto duró lo que dijo
     OIDO.grabando = false; OIDO.partes = []; OIDO.armado = false; LL.escuchando = false;
     if (hablo < 250) { escuchar(); return; }   // fue un ruido corto
     OIDO.enviando = true; estado('…');
-    var llamada = LL.t0;
+    var llamada = LL.t0, dijoMomento = false;
+    if (duro >= 400) { dijoMomento = true; LL.momento = S.msgs.length + 1; cola = cola.then(function(){ return (S.llamada && llamada === LL.t0) ? hablar('Un momento, por favor.') : null; }); }
     fetch(SRV + '/bot/oir', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: oidoWav(partes, sr) }).then(function(r){ return r.json(); }).then(function(j){
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
       var t = String((j && j.texto) || '').trim();
       if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // frases que Whisper inventa con ruido
       if (t && !(Date.now() < (LL.ecoHasta || 0) && esEco(t))) { diag(t); parcial(''); enviar(t); }
+      else if (dijoMomento) { cola = cola.then(function(){ return S.llamada ? hablar('¿Me repites, por favor?') : null; }); }   // ya dijo "Un momento": no quedarse callado
       else escuchar();
     }, function(){ OIDO.enviando = false; if (S.llamada) escuchar(); });
   }
