@@ -341,7 +341,8 @@
     var ya = yaDados();
     var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
-    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false }).then(function(r){
+    LL.adelantado = ''; LL.tPrimera = 0;
+    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivelIA(), cache: false, adelanto: S.llamada ? adelantoLlamada : null }).then(function(r){
       var todo = String(r.text || ''), m = todo.match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/);
       var final = (m ? m[1] : todo.replace(/<\/?msg>/g, '')).replace(/^ROBOT:\s*/i, '').trim();
       final = final.replace(/\bun taxi\b/gi, 'una unidad').replace(/\bel taxi\b/gi, 'la unidad').replace(/\bsu taxi\b/gi, 'tu unidad').replace(/\btu taxi\b/gi, 'tu unidad')
@@ -767,7 +768,7 @@ var RevisorEstilo = (function () {
     if (!S.llamada) return;
     if (LL.tFin && LL.tOido && !S.pensando && S.msgs.length > LL.hablados && (S.msgs[S.msgs.length - 1] || {}).de === 'robot') {   // tiempos de esta respuesta (dueño 10-dic-2026)
       var ahora = Date.now(), seg = function(ms){ return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; };
-      var m = 'Oído ' + seg(LL.tOido - LL.tFin) + ' · Cerebro ' + seg(ahora - LL.tOido) + ' · Total ' + seg(ahora - LL.tFin);
+      var m = 'Oído ' + seg(LL.tOido - LL.tFin) + ' · Cerebro ' + seg(ahora - LL.tOido) + ' · Total ' + seg(ahora - LL.tFin) + (LL.tPrimera ? ' · Empezó a hablar a los ' + seg(LL.tPrimera - LL.tFin) : '');
       var el = document.getElementById('ll-medida'); if (el) el.textContent = '⏱ ' + m;
       try { var h = JSON.parse(localStorage.getItem('aa_tiempos') || '[]'); h.push({ t: ahora, oido: LL.tOido - LL.tFin, cerebro: ahora - LL.tOido }); localStorage.setItem('aa_tiempos', JSON.stringify(h.slice(-100))); } catch (e) { }
       LL.tFin = 0;
@@ -776,7 +777,16 @@ var RevisorEstilo = (function () {
     var nuevos = S.msgs.slice(LL.hablados).filter(function(m){ return m.de === 'robot' || m.de === 'auto'; });
     LL.hablados = S.msgs.length;
     var g = LL.gen || 0;
-    nuevos.forEach(function(m){ cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(m.texto) : null; }); });
+    var ya = LL.adelantado; LL.adelantado = '';
+    nuevos.forEach(function(m, k){
+      var t = m.texto;
+      if (ya && k === 0 && m.de === 'robot') {   // la primera frase ya se dijo por adelantado
+        var oraciones = String(t).match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [t];
+        if (MotorLugares.norm(oraciones[0]) === MotorLugares.norm(ya)) t = oraciones.slice(1).join('').trim();
+        else if (t.indexOf(ya) === 0) t = t.slice(ya.length).trim();
+      }
+      if (t) cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(t) : null; });
+    });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
       LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
       return; }
@@ -909,6 +919,22 @@ var RevisorEstilo = (function () {
       else escuchar();
     }, function(){ OIDO.enviando = false; if (S.llamada) escuchar(); });
   }
+  // Primera frase por adelantado (dueño 10-dic-2026): solo si la página no va a armar ella el texto (resumen, precio, carrera creada, pedido grande)
+  // y si pasa las mismas correcciones y el revisor de estilo aprobado. El resto se dice cuando la respuesta está completa.
+  function adelantoLlamada(txt){
+    if (!S.llamada || !S.pensando || LL.adelantado || S.turno.lote || S.turno.resumen || S.turno.cot || S.recienCreada) return;
+    var i = txt.lastIndexOf('<msg>'); if (i < 0) return;
+    var m = txt.slice(i + 5), f = m.search(/[.!?](?=\s|<)/); if (f < 0) return;
+    var frase = m.slice(0, f + 1).replace(/^ROBOT:\s*/i, '').trim();
+    if (frase.length < 8 || frase.length > 160 || /\$|\bkm\b|taxímetro|\n/i.test(frase)) return;
+    frase = frase.replace(/\bun taxi\b/gi, 'una unidad').replace(/\bel taxi\b/gi, 'la unidad').replace(/\b(su|tu) taxi\b/gi, 'tu unidad').replace(/\btaxis\b/gi, 'unidades').replace(/\btaxi\b/gi, 'unidad')
+      .replace(/^anotad[oa][.!,:]?\s*/i, '').replace(/tengo (la|tu) recogida en/gi, 'Te recogemos en').trim();
+    var rev = RevisorEstilo.revisarEstilo(frase, previoRobot()); if (rev.fallas.length) return;
+    frase = String(rev.texto || '').trim(); if (frase.length < 8) return;
+    if (MotorLugares.norm(previoRobot()).indexOf(MotorLugares.norm(frase)) >= 0) return;   // no repetir lo que ya dijo
+    LL.adelantado = frase; var g = LL.gen || 0;
+    cola = cola.then(function(){ if (!S.llamada || g !== (LL.gen || 0)) return null; if (!LL.tPrimera) LL.tPrimera = Date.now(); return hablar(frase); });
+  }
   function iniciarLlamada(){
     if (S.pensando) return;
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
@@ -942,7 +968,7 @@ var RevisorEstilo = (function () {
     if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
   }, 1500);
   function colgar(motivo){
-    S.llamada = false; LL.extra = ''; pararEscucha(); oidoCerrar(); LL.esperaPermiso = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
+    S.llamada = false; LL.extra = ''; LL.adelantado = ''; pararEscucha(); oidoCerrar(); LL.esperaPermiso = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
     clearInterval(LL.reloj); document.body.classList.remove('en-llamada');
     S.msgs.push({ de: 'auto', texto: 'Llamada terminada' + (motivo ? ': ' + motivo : '.'), t: Date.now() }); pintarChat();
   }
@@ -984,6 +1010,32 @@ var RevisorEstilo = (function () {
   var SRV = '';
   iaLista = fetch('bot-servidor.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){ SRV = String(j.url || '').replace(/\/+$/, ''); sample = sampleServidor; }, function(){ });
   // Hace lo mismo que "sample" de Claude (con herramientas), pero a través de nuestro servidor
+  // La respuesta de Claude llega por partes (dueño 10-dic-2026): se arma igual que la respuesta completa,
+  // y mientras llega se avisa el texto que va saliendo (la llamada empieza a decir la primera frase).
+  function leerEnVivo(r, alTexto){
+    var lector = r.body.getReader(), dec = new TextDecoder(), resto = '', bloques = [], fin = null;
+    function texto(){ return bloques.filter(function(b){ return b && b.type === 'text'; }).map(function(b){ return b.text; }).join('\n'); }
+    function evento(e){
+      if (e.type === 'content_block_start') { var b = JSON.parse(JSON.stringify(e.content_block)); if (b.type === 'tool_use') { b.input = {}; b._json = ''; } if (b.type === 'text') b.text = b.text || ''; bloques[e.index] = b; }
+      else if (e.type === 'content_block_delta') {
+        var x = bloques[e.index]; if (!x) return;
+        if (e.delta.type === 'text_delta') { x.text += e.delta.text; if (alTexto) { try { alTexto(texto()); } catch (err) { } } }
+        else if (e.delta.type === 'input_json_delta') x._json += e.delta.partial_json;
+      }
+      else if (e.type === 'content_block_stop') { var y = bloques[e.index]; if (y && y.type === 'tool_use') { try { y.input = y._json ? JSON.parse(y._json) : {}; } catch (err) { y.input = {}; } delete y._json; } }
+      else if (e.type === 'message_delta') fin = e.delta && e.delta.stop_reason;
+      else if (e.type === 'error') throw { code: 'error', message: JSON.stringify(e.error || e).slice(0, 200) };
+    }
+    function leer(){
+      return lector.read().then(function(p){
+        if (p.value) resto += dec.decode(p.value, { stream: true });
+        var lineas = resto.split('\n'); resto = p.done ? '' : lineas.pop();
+        lineas.forEach(function(l){ if (l.indexOf('data: ') === 0) { var e; try { e = JSON.parse(l.slice(6)); } catch (err) { return; } evento(e); } });
+        return p.done ? { content: bloques.filter(Boolean), stop_reason: fin } : leer();
+      });
+    }
+    return leer();
+  }
   function sampleServidor(entrada, opts){
     opts = opts || {};
     var msgs = typeof entrada === 'string' ? [{ role: 'user', content: entrada }] : entrada.map(function(m){ return { role: m.role, content: String(m.content) }; });
@@ -1005,8 +1057,8 @@ var RevisorEstilo = (function () {
     var modelo = opts.modelTier === 'quick' ? 'claude-haiku-5-5' : 'claude-sonnet-5-5', vuelta = 0, total = '';
     function paso(){
       return fetch(SRV + '/bot/pensar', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ modelo: modelo, system: sistema, messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900 }) })
-        .then(function(r){ return r.json(); }).then(function(j){
+        body: JSON.stringify({ modelo: modelo, system: sistema, messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900, stream: opts.adelanto ? true : undefined }) })
+        .then(function(r){ return /event-stream/.test(r.headers.get('content-type') || '') ? leerEnVivo(r, opts.adelanto) : r.json(); }).then(function(j){
           if (!j || !j.content) throw { code: 'error', message: JSON.stringify(j && (j.error || j)).slice(0, 200) };
           msgs.push({ role: 'assistant', content: j.content });
           var t = j.content.filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('\n').trim();

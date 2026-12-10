@@ -73,6 +73,27 @@ export default {
   }
 };
 
+// La respuesta llega por partes (eventos de Anthropic tal cual) y se anota el gasto al final, sin demorar nada.
+async function pensarEnVivo(cuerpo, env, origen, ctx) {
+  cuerpo.stream = true;
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo) });
+  if (!r.ok || !r.body) return new Response(await r.text(), { status: r.status, headers: Object.assign({ 'content-type': 'application/json' }, cors(origen)) });
+  const [alCliente, paraGasto] = r.body.tee();
+  if (env.FIREBASE_SA && ctx && ctx.waitUntil) ctx.waitUntil((async () => {
+    try {
+      const t = await new Response(paraGasto).text(), u = {};
+      for (const l of t.split('\n')) {
+        if (l.indexOf('data: ') !== 0) continue;
+        let e; try { e = JSON.parse(l.slice(6)); } catch (x) { continue; }
+        if (e.type === 'message_start' && e.message && e.message.usage) Object.assign(u, e.message.usage);
+        if (e.type === 'message_delta' && e.usage) Object.assign(u, e.usage);
+      }
+      await anotarGasto(env, cuerpo.model, u);
+    } catch (e) { }
+  })());
+  return new Response(alCliente, { status: 200, headers: Object.assign({ 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }, cors(origen)) });
+}
+
 // ---------- Oído propio de la llamada (dueño 7-dic-2026: no depender del reconocimiento de voz de Chrome) ----------
 // La página graba la voz del cliente (WAV, 16 kHz, mono) y la manda aquí; Whisper la convierte en texto.
 // Cuota gratis de Cloudflare: 10.000 neuronas al día ≈ 214 minutos de voz; después $0,0005 por minuto.
@@ -111,6 +132,7 @@ async function pensar(b, env, ip, origen, ctx) {
   if (!/AutoAmigo/.test(sys) || sys.length > 80000 || !Array.isArray(b.messages) || !b.messages.length || b.messages.length > 120) return json({ error: 'Pedido no válido' }, 400, origen);
   const cuerpo = { model: MODELOS.includes(b.modelo) ? b.modelo : MODELOS[0], max_tokens: Math.min(+b.max_tokens || 700, 1200), system: b.system, messages: b.messages };
   if (Array.isArray(b.tools) && b.tools.length) cuerpo.tools = b.tools.slice(0, 30);
+  if (b.stream === true) return pensarEnVivo(cuerpo, env, origen, ctx);   // la llamada: el robot empieza a hablar mientras Claude escribe (dueño 10-dic-2026)
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo) });
   const texto = await r.text();
   if (r.ok && env.FIREBASE_SA) { try { const g = anotarGasto(env, cuerpo.model, JSON.parse(texto).usage); if (ctx && ctx.waitUntil) ctx.waitUntil(g); } catch (e) { } }   // no demora la respuesta al cliente
