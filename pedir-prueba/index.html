@@ -1041,11 +1041,13 @@ var RevisorEstilo = (function () {
     var lector = r.body.getReader(), dec = new TextDecoder(), resto = '', bloques = [], fin = null;
     function texto(){ return bloques.filter(function(b){ return b && b.type === 'text'; }).map(function(b){ return b.text; }).join('\n'); }
     function evento(e){
-      if (e.type === 'content_block_start') { var b = JSON.parse(JSON.stringify(e.content_block)); if (b.type === 'tool_use') { b.input = {}; b._json = ''; } if (b.type === 'text') b.text = b.text || ''; bloques[e.index] = b; }
+      if (e.type === 'content_block_start') { var b = JSON.parse(JSON.stringify(e.content_block)); if (b.type === 'tool_use') { b.input = {}; b._json = ''; } if (b.type === 'text') b.text = b.text || ''; if (b.type === 'thinking') { b.thinking = b.thinking || ''; b.signature = b.signature || ''; } bloques[e.index] = b; }
       else if (e.type === 'content_block_delta') {
         var x = bloques[e.index]; if (!x) return;
         if (e.delta.type === 'text_delta') { x.text += e.delta.text; if (alTexto) { try { alTexto(texto()); } catch (err) { } } }
         else if (e.delta.type === 'input_json_delta') x._json += e.delta.partial_json;
+        else if (e.delta.type === 'thinking_delta') x.thinking += e.delta.thinking;   // lo que Claude piensa antes de usar herramientas (hay que devolverlo completo)
+        else if (e.delta.type === 'signature_delta') x.signature = (x.signature || '') + e.delta.signature;
       }
       else if (e.type === 'content_block_stop') { var y = bloques[e.index]; if (y && y.type === 'tool_use') { try { y.input = y._json ? JSON.parse(y._json) : {}; } catch (err) { y.input = {}; } delete y._json; } }
       else if (e.type === 'message_delta') fin = e.delta && e.delta.stop_reason;
