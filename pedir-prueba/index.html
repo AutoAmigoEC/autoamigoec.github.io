@@ -777,6 +777,7 @@ var RevisorEstilo = (function () {
     }
     if (!S.pensando) clearTimeout(LL.tRelleno);
     var despues = '';
+    if (LL.extra && /^((si|ok|okey|ya|listo|dale|bueno|perfecto|gracias|muchas gracias|aja|si si|ok gracias|si gracias|esta bien)\s*)+$/.test(MotorLugares.norm(LL.extra))) LL.extra = '';   // solo confirmó: se lee la respuesta normal (dueño 10-dic-2026)
     if (LL.extra && !S.pensando) {   // dijo algo más mientras pensaba
       if (LL.grande) { despues = LL.extra; LL.extra = ''; }   // pedido grande: primero lee el pedido armado y después atiende lo que dijo
       else { var x = LL.extra; LL.extra = ''; LL.hablados = S.msgs.length; setTimeout(function(){ if (S.llamada) enviar(x); }, 0); return; }
@@ -899,7 +900,8 @@ var RevisorEstilo = (function () {
     return buf;
   }
   function oidoTerminar(sr){
-    var partes = OIDO.partes, hablo = OIDO.habMs, duro = OIDO.totMs - OIDO.silMs;   // duro: cuánto duró lo que dijo
+    var partes = OIDO.partes, hablo = OIDO.habMs, duro = OIDO.totMs - OIDO.silMs;
+    if (partes.length && OIDO.silMs > 300) { var porParte = partes[0].length / sr * 1000; partes = partes.slice(0, Math.max(1, partes.length - Math.floor((OIDO.silMs - 200) / porParte))); }   // se quita el silencio del final (más rápido)   // duro: cuánto duró lo que dijo
     OIDO.grabando = false; OIDO.partes = []; OIDO.armado = false; LL.escuchando = false;
     if (hablo < 250) { escuchar(); return; }   // fue un ruido corto
     OIDO.enviando = true; estado('…'); LL.tFin = Date.now(); LL.tOido = 0;
@@ -911,7 +913,7 @@ var RevisorEstilo = (function () {
       var t = String((j && j.texto) || '').trim();
       if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // frases que Whisper inventa con ruido
       var limpio = false;
-      if (t && fueEncima) {   // le habló encima: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
+      if (t && (fueEncima || Date.now() < (LL.ecoHasta || 0))) {   // le habló encima o justo al terminar el robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
         var dicho = ' ' + (LL.diciendoTodo || []).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean);
         var nuevas = todas.filter(function(x){ return (x.length > 2 || CORTAS[x]) && dicho.indexOf(' ' + x + ' ') < 0; });
         if (nuevas.length && nuevas.length / todas.length < 0.6) { t = nuevas.join(' '); limpio = true; }
@@ -942,9 +944,9 @@ var RevisorEstilo = (function () {
     LL.tRelleno = setTimeout(function(){
       if (!S.llamada || !S.pensando) return;
       var l = LL.grande ? RELLENO.grande : RELLENO.normal;
-      if (n < l.length && !LL.hablando && !OIDO.grabando) { var g = LL.gen || 0; cola = cola.then(function(){ return (S.llamada && S.pensando && g === (LL.gen || 0)) ? hablar(l[n]) : null; }); n++; }
+      if (n < l.length && !LL.hablando && !OIDO.grabando) { var g = LL.gen || 0, frase = l[n]; cola = cola.then(function(){ return (S.llamada && S.pensando && g === (LL.gen || 0)) ? hablar(frase) : null; }); n++; }
       rellenar(n);
-    }, n === 0 ? 4000 : 4500);
+    }, n === 0 ? 2500 : 3500);
   }
   function adelantoLlamada(txt){
     if (!S.llamada || !S.pensando || LL.adelantado || S.turno.lote || S.turno.resumen || S.turno.cot || S.recienCreada) return;
@@ -1084,7 +1086,7 @@ var RevisorEstilo = (function () {
     var modelo = opts.modelTier === 'quick' ? 'claude-haiku-5-5' : 'claude-sonnet-5-5', vuelta = 0, total = '';
     function paso(){
       return fetch(SRV + '/bot/pensar', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ modelo: modelo, system: sistema, messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900, stream: opts.adelanto ? true : undefined }) })
+        body: JSON.stringify({ modelo: modelo, system: sistema, messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900, stream: opts.adelanto ? true : undefined, rapido: (opts.adelanto && modelo === 'claude-haiku-5-5') ? true : undefined }) })
         .then(function(r){ return /event-stream/.test(r.headers.get('content-type') || '') ? leerEnVivo(r, opts.adelanto) : r.json(); }).then(function(j){
           if (!j || !j.content) throw { code: 'error', message: JSON.stringify(j && (j.error || j)).slice(0, 200) };
           msgs.push({ role: 'assistant', content: j.content });
@@ -1164,7 +1166,7 @@ var RevisorEstilo = (function () {
     if (!ant || ant.de !== 'robot') return false;
     if (!/fue enviada|fueron enviadas|Gracias por viajar/.test(ant.texto)) return false;   // a mitad de un pedido lo lee la IA: nunca "Listo." que haga creer que ya se envió
     if (/\?/.test(ant.texto)) return false;   // si el robot preguntó algo, el "sí" es una respuesta: lo lee la IA   // solo si el robot ya le respondió justo antes (la primera vez la IA explica)
-    var r = 'Listo.';
+    var r = S.llamada ? 'Listo. ¿Te puedo ayudar con algo más?' : 'Listo.';   // en la llamada no se queda en silencio (dueño 10-dic-2026)
     S.msgs.push({ de: 'robot', texto: r, t: Date.now() }); pintarChat(); return true;
   }
   function sinRepetir(t){

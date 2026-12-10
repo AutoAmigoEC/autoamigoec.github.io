@@ -77,6 +77,7 @@ export default {
 async function pensarEnVivo(cuerpo, env, origen, ctx) {
   cuerpo.stream = true;
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo) });
+  if (!r.ok && cuerpo.thinking) { delete cuerpo.thinking; return pensarEnVivo(cuerpo, env, origen, ctx); }   // si el modelo no acepta apagar el pensar, se pide normal
   if (!r.ok || !r.body) return new Response(await r.text(), { status: r.status, headers: Object.assign({ 'content-type': 'application/json' }, cors(origen)) });
   const [alCliente, paraGasto] = r.body.tee();
   if (env.FIREBASE_SA && ctx && ctx.waitUntil) ctx.waitUntil((async () => {
@@ -132,6 +133,7 @@ async function pensar(b, env, ip, origen, ctx) {
   if (!/AutoAmigo/.test(sys) || sys.length > 80000 || !Array.isArray(b.messages) || !b.messages.length || b.messages.length > 120) return json({ error: 'Pedido no válido' }, 400, origen);
   const cuerpo = { model: MODELOS.includes(b.modelo) ? b.modelo : MODELOS[0], max_tokens: Math.min(+b.max_tokens || 700, 1200), system: b.system, messages: b.messages };
   if (Array.isArray(b.tools) && b.tools.length) cuerpo.tools = b.tools.slice(0, 30);
+  if (b.rapido === true) cuerpo.thinking = { type: 'disabled' };   // la llamada: Haiku contesta sin pensar antes (más rápido; dueño 10-dic-2026)
   if (b.stream === true) return pensarEnVivo(cuerpo, env, origen, ctx);   // la llamada: el robot empieza a hablar mientras Claude escribe (dueño 10-dic-2026)
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo) });
   const texto = await r.text();
