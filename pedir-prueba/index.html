@@ -113,7 +113,7 @@
     <button id="f-boton">Continuar</button>
     <small id="f-otra"><a href="#" id="f-cambiar">Usar otro número</a> · ¿Olvidaste tu clave? Comunícate con la central.</small>
   </form></div>
-  <div class="llbar" id="ll"><div class="ll-i"><b>AutoAmigo</b><span id="ll-tiempo">0:00</span><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-medida" style="display:block;font-size:12px;opacity:.75"></small><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>
+  <div class="llbar" id="ll"><div class="ll-i"><b>AutoAmigo</b><span id="ll-tiempo">0:00</span><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-medida" style="display:block;font-size:12px;opacity:.75"></small><small id="ll-nivel" style="display:block;font-size:11px;opacity:.6;font-family:monospace"></small><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>
   <div class="pie">
     <button class="ub" id="ub" aria-label="Compartir mi ubicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0A0F3C"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10.2a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg></button>
     <textarea id="txt" rows="1" placeholder="Escribe tu mensaje…" autocomplete="off"></textarea>
@@ -339,13 +339,20 @@
     S.turno = {};
     S.pensando = true; S.recienCreada = false; pintarChat();
     var ya = yaDados();
-    var prompt = instrucciones() + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
+    var nota = notaLlamada(); LL.noDichoUsado = LL.noDicho || ''; LL.noDicho = '';
+    var prompt = instrucciones() + nota + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
     LL.adelantado = ''; LL.tPrimera = 0;
     var nivel = nivelIA(); if (S.llamada) { LL.grande = nivel !== 'quick'; LL.avisoGrande = false; rellenar(0); }
     iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivel, cache: false, adelanto: S.llamada ? adelantoLlamada : null }).then(function(r){
       var todo = String(r.text || ''), m = todo.match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/);
       var final = (m ? m[1] : todo.replace(/<\/?msg>/g, '')).replace(/^ROBOT:\s*/i, '').trim();
+      if (S.llamada && /^\[?NADA\]?\.?$/i.test(final)) {   // no le hablaban al robot (otra persona, la tele...): no responde y sigue donde estaba
+        var u = S.msgs[S.msgs.length - 1]; if (u && u.de === 'cliente') S.msgs.pop();
+        LL.hablados = S.msgs.length; LL.noDicho = LL.noDichoUsado || ''; LL.noDichoUsado = '';
+        setTimeout(function(){ if (S.llamada) retomar(); }, 0);
+        return;
+      }
       final = final.replace(/\bun taxi\b/gi, 'una unidad').replace(/\bel taxi\b/gi, 'la unidad').replace(/\bsu taxi\b/gi, 'tu unidad').replace(/\btu taxi\b/gi, 'tu unidad')
         .replace(/\btaxis\b/gi, 'unidades').replace(/\btaxi\b/gi, 'unidad').replace(/(^|[.!¡\n]\s*)anotad[oa][.!,:]?\s*/gi, '$1').trim();
       final = final.replace(/\b(tu|su|la) unidad (está|va) en camino/gi, 'Unidad en camino').replace(/\b(tu|su) AutoAmigo/g, 'AutoAmigo');
@@ -598,6 +605,7 @@
   function previoRobot(){ for (var k = S.msgs.length - 1; k >= 0; k--) if (S.msgs[k].de === 'robot') return S.msgs[k].texto; return ''; }
   function iaConReglas(prompt, opts){
     return sample(prompt, opts).then(function(r){
+      if (/^\[?NADA\]?\.?$/i.test(msgDe(r.text))) return { text: '<msg>[NADA]</msg>' };   // en la llamada: lo que se oyó no era para el robot
       var txt = msgDe(r.text), rev = RevisorEstilo.revisarEstilo(txt, previoRobot());
       if (!rev.fallas.length) { guardarEjemplo(prompt, rev.texto, true, []); return { text: '<msg>' + rev.texto + '</msg>' }; }
       var pedido = 'Eres el revisor de estilo de AutoAmigo. Reescribe este mensaje para el cliente corrigiendo SOLO estos errores: ' + rev.fallas.join('; ') + '.\n' +
@@ -731,15 +739,38 @@ var RevisorEstilo = (function () {
   }
   function hablar(texto){
     var t = paraVoz(texto), gen = LL.gen || 0; if (!t || gen !== (LL.gen || 0) || !S.llamada) return Promise.resolve();
-    LL.hablando = true; LL.diciendo = MotorLugares.norm(t); LL.diciendoTodo = (LL.diciendoTodo || []).concat([LL.diciendo]).slice(-20); LL.ecoHasta = Infinity; estado('El robot está hablando… (puedes interrumpirlo)');
+    LL.hablando = true; LL.tVozIni = Date.now(); LL.charIdx = 0; LL.textoVoz = t; LL.diciendo = MotorLugares.norm(t); LL.diciendoTodo = (LL.diciendoTodo || []).concat([LL.diciendo]).slice(-20); LL.ecoHasta = Infinity; estado('El robot está hablando… (puedes interrumpirlo)');
     if (LL.rec) { try { LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; }
     var dictando = LL.dict && (LL.dictOn || LL.dict.active());
     var p = (LL.voz && !dictando) ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
     function fin(){ if (gen === (LL.gen || 0)) { LL.hablando = false; LL.sordoHasta = Date.now() + 500; LL.ecoHasta = Date.now() + 6000; } }
     return p.then(fin, fin);
   }
-  // El cliente habló encima del robot: el robot se calla y lo escucha (como una persona)
+  // Lo que el robot le tiene que decir al cliente (no las frases de relleno): se lleva la cuenta de lo que falta,
+  // para que si lo interrumpen no lo olvide (dueño 10-dic-2026: "que siga como una persona real").
+  function retomar(){
+    var x = LL.noDicho; LL.noDicho = '';
+    if (x) decirContenido('Como te decía, ' + x.charAt(0).toLowerCase() + x.slice(1));
+    else cola = cola.then(function(){ if (S.llamada) escuchar(); });
+  }
+  function decirContenido(texto, g){
+    if (g === undefined) g = LL.gen || 0;
+    LL.porDecir = (LL.porDecir || []).concat([texto]);
+    cola = cola.then(function(){
+      LL.porDecir = (LL.porDecir || []).filter(function(x, i, a){ return i !== a.indexOf(texto); });
+      if (g !== (LL.gen || 0) || !S.llamada) return null;
+      LL.contenido = texto;
+      return hablar(texto).then(function(){ if (LL.contenido === texto) LL.contenido = ''; });
+    });
+  }
+  // El cliente habló encima del robot: el robot se calla y lo escucha (como una persona). Lo que no alcanzó a oír queda guardado.
   function interrumpir(){
+    if (S.llamada && LL.hablando && LL.contenido && !/^AutoAmigo,/.test(LL.contenido)) {   // el saludo no hace falta retomarlo
+      var tx = LL.textoVoz || LL.contenido, k = LL.charIdx || Math.round((Date.now() - (LL.tVozIni || Date.now())) / 62);
+      if (k < tx.length - 3) { var corte = tx.lastIndexOf(' ', Math.max(0, k)); LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + tx.slice(corte < 0 ? 0 : corte)).trim(); }
+    }
+    if (S.llamada && (LL.porDecir || []).length) LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + LL.porDecir.join(' ')).trim();
+    LL.porDecir = []; LL.contenido = ''; if (S.llamada && S.pensando) LL.interrumpioTurno = true;
     LL.gen = (LL.gen || 0) + 1; LL.hablando = false; LL.sordoHasta = 0;
     try { speechSynthesis.cancel(); } catch (e) { } try { if (LL.voz) LL.voz.stop(); } catch (e) { }
     cola = Promise.resolve(); estado('Te escucho…');
@@ -760,7 +791,7 @@ var RevisorEstilo = (function () {
       var u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices();
       u.lang = 'es-US'; u.voice = vs.filter(function(v){ return /^es[-_](EC|CO|MX|US|419)/i.test(v.lang); })[0] || vs.filter(function(v){ return /^es/i.test(v.lang); })[0] || null;
       var listo = false, fin = function(){ if (!listo) { listo = true; ok(); } };
-      u.rate = 1.03; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+      u.rate = 1.03; u.onend = fin; u.onerror = fin; u.onstart = function(){ LL.tVozIni = Date.now(); }; u.onboundary = function(e){ if (e && e.charIndex) LL.charIdx = e.charIndex; }; speechSynthesis.speak(u);
       setTimeout(fin, 1500 + t.length * 75);   // por si el navegador no avisa que terminó
     });
   }
@@ -778,10 +809,18 @@ var RevisorEstilo = (function () {
     if (!S.pensando) clearTimeout(LL.tRelleno);
     var despues = '';
     if (LL.extra && /^((si|ok|okey|ya|listo|dale|bueno|perfecto|gracias|muchas gracias|aja|si si|ok gracias|si gracias|esta bien)\s*)+$/.test(MotorLugares.norm(LL.extra))) LL.extra = '';   // solo confirmó: se lee la respuesta normal (dueño 10-dic-2026)
-    if (LL.extra && !S.pensando) {   // dijo algo más mientras pensaba
-      if (LL.grande) { despues = LL.extra; LL.extra = ''; }   // pedido grande: primero lee el pedido armado y después atiende lo que dijo
-      else { var x = LL.extra; LL.extra = ''; LL.hablados = S.msgs.length; setTimeout(function(){ if (S.llamada) enviar(x); }, 0); return; }
+    if (LL.extra && !S.pensando && LL.grande) { despues = LL.extra; LL.extra = ''; }   // pedido grande: primero lee el pedido armado y después atiende lo que dijo
+    // El cliente habló mientras pensaba, o lo interrumpió y sigue hablando: la respuesta no se lee ahora, queda guardada
+    // como "lo que no alcanzó a escuchar" y el cerebro responde primero a lo que dijo y luego retoma (dueño 10-dic-2026).
+    if (!S.pensando && !LL.grande && (LL.extra || (LL.interrumpioTurno && (OIDO.grabando || OIDO.enviando)))) {
+      var ya0 = LL.adelantado, sinLoDicho = function(t){ if (!ya0) return t; var o = String(t).match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [t]; return MotorLugares.norm(o[0]) === MotorLugares.norm(ya0) ? o.slice(1).join('').trim() : t; };
+      var nd = S.msgs.slice(LL.hablados).filter(function(m){ return m.de === 'robot'; }).map(function(m){ return sinLoDicho(m.texto); }).join(' ').trim();
+      if (nd) LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + nd).trim();
+      LL.adelantado = ''; LL.interrumpioTurno = false; LL.hablados = S.msgs.length;
+      if (LL.extra) { var x = LL.extra; LL.extra = ''; setTimeout(function(){ if (S.llamada) enviar(x); }, 0); }
+      return;
     }
+    LL.interrumpioTurno = false;
     var nuevos = S.msgs.slice(LL.hablados).filter(function(m){ return m.de === 'robot' || m.de === 'auto'; });
     LL.hablados = S.msgs.length;
     var g = LL.gen || 0;
@@ -793,7 +832,7 @@ var RevisorEstilo = (function () {
         if (MotorLugares.norm(oraciones[0]) === MotorLugares.norm(ya)) t = oraciones.slice(1).join('').trim();
         else if (t.indexOf(ya) === 0) t = t.slice(ya.length).trim();
       }
-      if (t) cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(t) : null; });
+      if (t) { if (m.de === 'robot') decirContenido(t, g); else cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(t) : null; }); }
     });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
       LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; LL.tMomentoDicho = Date.now(); cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
@@ -848,7 +887,7 @@ var RevisorEstilo = (function () {
   // El micrófono se abre UNA vez al empezar la llamada (permiso antes del saludo) y queda abierto hasta colgar.
   // La página detecta cuándo el cliente habla y cuándo calla, y manda ese pedacito de voz a NUESTRO servidor (Whisper en Cloudflare).
   var OIDO = { listo: false, on: false, ctx: null, stream: null, src: null, nodo: null, armado: false, grabando: false, enviando: false,
-    partes: [], previo: [], piso: 0.004, vozMs: 0, silMs: 0, habMs: 0, totMs: 0 };
+    partes: [], previo: [], piso: 0.0015, vozMs: 0, silMs: 0, habMs: 0, totMs: 0 };
   setTimeout(function(){ iaLista.then(function(){ if (!SRV) return; fetch(SRV + '/bot/estado').then(function(r){ return r.json(); }).then(function(j){ OIDO.listo = !!(j && j.oido); }, function(){ }); }); }, 0);
   function oidoContexto(){   // se crea con el mismo toque de "llamar" (si no, el teléfono lo deja dormido)
     try { if (!OIDO.ctx) OIDO.ctx = new (window.AudioContext || window.webkitAudioContext)(); OIDO.ctx.resume(); } catch (e) { OIDO.ctx = null; }
@@ -858,9 +897,15 @@ var RevisorEstilo = (function () {
       if (!OIDO.ctx) throw new Error('sin audio');
       OIDO.stream = st; OIDO.src = OIDO.ctx.createMediaStreamSource(st); OIDO.nodo = OIDO.ctx.createScriptProcessor(4096, 1, 1);
       OIDO.nodo.onaudioprocess = oidoMuestra; OIDO.src.connect(OIDO.nodo); OIDO.nodo.connect(OIDO.ctx.destination);
-      OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.piso = 0.004;
+      OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.piso = 0.0015; OIDO.eco = 0;   // arranca bajo: el saludo se puede interrumpir (dueño 10-dic-2026)
     });
   }
+  setInterval(function(){   // medidor de prueba: tu voz contra lo que hace falta para que te escuche
+    var el = document.getElementById('ll-nivel'); if (!el) return;
+    if (!OIDO.on) { el.textContent = ''; return; }
+    var b = function(v){ var n = Math.min(20, Math.round(Math.sqrt(v || 0) * 60)); return '█'.repeat(n) + '·'.repeat(20 - n); };
+    el.textContent = '🎤 ' + b(OIDO.nivel) + (LL.hablando ? ' robot habla' : '') + '\n   ' + b(OIDO.umbral) + ' hace falta';
+  }, 200);
   function oidoCerrar(){
     OIDO.on = false; window.AA_OIDO_ON = false; OIDO.armado = false; OIDO.grabando = false; OIDO.partes = []; OIDO.previo = [];
     try { if (OIDO.nodo) { OIDO.nodo.onaudioprocess = null; OIDO.nodo.disconnect(); } if (OIDO.src) OIDO.src.disconnect(); } catch (e) { }
@@ -875,11 +920,14 @@ var RevisorEstilo = (function () {
     var encima = LL.hablando && !OIDO.grabando;
     var activo = S.llamada && OIDO.on && !OIDO.enviando && !LL.esperaPermiso && (LL.hablando || OIDO.grabando || Date.now() > (LL.sordoHasta || 0)) && (OIDO.armado || S.pensando || LL.hablando || OIDO.grabando);
     if (!activo) { OIDO.previo = []; OIDO.vozMs = 0; if (OIDO.grabando) { OIDO.grabando = false; OIDO.partes = []; } return; }
-    if (encima) OIDO.eco = (OIDO.eco || 0) * 0.92 + rms * 0.08; else if (!LL.hablando) OIDO.eco = 0;   // nivel de la propia voz del robot en el micrófono
-    var umbral = encima ? Math.max(0.006, OIDO.piso * 4, OIDO.eco * 2.2) : Math.max(0.0025, OIDO.piso * 2.5), copia = new Float32Array(d);
+    var aprendiendo = encima && Date.now() - (LL.tVozIni || 0) < 600;   // primeros 0,6 s de cada frase: solo aprende cómo suena el robot en el micrófono
+    var umbral = encima ? Math.max(0.004, OIDO.piso * 3, (OIDO.eco || 0) * 1.6) : Math.max(0.0025, OIDO.piso * 2.5), copia = new Float32Array(d);
+    if (encima && (aprendiendo || rms <= umbral)) OIDO.eco = Math.max(OIDO.eco || 0, rms) * 0.15 + (OIDO.eco || 0) * 0.85;   // nivel de la propia voz del robot (no cuenta la voz del cliente)
+    OIDO.nivel = rms; OIDO.umbral = umbral;
+    if (aprendiendo) { OIDO.vozMs = 0; OIDO.previo = []; return; }
     if (!OIDO.grabando) {
       OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
-      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? 300 : 120)) { if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
+      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? 400 : 120)) { if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
       else { OIDO.vozMs = 0; if (!LL.hablando) OIDO.piso = Math.max(0.001, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
       return;
     }
@@ -913,7 +961,8 @@ var RevisorEstilo = (function () {
       var t = String((j && j.texto) || '').trim();
       if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // frases que Whisper inventa con ruido
       var limpio = false;
-      if (t && (fueEncima || Date.now() < (LL.ecoHasta || 0))) {   // le habló encima o justo al terminar el robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
+      var frase4 = function(txt){ var w = MotorLugares.norm(txt).split(' '), d = ' ' + (LL.diciendoTodo || []).join(' ') + ' '; for (var i = 0; i + 4 <= w.length; i++) if (d.indexOf(' ' + w.slice(i, i + 4).join(' ') + ' ') >= 0) return true; return false; };
+      if (t && (fueEncima || (Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
         var dicho = ' ' + (LL.diciendoTodo || []).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean);
         var nuevas = todas.filter(function(x){ return (x.length > 2 || CORTAS[x]) && dicho.indexOf(' ' + x + ' ') < 0; });
         if (nuevas.length && nuevas.length / todas.length < 0.6) { t = nuevas.join(' '); limpio = true; }
@@ -925,9 +974,9 @@ var RevisorEstilo = (function () {
           LL.extra = (LL.extra ? LL.extra + ' ' : '') + t; estado('Pensando…');
           if (LL.grande && !LL.avisoGrande) { LL.avisoGrande = true; cola = cola.then(function(){ return S.llamada && S.pensando ? hablar('Te escuché, apenas termine de armar tu pedido lo reviso.') : null; }); }
         }
-        else { if (LL.hablando) interrumpir(); enviar(t); }   // si ya estaba leyendo otra respuesta, se calla primero
+        else { if (LL.hablando && LL.contenido) interrumpir(); enviar(t); }   // el "Un momento" no se corta a la mitad   // si ya estaba leyendo otra respuesta, se calla primero
       }
-      else if (fueEncima) { cola = cola.then(function(){ return S.llamada ? hablar('Perdón, ¿me decías?') : null; }); }
+      else if (fueEncima) { retomar(); }   // fue ruido o su propia voz: sigue donde se quedó
       else if (dijoMomento) { cola = cola.then(function(){ return S.llamada ? hablar('¿Me repites, por favor?') : null; }); }   // ya dijo "Un momento": no quedarse callado
       else escuchar();
     }, function(){ OIDO.enviando = false; if (S.llamada) escuchar(); });
@@ -948,6 +997,12 @@ var RevisorEstilo = (function () {
       rellenar(n);
     }, n === 0 ? Math.max(400, 2500 - (Date.now() - (LL.tMomentoDicho || Date.now()))) : 3500);
   }
+  function notaLlamada(){
+    if (!S.llamada) return '';
+    var n = '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
+    if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
+    return n;
+  }
   function adelantoLlamada(txt){
     if (!S.llamada || !S.pensando || LL.adelantado || S.turno.lote || S.turno.resumen || S.turno.cot || S.recienCreada) return;
     var i = txt.lastIndexOf('<msg>'); if (i < 0) return;
@@ -960,7 +1015,8 @@ var RevisorEstilo = (function () {
     frase = String(rev.texto || '').trim(); if (frase.length < 8) return;
     if (MotorLugares.norm(previoRobot()).indexOf(MotorLugares.norm(frase)) >= 0) return;   // no repetir lo que ya dijo
     LL.adelantado = frase; var g = LL.gen || 0;
-    cola = cola.then(function(){ if (!S.llamada || g !== (LL.gen || 0)) return null; if (!LL.tPrimera) LL.tPrimera = Date.now(); return hablar(frase); });
+    cola = cola.then(function(){ if (!LL.tPrimera) LL.tPrimera = Date.now(); });
+    decirContenido(frase, g);
   }
   function iniciarLlamada(){
     if (S.pensando) return;
@@ -981,7 +1037,7 @@ var RevisorEstilo = (function () {
     if (OIDO.listo) {   // oído propio: un solo permiso, antes del saludo, y el micrófono queda abierto toda la llamada
       oidoContexto(); LL.esperaPermiso = true;
       navigator.permissions && navigator.permissions.query({ name: 'microphone' }).then(function(r){ if (r.state !== 'granted' && LL.esperaPermiso) estado('Toca "Permitir" para hablar con nosotros'); }, function(){ });
-      oidoAbrir().then(function(){ setTimeout(saludar, 300); }, function(){ LL.esperaPermiso = false; if (S.llamada) colgar('sin permiso del micrófono. Toca el candado de arriba, permite el micrófono y vuelve a llamar'); });
+      oidoAbrir().then(function(){ setTimeout(saludar, 600); }, function(){ LL.esperaPermiso = false; if (S.llamada) colgar('sin permiso del micrófono. Toca el candado de arriba, permite el micrófono y vuelve a llamar'); });
       return;
     }
     LL.esperaPermiso = true;
@@ -995,7 +1051,7 @@ var RevisorEstilo = (function () {
     if (!LL.hablando && !S.pensando && !LL.escuchando && !suena && !LL.dict) escuchar();
   }, 1500);
   function colgar(motivo){
-    S.llamada = false; LL.extra = ''; LL.adelantado = ''; clearTimeout(LL.tRelleno); pararEscucha(); oidoCerrar(); LL.esperaPermiso = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
+    S.llamada = false; LL.extra = ''; LL.adelantado = ''; LL.noDicho = ''; LL.porDecir = []; LL.contenido = ''; LL.interrumpioTurno = false; clearTimeout(LL.tRelleno); pararEscucha(); oidoCerrar(); LL.esperaPermiso = false; try { if (LL.voz) LL.voz.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { }
     clearInterval(LL.reloj); document.body.classList.remove('en-llamada');
     S.msgs.push({ de: 'auto', texto: 'Llamada terminada' + (motivo ? ': ' + motivo : '.'), t: Date.now() }); pintarChat();
   }
@@ -1779,7 +1835,7 @@ var MotorLugares = (function () {
       var u = new SpeechSynthesisUtterance(paraDecir(t)), v = vozFija(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-US';
       u.rate = 1.22; u.pitch = 1.15;
       var listo = false, fin = function(){ if (!listo) { listo = true; pararVigia(); ok(); } };
-      u.onstart = function(){ vigilar(); };
+      u.onstart = function(){ LL.tVozIni = Date.now(); vigilar(); }; u.onboundary = function(e){ if (e && e.charIndex) LL.charIdx = e.charIndex; };
       u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
       setTimeout(fin, 2500 + t.length * 80);   // por si el navegador no avisa que terminó
     });
