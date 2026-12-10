@@ -796,7 +796,7 @@ var RevisorEstilo = (function () {
       if (t) cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(t) : null; });
     });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
-      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
+      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; LL.tMomentoDicho = Date.now(); cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
       return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
@@ -907,7 +907,7 @@ var RevisorEstilo = (function () {
     OIDO.enviando = true; estado('…'); LL.tFin = Date.now(); LL.tOido = 0;
     var llamada = LL.t0, dijoMomento = false;
     var fueEncima = OIDO.encima; OIDO.encima = false;
-    if (duro >= 400 && !S.pensando) { dijoMomento = true; LL.momento = S.msgs.length + 1; cola = cola.then(function(){ return (S.llamada && llamada === LL.t0) ? hablar('Un momento, por favor.') : null; }); }
+    if (duro >= 400 && !S.pensando) { dijoMomento = true; LL.tMomentoDicho = Date.now(); LL.momento = S.msgs.length + 1; cola = cola.then(function(){ return (S.llamada && llamada === LL.t0) ? hablar('Un momento, por favor.') : null; }); }
     fetch(SRV + '/bot/oir', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: oidoWav(partes, sr) }).then(function(r){ return r.json(); }).then(function(j){
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
       var t = String((j && j.texto) || '').trim();
@@ -946,7 +946,7 @@ var RevisorEstilo = (function () {
       var l = LL.grande ? RELLENO.grande : RELLENO.normal;
       if (n < l.length && !LL.hablando && !OIDO.grabando) { var g = LL.gen || 0, frase = l[n]; cola = cola.then(function(){ return (S.llamada && S.pensando && g === (LL.gen || 0)) ? hablar(frase) : null; }); n++; }
       rellenar(n);
-    }, n === 0 ? 2500 : 3500);
+    }, n === 0 ? Math.max(400, 2500 - (Date.now() - (LL.tMomentoDicho || Date.now()))) : 3500);
   }
   function adelantoLlamada(txt){
     if (!S.llamada || !S.pensando || LL.adelantado || S.turno.lote || S.turno.resumen || S.turno.cot || S.recienCreada) return;
