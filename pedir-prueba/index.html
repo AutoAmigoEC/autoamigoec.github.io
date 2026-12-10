@@ -578,6 +578,8 @@
   }
   // Dos niveles: económico para lo normal; avanzado para preguntas difíciles o de otros temas
   function nivelIA(){
+    // En la llamada contesta Haiku (más rápido); Sonnet solo para pedidos grandes de varias carreras (dueño 10-dic-2026: tardaba ~6 s)
+    if (S.llamada && !S.pendienteLote && !(S.listaLote && S.listaLote.length)) return 'quick';
     var u = S.msgs[S.msgs.length - 1], t = MotorLugares.norm(u && u.texto);
     var palabras = t.split(' ').length;
     var dificil = palabras > 22 || /\b(porque|por que|como|cual|cuales|donde|cuando|puedo|pueden|podrian|aceptan|tienen|hay|explica|diferencia|recomienda|reclamo|queja|olvide|perdi|deje|robo|accidente|programa|manana|pasado|reserva|otra persona|mi mama|mi papa|mi hijo|mi hija|mi esposa|mi esposo|demora|tarda|cerca)\b/.test(t);
@@ -864,7 +866,7 @@ var RevisorEstilo = (function () {
     }
     OIDO.partes.push(copia); OIDO.totMs += ms;
     if (rms > umbral * 0.7) { OIDO.silMs = 0; OIDO.habMs += ms; } else OIDO.silMs += ms;
-    if (OIDO.silMs >= 700 || OIDO.totMs >= 20000) oidoTerminar(sr);
+    if (OIDO.silMs >= 600 || OIDO.totMs >= 20000) oidoTerminar(sr);
   }
   function oidoWav(partes, sr){   // WAV 16 kHz mono (lo que mejor entiende Whisper y pesa poco)
     var n = 0; partes.forEach(function(p){ n += p.length; });
