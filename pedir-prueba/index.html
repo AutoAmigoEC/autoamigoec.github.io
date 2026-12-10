@@ -113,7 +113,7 @@
     <button id="f-boton">Continuar</button>
     <small id="f-otra"><a href="#" id="f-cambiar">Usar otro número</a> · ¿Olvidaste tu clave? Comunícate con la central.</small>
   </form></div>
-  <div class="llbar" id="ll"><div class="ll-i"><b>AutoAmigo</b><span id="ll-tiempo">0:00</span><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>
+  <div class="llbar" id="ll"><div class="ll-i"><b>AutoAmigo</b><span id="ll-tiempo">0:00</span><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-medida" style="display:block;font-size:12px;opacity:.75"></small><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>
   <div class="pie">
     <button class="ub" id="ub" aria-label="Compartir mi ubicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0A0F3C"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10.2a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg></button>
     <textarea id="txt" rows="1" placeholder="Escribe tu mensaje…" autocomplete="off"></textarea>
@@ -726,7 +726,7 @@ var RevisorEstilo = (function () {
   }
   function hablar(texto){
     var t = paraVoz(texto), gen = LL.gen || 0; if (!t || gen !== (LL.gen || 0) || !S.llamada) return Promise.resolve();
-    LL.hablando = true; LL.diciendo = MotorLugares.norm(t); LL.diciendoTodo = (LL.diciendoTodo || []).concat([LL.diciendo]).slice(-3); LL.ecoHasta = Infinity; estado('El robot está hablando… (puedes interrumpirlo)');
+    LL.hablando = true; LL.diciendo = MotorLugares.norm(t); LL.diciendoTodo = (LL.diciendoTodo || []).concat([LL.diciendo]).slice(-20); LL.ecoHasta = Infinity; estado('El robot está hablando… (puedes interrumpirlo)');
     if (LL.rec) { try { LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; }
     var dictando = LL.dict && (LL.dictOn || LL.dict.active());
     var p = (LL.voz && !dictando) ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
@@ -763,6 +763,13 @@ var RevisorEstilo = (function () {
   var cola = Promise.resolve();
   function revisarLlamada(){
     if (!S.llamada) return;
+    if (LL.tFin && LL.tOido && !S.pensando && S.msgs.length > LL.hablados && (S.msgs[S.msgs.length - 1] || {}).de === 'robot') {   // tiempos de esta respuesta (dueño 10-dic-2026)
+      var ahora = Date.now(), seg = function(ms){ return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; };
+      var m = 'Oído ' + seg(LL.tOido - LL.tFin) + ' · Cerebro ' + seg(ahora - LL.tOido) + ' · Total ' + seg(ahora - LL.tFin);
+      var el = document.getElementById('ll-medida'); if (el) el.textContent = '⏱ ' + m;
+      try { var h = JSON.parse(localStorage.getItem('aa_tiempos') || '[]'); h.push({ t: ahora, oido: LL.tOido - LL.tFin, cerebro: ahora - LL.tOido }); localStorage.setItem('aa_tiempos', JSON.stringify(h.slice(-100))); } catch (e) { }
+      LL.tFin = 0;
+    }
     if (LL.extra && !S.pensando) { var x = LL.extra; LL.extra = ''; LL.hablados = S.msgs.length; setTimeout(function(){ if (S.llamada) enviar(x); }, 0); return; }   // dijo algo más mientras pensaba
     var nuevos = S.msgs.slice(LL.hablados).filter(function(m){ return m.de === 'robot' || m.de === 'auto'; });
     LL.hablados = S.msgs.length;
@@ -875,7 +882,7 @@ var RevisorEstilo = (function () {
     var partes = OIDO.partes, hablo = OIDO.habMs, duro = OIDO.totMs - OIDO.silMs;   // duro: cuánto duró lo que dijo
     OIDO.grabando = false; OIDO.partes = []; OIDO.armado = false; LL.escuchando = false;
     if (hablo < 250) { escuchar(); return; }   // fue un ruido corto
-    OIDO.enviando = true; estado('…');
+    OIDO.enviando = true; estado('…'); LL.tFin = Date.now(); LL.tOido = 0;
     var llamada = LL.t0, dijoMomento = false;
     var fueEncima = OIDO.encima; OIDO.encima = false;
     if (duro >= 400 && !S.pensando) { dijoMomento = true; LL.momento = S.msgs.length + 1; cola = cola.then(function(){ return (S.llamada && llamada === LL.t0) ? hablar('Un momento, por favor.') : null; }); }
@@ -883,8 +890,15 @@ var RevisorEstilo = (function () {
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
       var t = String((j && j.texto) || '').trim();
       if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // frases que Whisper inventa con ruido
-      if (t && !((fueEncima || Date.now() < (LL.ecoHasta || 0)) && esEco(t))) {
-        diag(t); parcial('');
+      var limpio = false;
+      if (t && fueEncima) {   // le habló encima: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
+        var dicho = ' ' + (LL.diciendoTodo || []).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean);
+        var nuevas = todas.filter(function(x){ return (x.length > 2 || CORTAS[x]) && dicho.indexOf(' ' + x + ' ') < 0; });
+        if (nuevas.length && nuevas.length / todas.length < 0.6) { t = nuevas.join(' '); limpio = true; }
+        else if (!nuevas.length) t = '';
+      }
+      if (t && (limpio || !((fueEncima || Date.now() < (LL.ecoHasta || 0)) && esEco(t)))) {
+        diag(t); parcial(''); LL.tOido = Date.now();
         if (S.pensando) { LL.extra = (LL.extra ? LL.extra + ' ' : '') + t; estado('Pensando…'); }   // lo dijo mientras pensaba: se suma
         else { if (LL.hablando) interrumpir(); enviar(t); }   // si ya estaba leyendo otra respuesta, se calla primero
       }
