@@ -210,7 +210,7 @@
   function conversacion(){
     return S.msgs.slice(S.llamada ? -20 : -12).map(function(m){   // en la llamada hay muchos turnos cortos: lee más (dueño 10-dic-2026: olvidó el destino)
       var t = (m.de === 'cliente' ? 'CLIENTE: ' : m.de === 'auto' ? 'MENSAJE AUTOMÁTICO ENVIADO AL CLIENTE: ' : 'ROBOT: ') + m.texto;
-      if (S.llamada && m.de !== 'cliente' && /Tu carrera ya fue enviada|quedó programada|fue cancelada|no se envió ninguna carrera|Llamada terminada/.test(m.texto))
+      if (S.llamada && m.de !== 'cliente' && /Tu carrera ya fue enviada|quedó programada|fue cancelada|cancelé|cancelada|no se envió ninguna carrera|Llamada terminada/.test(m.texto))
         t += '\n--- (esa carrera ya terminó: lo de arriba, como mascotas, equipaje, referencia o destino, NO aplica a una carrera nueva) ---';
       return t;
     }).join('\n');
@@ -290,7 +290,7 @@
         if (!c) throw new Error('El cliente no tiene carreras activas.');
         if (c.estado !== 'buscando') throw new Error('Ya hay un conductor asignado; el cliente debe llamar a la central para cancelar.');
         c.estado = 'cancelada'; c.motivo = String(i.motivo || ''); pintarPanel();
-        return { cancelada: c.numero };
+        S.corteDatos = S.msgs.length; return { cancelada: c.numero };
       } }
   ];
 
@@ -519,7 +519,7 @@
   var CAN = HERRAMIENTAS.filter(function(h){ return h.name === 'cancelar_carrera'; })[0], canExec = CAN.execute;
   CAN.execute = function(i){
     if (!carreraActiva()) { var pr = S.carreras.filter(function(c){ return c.estado === 'programada'; })[0];
-      if (pr) { pr.estado = 'cancelada'; pr.motivo = String(i.motivo || ''); pintarPanel(); return { cancelada: pr.numero, era: 'programada' }; } }
+      if (pr) { pr.estado = 'cancelada'; pr.motivo = String(i.motivo || ''); pintarPanel(); S.corteDatos = S.msgs.length; return { cancelada: pr.numero, era: 'programada' }; } }
     return canExec(i);
   };
   HERRAMIENTAS.push(
@@ -672,7 +672,7 @@
     var hayRecogida = /Te recogemos en/.test(t) || S.msgs.some(function(m){ return m.de === 'robot' && /Te recogemos en/.test(m.texto); });
     if (!hayRecogida) return t;                                             // no se está armando una carrera
     var ya = yaDados(), desde = 0;
-    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
+    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada|cancelé|cancelada/.test(m.texto)) desde = k + 1; }); desde = Math.max(desde, S.corteDatos || 0);   // dueño 11-dic-2026: tras cancelar, no se usan datos de la carrera cancelada
     var cli = S.msgs.slice(desde).filter(function(m){ return m.de === 'cliente'; }).map(function(m){ return MotorLugares.norm(m.texto); }).join(' | ');
     var robo = S.msgs.slice(desde).filter(function(m){ return m.de === 'robot' && !/necesito los siguientes datos/.test(m.texto); }).map(function(m){ return m.texto; }).join('\n') + '\n' + t;
     if (/\b(no tengo|sin referencia|ninguna|no hay referencia|esa es la referencia)\b/.test(cli)) ya.ref = true;
@@ -1128,7 +1128,7 @@ var RevisorEstilo = (function () {
         for (var v = 0; v < LL.vocab.length; v++) {
           var e = LL.vocab[v]; if (e.k[0] !== junto[0] || (art && e.a !== art)) continue;
           if (e.r === g.replace(/ /g, '')) { mejor = e; md = -1; break; }   // ya está bien escrito (ej. "La Jolla" no se cambia por "La Joya")
-          var dd = e.k === junto ? 0 : distancia(junto, e.k), lim = e.k.length >= 12 ? 2 : e.k.length >= 8 ? 1 : 0;
+          var dd = e.k === junto ? 0 : distancia(junto, e.k), lim = e.k.length >= 10 ? 2 : e.k.length >= 8 ? 1 : 0;
           if (dd <= lim && dd < md) { md = dd; mejor = e; }
         }
         var crudo = g.replace(/ /g, ''), igual = mejor && MotorLugares.norm(mejor.n).replace(/ /g, '') === crudo;
@@ -1394,7 +1394,7 @@ var RevisorEstilo = (function () {
   // Lo que el cliente ya dio en la carrera que se está armando (desde la última carrera creada)
   function yaDados(){
     var desde = 0, r = null, d = null;
-    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada/.test(m.texto)) desde = k + 1; });
+    S.msgs.forEach(function(m, k){ if (m.de === 'robot' && /Tu carrera ya fue enviada|quedó programada|no se envió ninguna carrera|fue cancelada|cancelé|cancelada/.test(m.texto)) desde = k + 1; }); desde = Math.max(desde, S.corteDatos || 0);   // dueño 11-dic-2026: tras cancelar, no se usan datos de la carrera cancelada
     S.msgs.slice(desde).forEach(function(m){
       if (m.de !== 'robot' || /necesito los siguientes datos/.test(m.texto)) return;   // el saludo explica los datos, no son datos dados (error real 5-dic-2026)
       var x = m.texto.match(/\*Referencia:\*\s*([^\n]+)/); if (x) r = x[1].replace(/\.$/, '').trim();
