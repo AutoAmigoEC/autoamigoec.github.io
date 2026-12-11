@@ -1041,6 +1041,7 @@ var RevisorEstilo = (function () {
     var llamada = LL.t0, dijoMomento = false;
     var fueEncima = OIDO.encima; OIDO.encima = false;
     LL.rellenoDicho = false;
+    if (hablo >= 1500 && !S.pensando) { rellenoYa(); dijoMomento = LL.rellenoDicho; }   // dueño 11-dic-2026: "se demora en decir la primera palabra de relleno": se dice apenas termina de hablar
     if (duro >= 400 && !S.pensando) {   // "Un momento" solo si de verdad se demora (dueño 10-dic-2026: para un "hola" agobiaba)
       LL.momento = S.msgs.length + 1;   // el turno ya tiene su "Un momento" (no lo repite el otro temporizador)
     }
@@ -1833,7 +1834,7 @@ var MotorLugares = (function () {
         var dest = p.destino ? ubicar(p.destino) : -1, cli = S.msgs.filter(function(m){ return m.de === 'cliente' && !m.ubi; }).slice(-8).reverse();
         for (var k = 0; k < cli.length; k++) {
           var j = ubicar(cli[k].texto);
-          if (j >= 0 && x && x.idx === j) return r;   // ya es ese mismo sector (ej. Isla Mocolí con una etapa que no está): sigue la pregunta aprobada
+          if (j >= 0 && x && x.idx === j) { p.aproxOk = true; return r; }   // ya es ese mismo sector (Isla Mocolí con una etapa que no está): la etapa va de referencia sin preguntar (dueño 11-dic-2026)
           if (j >= 0 && j !== dest) {
             var sector = DIST.g[j][0];
             p.referencia = [origen, p.referencia].filter(function(z){ return z && quitarTildes(z).indexOf(quitarTildes(sector)) < 0; }).filter(function(z, n, a){ return a.indexOf(z) === n; }).join(' · ');
@@ -1841,7 +1842,8 @@ var MotorLugares = (function () {
             return r;
           }
         }
-        if (x) return r;   // solo un pedazo y el cliente no dijo otro sector: sigue la pregunta aprobada ("¿Te envío la unidad a …?")
+        if (x && quitarTildes(origen).indexOf(quitarTildes(x.nombre)) >= 0) { p.aproxOk = true; return r; }   // el sector que dijo sí está: lo demás va de referencia
+        // si solo encontró un pedazo que no es lo que dijo (ej. "Afuera" → "Bambe Afuera"), se pregunta el sector ANTES del resumen
         S.pendiente = null; S.turno.resumen = false; S.turno.sinMapa = origen;
         throw new Error('No encuentro "' + origen + '" en el mapa. NO muestres el resumen todavía: pregúntale al cliente el sector, urbanización o una calle principal de la recogida (y si está en una garita, portón o entrada, eso va como referencia).');
       }
@@ -1857,6 +1859,7 @@ var MotorLugares = (function () {
       if (o.aprox) {   // solo se encontró el sector (dueño 10-dic-2026: "Isla Mocolí etapa Pacífica")
         var on = quitarTildes(c.origen), k = on.indexOf(quitarTildes(o.nombre));
         resto = (k >= 0 ? (c.origen.slice(0, k) + ' ' + c.origen.slice(k + o.nombre.length)) : c.origen).replace(/\s+/g, ' ').replace(/^[\s,.;-]+|[\s,.;-]+$/g, '');
+        if (k >= 0) p.aproxOk = true;   // dueño 11-dic-2026: encontró el sector que dijo el cliente (Isla Mocolí): la etapa que no está va de referencia, sin preguntar
         if (!p.aproxOk) { p.aproxPregunta = { nombre: o.nombre, resto: resto }; throw new Error('APROX|' + o.nombre + '|' + resto); }
       }
       var km = c.km || (d && typeof d.lat === 'number' ? kmE(o.lat, o.lng, d.lat, d.lng) * 1.3 : null);
