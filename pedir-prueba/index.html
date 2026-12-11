@@ -901,6 +901,12 @@ var RevisorEstilo = (function () {
       if (!OIDO.ctx) throw new Error('sin audio');
       OIDO.stream = st; OIDO.src = OIDO.ctx.createMediaStreamSource(st); OIDO.nodo = OIDO.ctx.createScriptProcessor(4096, 1, 1);
       OIDO.nodo.onaudioprocess = oidoMuestra; OIDO.src.connect(OIDO.nodo); OIDO.nodo.connect(OIDO.ctx.destination);
+      try { OIDO.ctx.resume(); } catch (e) { }   // en iPhone puede quedar dormido después de pedir el micrófono
+      OIDO.muestras = 0; OIDO.sonido = 0; clearTimeout(OIDO.tVigila);
+      OIDO.tVigila = setTimeout(function(){   // si en 2 s el motor de audio no procesó nada (quedó dormido), se reinicia el micrófono una vez
+        if (!S.llamada || !OIDO.on || OIDO.muestras > 0 || OIDO.reintentado) return;   // el motor de audio no está procesando nada (dormido)
+        OIDO.reintentado = true; oidoCerrar(); oidoContexto(); oidoAbrir().catch(function(){ });
+      }, 2000);
       OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.vozMs = 0; OIDO.ecoFrase = null; LL.hablando = false; LL.tVozIni = 0;   // todo limpio en cada llamada OIDO.piso = 0.0015; OIDO.eco = 0;   // arranca bajo: el saludo se puede interrumpir (dueño 10-dic-2026)
     });
   }
@@ -915,6 +921,7 @@ var RevisorEstilo = (function () {
   function oidoMuestra(e){
     var d = e.inputBuffer.getChannelData(0), sr = OIDO.ctx.sampleRate, ms = d.length / sr * 1000, suma = 0;
     for (var i = 0; i < d.length; i++) suma += d[i] * d[i];
+    OIDO.muestras = (OIDO.muestras || 0) + 1; if (suma > 0) OIDO.sonido = (OIDO.sonido || 0) + 1;
     var rms = Math.sqrt(suma / d.length);
     // Escucha siempre (dueño 10-dic-2026): callado, mientras piensa y también encima del robot para poder interrumpirlo.
     var encima = LL.hablando && !OIDO.grabando;
@@ -1058,6 +1065,7 @@ var RevisorEstilo = (function () {
   }
   function iniciarLlamada(){
     if (S.pensando) return;
+    OIDO.reintentado = false;   // un reinicio del micrófono por llamada, si hace falta
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
     S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat
     S.llamada = true; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
