@@ -373,7 +373,16 @@
       final = final.replace(/tengo (la|tu) recogida en/gi, 'Te recogemos en').replace(/casa (esquinera )?de rejas negras/gi, S.ej[0]);
       // El resumen y la cotización los arma la página (siempre con el mismo formato)
       if (S.turno.lote && S.pendienteLote) final = textoLote(S.pendienteLote);
-      else if (S.turno.resumen && S.pendiente && !S.recienCreada) final = (S.turno.cot ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente);
+      else if (S.turno.resumen && S.pendiente && !S.recienCreada) {
+        var clave = MotorLugares.norm(S.pendiente.recogida + '|' + (S.pendiente.destino || '')), corto = '';
+        if (S.llamada && LL.resumenClave === clave) {   // dueño 10-dic-2026: "¿y si llevo dos perros?" no debe releer todo el resumen
+          corto = final.split('\n').filter(function(l){ return l.trim() && !/📋|\*(Recogida|Referencia|Destino|Confirma)/.test(l) && !/Responde \*?S[ií]\*? para confirmar/.test(l); }).join(' ').trim();
+          if (corto.length < 15 || /:\s*$|resumen/i.test(corto)) corto = '';
+          else if (!/\?\s*$/.test(corto)) corto += ' ¿Te la envío?';
+        }
+        final = corto || ((S.turno.cot ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente));
+        if (S.llamada) LL.resumenClave = clave;
+      }
       else if (S.turno.cot && final.indexOf(S.turno.cot.split('\n')[0]) < 0 && !(S.llamada && S.msgs.slice(-6).some(function(m){ return m.de === 'robot' && m.texto.indexOf(S.turno.cot.split('\n')[0]) >= 0; }))) {   // en la llamada no repite un precio que ya dijo
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
         final = S.turno.cot + (resto ? '\n' + resto : '');
@@ -381,7 +390,7 @@
       final = sinRepetir(final);
       final = RevisorEstilo.revisarEstilo(final).texto;
       final = pasoSiguiente(final);
-      if (S.recienCreada) final = mensajeCreada();
+      if (S.recienCreada) { final = mensajeCreada(); LL.resumenClave = ''; }
       if (!String(final || '').replace(/[\s.,;:!¡?¿-]/g, '')) final = respuestaDeRespaldo();   // nunca un mensaje vacío ni silencio
       S.msgs.push({ de: 'robot', texto: final, t: Date.now() });
     }).catch(function(e){
@@ -765,6 +774,7 @@ var RevisorEstilo = (function () {
   // para que si lo interrumpen no lo olvide (dueño 10-dic-2026: "que siga como una persona real").
   function retomar(noEntendio){
     var x = LL.noDicho; LL.noDicho = '';
+    if (x && Date.now() - (LL.tNoDicho || 0) > 30000) x = '';   // dueño 10-dic-2026: no retomar algo viejo ("Como te decía" de hace varios turnos)
     if (x) decirContenido('Como te decía, ' + x.charAt(0).toLowerCase() + x.slice(1));
     else if (noEntendio) cola = cola.then(function(){ return S.llamada ? hablar('Perdón, no te escuché bien. ¿Me repites, por favor?') : null; });   // dueño 10-dic-2026: dijo "sí" encima y se quedó mudo
     else cola = cola.then(function(){ if (S.llamada) escuchar(); });
@@ -783,9 +793,10 @@ var RevisorEstilo = (function () {
   function interrumpir(){
     if (S.llamada && LL.hablando && LL.contenido && !/^AutoAmigo,/.test(LL.contenido)) {   // el saludo no hace falta retomarlo
       var tx = LL.textoVoz || LL.contenido, k = LL.charIdx || Math.round((Date.now() - (LL.tVozIni || Date.now())) / 62);
-      if (k < tx.length - 3) { var corte = tx.lastIndexOf(' ', Math.max(0, k)); LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + tx.slice(corte < 0 ? 0 : corte)).trim(); }
+      if (k < tx.length - 3) { var corte = tx.lastIndexOf(' ', Math.max(0, k)), fr = Math.max(tx.lastIndexOf('. ', k), tx.lastIndexOf('? ', k), tx.lastIndexOf('! ', k), tx.lastIndexOf(', ', k), tx.lastIndexOf('; ', k)); if (fr >= 0 && k - fr < 70) corte = fr + 1;   /* retoma desde el inicio de la frase, no a media frase (dueño 10-dic-2026) */ LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + tx.slice(corte < 0 ? 0 : corte)).trim(); }
     }
     if (S.llamada && (LL.porDecir || []).length) LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + LL.porDecir.join(' ')).trim();
+    if (LL.noDicho) LL.tNoDicho = Date.now();
     LL.porDecir = []; LL.contenido = ''; if (S.llamada && S.pensando) LL.interrumpioTurno = true;
     LL.gen = (LL.gen || 0) + 1; LL.hablando = false; LL.sordoHasta = 0;
     try { speechSynthesis.cancel(); } catch (e) { } try { if (LL.voz) LL.voz.stop(); } catch (e) { }
@@ -831,7 +842,7 @@ var RevisorEstilo = (function () {
     if (!S.pensando && !LL.grande && (LL.extra || (LL.interrumpioTurno && (OIDO.grabando || OIDO.enviando)))) {
       var ya0 = LL.adelantado, sinLoDicho = function(t){ if (!ya0) return t; var o = String(t).match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [t]; return MotorLugares.norm(o[0]) === MotorLugares.norm(ya0) ? o.slice(1).join('').trim() : t; };
       var nd = S.msgs.slice(LL.hablados).filter(function(m){ return m.de === 'robot'; }).map(function(m){ return sinLoDicho(m.texto); }).join(' ').trim();
-      if (nd) LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + nd).trim();
+      if (nd) { LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + nd).trim(); LL.tNoDicho = Date.now(); }
       LL.adelantado = ''; LL.interrumpioTurno = false; LL.hablados = S.msgs.length;
       if (LL.extra) { var x = LL.extra; LL.extra = ''; setTimeout(function(){ if (S.llamada) enviar(x); }, 0); }
       return;
@@ -1025,6 +1036,9 @@ var RevisorEstilo = (function () {
             LL.tSigue = setTimeout(function(){ if (!S.llamada || !LL.pedazo || OIDO.grabando || OIDO.enviando) return; var x = LL.pedazo; LL.pedazo = ''; if (!esFacil(x)) rellenoYa(); enviar(x); }, 2500);
             return;
           }
+          if (fueEncima && LL.noDicho && /^((ok|okey|okay|gracias|muchas gracias|aja|ya|claro|listo|perfecto|entendido|bueno|ah ya|ya ya|ok ok)\s*)+$/.test(MotorLugares.norm(t))) {   // dueño 10-dic-2026: solo asintió, sigue donde iba
+            var sigue = LL.noDicho; LL.noDicho = ''; decirContenido(sigue.charAt(0).toUpperCase() + sigue.slice(1)); return;
+          }
           if (LL.hablando && LL.contenido) interrumpir(); if (!esFacil(t)) rellenoYa(); enviar(t); if (LL.momentoPendiente) { LL.momentoPendiente(); LL.momentoPendiente = null; } }   // el "Un momento" no se corta a la mitad   // si ya estaba leyendo otra respuesta, se calla primero
       }
       else if (fueEncima) { retomar(true); }   // fue ruido o su propia voz: sigue donde se quedó
@@ -1106,7 +1120,7 @@ var RevisorEstilo = (function () {
     OIDO.reintentado = false;   // un reinicio del micrófono por llamada, si hace falta
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
     S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat
-    S.llamada = true; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
+    S.llamada = true; LL.resumenClave = ''; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
     document.body.classList.add('en-llamada');
     clearInterval(LL.reloj); LL.reloj = setInterval(function(){ var s = Math.round((Date.now() - LL.t0) / 1000), e = $('#ll-tiempo'); if (e) e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
     if (window.speechSynthesis) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { } }   // desbloquea la voz con el toque
