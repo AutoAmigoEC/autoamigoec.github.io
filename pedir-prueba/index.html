@@ -844,13 +844,18 @@ var RevisorEstilo = (function () {
     cola = Promise.resolve(); estado('Te escucho…');
   }
   // ¿Lo que oye el micrófono es la voz del propio robot saliendo por los parlantes?
+  // Dueño 11-dic-2026: "le repetí la manzana y la villa y no me escuchó, bucle de me repites". Antes se comparaba con TODO lo que
+  // el robot dijo en la llamada y con el 60 %: "manzana 5 villa 17" parecía eco porque el robot había dicho "manzana" y "villa".
+  // Ahora: solo contra lo último que dijo, hacen falta 3 palabras o más casi todas suyas, y los números del cliente nunca son eco.
   function esEco(txt){
     var oido = MotorLugares.norm(txt); if (!oido) return true;
-    var dicho = (LL.diciendoTodo || []).join(' '), junto = dicho.replace(/ /g, ''), w = oido.split(' ').filter(function(x){ return x.length > 2; });
-    if (!w.length) return true;
-    if (oido.length > 8 && junto.indexOf(oido.replace(/ /g, '')) >= 0) return true;          // lo oído está dentro de lo que dijo el robot
-    var dentro = w.filter(function(x){ return (' ' + dicho + ' ').indexOf(' ' + x) >= 0 || junto.indexOf(x) >= 0; }).length;
-    return dentro / w.length >= 0.6;
+    var dicho = (LL.diciendoTodo || []).slice(-2).join(' '), junto = dicho.replace(/ /g, ''), w = oido.split(' ').filter(function(x){ return x.length > 2; });
+    var nums = oido.match(/\d+/g) || [];
+    if (nums.some(function(n){ return (' ' + dicho + ' ').indexOf(' ' + n + ' ') < 0; })) return false;   // dijo un número que el robot no dijo: es el cliente
+    if (oido.length > 12 && junto.indexOf(oido.replace(/ /g, '')) >= 0) return true;          // lo oído está dentro de lo que el robot acaba de decir
+    if (w.length < 3) return false;
+    var dentro = w.filter(function(x){ return (' ' + dicho + ' ').indexOf(' ' + x + ' ') >= 0; }).length;
+    return dentro / w.length >= 0.8;
   }
 
   function vozNavegador(t){
