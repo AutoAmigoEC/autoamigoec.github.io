@@ -398,7 +398,7 @@
       // Si la IA lo dijo sin hacerlo, se le pide que lo haga (una vez, sin molestar al cliente); si aun así no, se dice la verdad.
       var ultimoCli = (S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0] || {}).texto || '';
       var falta = '';
-      if (!S.pendiente && !S.pendienteLote && /enviarte tu unidad|enviarte la unidad|Confirma(r)? tu carrera|Confirmo tu carrera|Responde \*?S[ií]\*? para confirmar|¿Te la env[ií]o\?/i.test(final) && !S.turno.sinMapa)
+      if (!S.pendiente && !S.pendienteLote && /Confirm(o|a|ar) tu carrera|Responde \*?S[ií]\*? para confirmar|est[áa] todo bien para envi|¿Te la env[ií]o\?/i.test(final) && !S.turno.sinMapa)
         falta = 'resumen';
       else if (!S.turno.cancelo && /cancel|anul/i.test(ultimoCli) && /(^|[^a-záéíóúñ])(cancel[ée]|he cancelado|(fue|ha sido|qued[óo]) cancelada|ya est[áa] cancelada)(?![a-záéíóúñ])/i.test(final))
         falta = 'cancelar';
@@ -1048,7 +1048,7 @@ var RevisorEstilo = (function () {
     oirRapido(oidoWav(partes, sr)).then(function(j){
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
       var t = String((j && j.texto) || '').trim();
-      if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // frases que Whisper inventa con ruido
+      if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|cliente suele|suele pedir|llamada a autoamigo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // "El cliente suele": el oído repitió su pista (dueño 11-dic-2026)   // frases que Whisper inventa con ruido
       var limpio = false;
       var frase4 = function(txt){ var w = MotorLugares.norm(txt).split(' '), d = ' ' + (LL.diciendoTodo || []).join(' ') + ' '; for (var i = 0; i + 4 <= w.length; i++) if (d.indexOf(' ' + w.slice(i, i + 4).join(' ') + ' ') >= 0) return true; return false; };
       if (t && (fueEncima || (Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
@@ -1197,6 +1197,7 @@ var RevisorEstilo = (function () {
     if (!S.llamada) return '';
     var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
       '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
+      '\nDATOS: EN LA LLAMADA: si el cliente da recogida y destino sin preguntar el precio, NO te quedes solo en el precio: en la MISMA respuesta pide lo que falta (por ejemplo la referencia) o muestra el resumen con mostrar_resumen. Si dice "sí, envíala" y falta la referencia, pídela; si no falta nada, muestra el resumen (dueño 11-dic-2026).' +
       '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
     return n;
