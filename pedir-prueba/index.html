@@ -978,7 +978,6 @@ var RevisorEstilo = (function () {
         if (!S.llamada || !OIDO.on || OIDO.muestras > 0 || OIDO.reintentado) return;   // el motor de audio no está procesando nada (dormido)
         OIDO.reintentado = true; oidoCerrar(); oidoContexto(); oidoAbrir().catch(function(){ });
       }, 2000);
-      OIDO.piso = 0.0015; OIDO.eco = 0;   // dueño 11-dic-2026: "se hace más bobo desde la segunda llamada": el nivel de ruido aprendido pasaba de una llamada a otra
       OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.vozMs = 0; OIDO.ecoFrase = null; LL.hablando = false; LL.tVozIni = 0;   // todo limpio en cada llamada OIDO.piso = 0.0015; OIDO.eco = 0;   // arranca bajo: el saludo se puede interrumpir (dueño 10-dic-2026)
     });
   }
@@ -1011,7 +1010,7 @@ var RevisorEstilo = (function () {
     if (!OIDO.grabando) {
       OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
       if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? (casiTermina() ? 200 : 600) : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.grabEnEco = LL.hablando || Date.now() < (LL.tFinVoz || 0) + 1200;   /* dueño 11-dic-2026: solo puede ser eco si empezó mientras el robot hablaba o justo al terminar; si el cliente responde después ("sin referencia"), es él */ OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
-      else { OIDO.vozMs = 0; if (!LL.hablando && Date.now() - (LL.tFinVoz || 0) > 1500) OIDO.piso = Math.max(0.001, Math.min(0.01, OIDO.piso * 0.95 + rms * 0.05)); }   // tope más bajo y sin aprender la cola de la voz del robot (si no, había que gritar)
+      else { OIDO.vozMs = 0; if (!LL.hablando) OIDO.piso = Math.max(0.001, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
       return;
     }
     OIDO.partes.push(copia); OIDO.totMs += ms;
@@ -1022,10 +1021,9 @@ var RevisorEstilo = (function () {
   // todavía no avisa), un "sí" corto es la respuesta: se escucha aunque sea cortito (fuera de ese momento siguen haciendo falta ~2 palabras).
   function casiTermina(){
     if (!LL.hablando) return false;
-    // Dueño 11-dic-2026 (idea del dueño): en la pregunta final ("¿Está todo bien para enviarte tu unidad?") el robot hace como si ya hubiera
-    // terminado: un "sí" cortito ya cuenta. El iPhone no avisa cómo avanza la voz dentro de cada pedazo, por eso se mira el pedazo, no las letras.
-    if (LL.ultimoTrozo && /[?¿]\s*$/.test(String(LL.textoVoz || ''))) return true;
-    if (LL.ultimoTrozo && Date.now() - (LL.trozoIni || 0) > (LL.trozoLen || 0) * 60) return true;   // ya debió terminar aunque el teléfono no avise
+    // Dueño 11-dic-2026: el iPhone no avisa cómo avanza la voz dentro de cada pedazo. Si el último pedazo ya debió terminar
+    // (por el tiempo que dura) aunque el teléfono no avise, se da por terminado y un "sí" corto cuenta.
+    if (LL.ultimoTrozo && Date.now() - (LL.trozoIni || 0) > (LL.trozoLen || 0) * 60) return true;
     var tx = String(LL.textoVoz || ''), hecho = LL.charIdx || (Date.now() - (LL.tVozIni || Date.now())) / 62, falta = tx.length - hecho;
     return falta <= 0 || (falta < 30 && /[?¿]\s*$/.test(tx));
   }
@@ -1058,7 +1056,7 @@ var RevisorEstilo = (function () {
     var partes = OIDO.partes, hablo = OIDO.habMs, duro = OIDO.totMs - OIDO.silMs;
     if (partes.length && OIDO.silMs > 300) { var porParte = partes[0].length / sr * 1000; partes = partes.slice(0, Math.max(1, partes.length - Math.floor((OIDO.silMs - 200) / porParte))); }   // se quita el silencio del final (más rápido)   // duro: cuánto duró lo que dijo
     OIDO.grabando = false; OIDO.partes = []; OIDO.armado = false; LL.escuchando = false;
-    if (hablo < (S.pendiente ? 150 : 250)) { escuchar(); return; }   // fue un ruido corto (con una confirmación esperando, un "¡sí!" rapidito sí cuenta; dueño 11-dic-2026)
+    if (hablo < 250) { escuchar(); return; }   // fue un ruido corto
     OIDO.enviando = true; estado('…'); LL.tFin = Date.now(); LL.tOido = 0;
     var llamada = LL.t0, dijoMomento = false;
     var fueEncima = OIDO.encima; OIDO.encima = false; var enEco = !!OIDO.grabEnEco; OIDO.grabEnEco = false;
@@ -1149,6 +1147,12 @@ var RevisorEstilo = (function () {
   function aMedias(t){
     if (/\?\s*$/.test(t) || /^\s*¿/.test(t)) return false;   // una pregunta está completa
     if (/\b(sin|no tengo|ninguna) referencia$/.test(MotorLugares.norm(t))) return false;   // "sin referencia" está completo (dueño 11-dic-2026)
+    // Dueño 11-dic-2026: "si digo esteee… o mmm, es obvio que no he terminado". Muletillas al final, puntos suspensivos,
+    // o una frase cortita que empieza con muletilla ("este, la carrera") = todavía está pensando: se espera a que siga.
+    var nm = MotorLugares.norm(t), pal = nm.split(' ').filter(Boolean);
+    if (/(\.\.\.|…)\s*$/.test(t)) return true;
+    if (/\b(este+|eh+|e+m+|m+|mmm+|o sea|osea|entonces|digamos)$/.test(nm)) return true;   // ("sí pues" o "bueno" sí son respuestas completas)
+    if (pal.length && pal.length <= 3 && /^(este+|eh+|e+m+|m+|mmm+)$/.test(pal[0])) return true;
     return /\b(en|la|el|los|las|de|del|y|o|a|al|que|por|para|con|sin|mi|tu|su|un|una|es|son|estoy|estamos|voy|vamos|queda|frente|junto|cerca|entre|como|pero|porque|desde|hasta|hacia|manzana|villa|solar|etapa|bloque|piso|departamento|casa|numero|calle|avenida|referencia)$/.test(MotorLugares.norm(t));
   }
   // ---------- El oído entiende mejor los lugares (dueño 10-dic-2026) ----------
