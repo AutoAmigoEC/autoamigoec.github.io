@@ -901,7 +901,7 @@ var RevisorEstilo = (function () {
       if (!OIDO.ctx) throw new Error('sin audio');
       OIDO.stream = st; OIDO.src = OIDO.ctx.createMediaStreamSource(st); OIDO.nodo = OIDO.ctx.createScriptProcessor(4096, 1, 1);
       OIDO.nodo.onaudioprocess = oidoMuestra; OIDO.src.connect(OIDO.nodo); OIDO.nodo.connect(OIDO.ctx.destination);
-      OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.piso = 0.0015; OIDO.eco = 0;   // arranca bajo: el saludo se puede interrumpir (dueño 10-dic-2026)
+      OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.vozMs = 0; OIDO.ecoFrase = null; LL.hablando = false; LL.tVozIni = 0;   // todo limpio en cada llamada OIDO.piso = 0.0015; OIDO.eco = 0;   // arranca bajo: el saludo se puede interrumpir (dueño 10-dic-2026)
     });
   }
   function oidoCerrar(){
@@ -909,6 +909,8 @@ var RevisorEstilo = (function () {
     try { if (OIDO.nodo) { OIDO.nodo.onaudioprocess = null; OIDO.nodo.disconnect(); } if (OIDO.src) OIDO.src.disconnect(); } catch (e) { }
     try { if (OIDO.stream) OIDO.stream.getTracks().forEach(function(t){ t.stop(); }); } catch (e) { }
     OIDO.nodo = OIDO.src = OIDO.stream = null;
+    // Cada llamada con un motor de audio nuevo (dueño 10-dic-2026: en iPhone la segunda llamada llegaba en silencio al reutilizarlo)
+    try { if (OIDO.ctx) OIDO.ctx.close(); } catch (e) { } OIDO.ctx = null;
   }
   function oidoMuestra(e){
     var d = e.inputBuffer.getChannelData(0), sr = OIDO.ctx.sampleRate, ms = d.length / sr * 1000, suma = 0;
