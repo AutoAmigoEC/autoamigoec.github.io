@@ -808,7 +808,7 @@ var RevisorEstilo = (function () {
     if (LL.rec) { try { LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; }
     var dictando = LL.dict && (LL.dictOn || LL.dict.active());
     var p = (LL.voz && !dictando) ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
-    function fin(){ if (gen === (LL.gen || 0)) { LL.hablando = false; LL.sordoHasta = Date.now() + 200; LL.ecoHasta = Date.now() + 6000; } }
+    function fin(){ if (gen === (LL.gen || 0)) { LL.hablando = false; LL.sordoHasta = Date.now() + 200; LL.ecoHasta = Date.now() + 6000; LL.tFinVoz = Date.now(); } }
     return p.then(fin, fin);
   }
   // Lo que el robot le tiene que decir al cliente (no las frases de relleno): se lleva la cuenta de lo que falta,
@@ -1004,7 +1004,7 @@ var RevisorEstilo = (function () {
     if (aprendiendo) { OIDO.vozMs = 0; OIDO.previo = []; return; }
     if (!OIDO.grabando) {
       OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
-      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? (casiTermina() ? 200 : 600) : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
+      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? (casiTermina() ? 200 : 600) : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.grabEnEco = LL.hablando || Date.now() < (LL.tFinVoz || 0) + 1200;   /* dueño 11-dic-2026: solo puede ser eco si empezó mientras el robot hablaba o justo al terminar; si el cliente responde después ("sin referencia"), es él */ OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
       else { OIDO.vozMs = 0; if (!LL.hablando) OIDO.piso = Math.max(0.001, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
       return;
     }
@@ -1051,7 +1051,7 @@ var RevisorEstilo = (function () {
     if (hablo < 250) { escuchar(); return; }   // fue un ruido corto
     OIDO.enviando = true; estado('…'); LL.tFin = Date.now(); LL.tOido = 0;
     var llamada = LL.t0, dijoMomento = false;
-    var fueEncima = OIDO.encima; OIDO.encima = false;
+    var fueEncima = OIDO.encima; OIDO.encima = false; var enEco = !!OIDO.grabEnEco; OIDO.grabEnEco = false;
     LL.rellenoDicho = false;
     if (hablo >= 1500 && !S.pensando) { rellenoYa(); dijoMomento = LL.rellenoDicho; }   // dueño 11-dic-2026: "se demora en decir la primera palabra de relleno": se dice apenas termina de hablar
     if (duro >= 400 && !S.pensando) {   // "Un momento" solo si de verdad se demora (dueño 10-dic-2026: para un "hola" agobiaba)
@@ -1063,7 +1063,7 @@ var RevisorEstilo = (function () {
       if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|cliente suele|suele pedir|llamada a autoamigo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // "El cliente suele": el oído repitió su pista (dueño 11-dic-2026)   // frases que Whisper inventa con ruido
       var limpio = false;
       var frase4 = function(txt){ var w = MotorLugares.norm(txt).split(' '), d = ' ' + (LL.diciendoTodo || []).join(' ') + ' '; for (var i = 0; i + 4 <= w.length; i++) if (d.indexOf(' ' + w.slice(i, i + 4).join(' ') + ' ') >= 0) return true; return false; };
-      if (t && (fueEncima || (Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
+      if (t && (fueEncima || (enEco && Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
         // se quitan solo las frases del robot que se colaron (3 o más palabras seguidas que él dijo); las palabras del cliente quedan completas
         // solo lo que el robot dijo en ESTE momento (no toda la llamada: el cliente puede repetir direcciones que el robot ya dijo; dueño 10-dic-2026)
         var dicho = ' ' + (LL.diciendoTodo || []).slice(fueEncima ? -2 : -1).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean), quitar = [];
@@ -1074,7 +1074,7 @@ var RevisorEstilo = (function () {
         }
         if (quitar.length) { var resto = todas.filter(function(x, k){ return !quitar[k]; }); t = resto.join(' '); limpio = !!t; }
       }
-      if (t && (limpio || fueEncima || !(Date.now() < (LL.ecoHasta || 0) && esEco(t)))) {   // encima: lo que quedó tras quitar las frases del robot es del cliente
+      if (t && (limpio || fueEncima || !(enEco && Date.now() < (LL.ecoHasta || 0) && esEco(t)))) {   // encima: lo que quedó tras quitar las frases del robot es del cliente
         var tc = corregirNombres(t); if (tc !== t) { console.log('Nombre corregido: «' + t + '» → «' + tc + '»'); t = tc; }
         diag(t); parcial(''); LL.tOido = Date.now();
         if (S.pensando) {   // lo dijo mientras pensaba: se suma
@@ -1112,6 +1112,7 @@ var RevisorEstilo = (function () {
   // ¿La idea quedó incompleta? ("villa…", "estoy en la…", "y voy a…"): espera callado un poco más a que siga (dueño 10-dic-2026)
   function aMedias(t){
     if (/\?\s*$/.test(t) || /^\s*¿/.test(t)) return false;   // una pregunta está completa
+    if (/\b(sin|no tengo|ninguna) referencia$/.test(MotorLugares.norm(t))) return false;   // "sin referencia" está completo (dueño 11-dic-2026)
     return /\b(en|la|el|los|las|de|del|y|o|a|al|que|por|para|con|sin|mi|tu|su|un|una|es|son|estoy|estamos|voy|vamos|queda|frente|junto|cerca|entre|como|pero|porque|desde|hasta|hacia|manzana|villa|solar|etapa|bloque|piso|departamento|casa|numero|calle|avenida|referencia)$/.test(MotorLugares.norm(t));
   }
   // ---------- El oído entiende mejor los lugares (dueño 10-dic-2026) ----------
