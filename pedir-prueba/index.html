@@ -1033,8 +1033,8 @@ var RevisorEstilo = (function () {
   }
   // Whisper en Cloudflare a veces se demora al azar (2 s a 20 s, medido 10-dic-2026): si no responde en 2,5 s,
   // se manda el mismo audio otra vez y se usa la respuesta que llegue primero (gratis, dentro de la cuota de Cloudflare).
-  function oirRapido(wav){
-    var pedir = function(){ return fetch(SRV + '/bot/oir' + (LL.pista ? '?p=' + encodeURIComponent(LL.pista) : ''), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav }).then(function(r){ return r.json(); }); };
+  function oirRapido(wav, sinPista){
+    var pedir = function(){ return fetch(SRV + '/bot/oir' + (LL.pista && !sinPista ? '?p=' + encodeURIComponent(LL.pista) : ''), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav }).then(function(r){ return r.json(); }); };
     return new Promise(function(ok, mal){
       var listo = false, fallos = 0, intentos = 1;
       var fin = function(j){ if (!listo) { listo = true; ok(j); } };
@@ -1057,7 +1057,16 @@ var RevisorEstilo = (function () {
     if (duro >= 400 && !S.pensando) {   // "Un momento" solo si de verdad se demora (dueño 10-dic-2026: para un "hola" agobiaba)
       LL.momento = S.msgs.length + 1;   // el turno ya tiene su "Un momento" (no lo repite el otro temporizador)
     }
-    oirRapido(oidoWav(partes, sr)).then(function(j){
+    // Dueño 11-dic-2026: "yo sí hablé y lo interpretó como Gracias". Un "gracias" (o "chao") suelto cuando habló más de un segundo
+    // es sospechoso: se vuelve a pasar el mismo audio por el oído (sin la pista) y se usa lo nuevo si dice otra cosa.
+    var wav = oidoWav(partes, sr);
+    oirRapido(wav).then(function(j){
+      var tt = MotorLugares.norm(String((j && j.texto) || ''));
+      if (hablo >= 900 && /^(muchas |mil )?gracias( a ti| igualmente)?$|^(chao|adios|hasta luego|bye)$/.test(tt)) {
+        return oirRapido(wav, true).then(function(j2){ var t2 = String((j2 && j2.texto) || '').trim(); console.log('Oído dudoso: «' + tt + '» → «' + t2 + '»'); return t2 ? j2 : j; }, function(){ return j; });
+      }
+      return j;
+    }).then(function(j){
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
       var t = String((j && j.texto) || '').trim();
       if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|cliente suele|suele pedir|llamada a autoamigo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // "El cliente suele": el oído repitió su pista (dueño 11-dic-2026)   // frases que Whisper inventa con ruido
