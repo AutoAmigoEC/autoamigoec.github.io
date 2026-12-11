@@ -1091,6 +1091,15 @@ var RevisorEstilo = (function () {
           if (fueEncima && LL.noDicho && /^((ok|okey|okay|gracias|muchas gracias|aja|ya|claro|listo|perfecto|entendido|bueno|ah ya|ya ya|ok ok)\s*)+$/.test(MotorLugares.norm(t))) {   // dueño 10-dic-2026: solo asintió, sigue donde iba
             var sigue = LL.noDicho; LL.noDicho = ''; decirContenido(sigue.charAt(0).toUpperCase() + sigue.slice(1)); return;
           }
+          // Dueño 11-dic-2026: "nunca le dije gracias, eso se lo inventó". Con ruido o silencio el oído a veces escribe "¡Gracias!" solo.
+          // Si el robot está esperando un dato (su último mensaje es una pregunta), no se toma como despedida: repite la pregunta.
+          var ultR = (S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0] || {}).texto || '';
+          if (/^(muchas |mil )?gracias( a ti| igualmente)?$|^(chao|adios|hasta luego|bye)$/.test(MotorLugares.norm(t)) && /\?\s*$|\b(dime|me falta|necesito|ind[ií]came|conf[ií]rmame)\b/i.test(ultR)) {
+            var preg = ((ultR.match(/[^.!?]*\?\s*$/) || ultR.match(/[^.!?]*[.!]?\s*$/) || [''])[0]).replace(/\*/g, '').trim().replace(/^\s*[a-záéíóúñ]/, function(c){ return c.toUpperCase(); });
+            if (LL.hablando && LL.contenido) interrumpir();
+            cola = cola.then(function(){ return S.llamada ? hablar('Perdón, no te escuché bien. ' + (preg || '¿Me repites, por favor?')) : null; }).then(function(){ if (S.llamada) escuchar(); });
+            return;
+          }
           if (LL.hablando && LL.contenido) interrumpir(); if (!esFacil(t)) rellenoYa(); enviar(t); if (LL.momentoPendiente) { LL.momentoPendiente(); LL.momentoPendiente = null; } }   // el "Un momento" no se corta a la mitad   // si ya estaba leyendo otra respuesta, se calla primero
       }
       else if (fueEncima) { retomar(true); }   // fue ruido o su propia voz: sigue donde se quedó
@@ -2145,7 +2154,8 @@ var MotorLugares = (function () {
         var u = new SpeechSynthesisUtterance(x), ini = base; base += x.length + 1;
         if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-US';
         u.rate = 1.22; u.pitch = 1.15;
-        u.onstart = function(){ if (k === 0) { LL.tVozIni = Date.now(); vigilar(); } LL.charIdx = ini; limite(x.length); };
+        u.onstart = function(){ if (mio !== (LL.gen || 0)) { try { speechSynthesis.cancel(); } catch (e) { } fin(); return; }   /* lo interrumpieron: en iPhone a veces sigue con el pedazo siguiente; se corta (dueño 11-dic-2026) */
+          if (k === 0) { LL.tVozIni = Date.now(); vigilar(); } LL.charIdx = ini; limite(x.length); };
         u.onboundary = function(e){ if (e && e.charIndex) LL.charIdx = ini + e.charIndex; };
         if (k === trozos.length - 1) { u.onend = fin; u.onerror = fin; } else { u.onend = function(){ if (mio !== (LL.gen || 0)) fin(); }; u.onerror = fin; }
         speechSynthesis.speak(u);
