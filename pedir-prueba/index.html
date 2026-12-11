@@ -267,6 +267,7 @@
       execute: function(){
         var p = S.pendiente;
         if (!p) throw new Error('Primero arma el resumen con mostrar_resumen y pide confirmación al cliente.');
+        if (p.sinLeer) throw new Error('El cliente todavía no escuchó el resumen (solo el precio). Llama a mostrar_resumen para leérselo y espera su confirmación.');
         var confirmo = S.msgs.some(function(m, k){ return k > p.idx && m.de === 'cliente'; });
         if (!confirmo) throw new Error('El cliente todavía no ha respondido al resumen. Envíale el resumen y espera que confirme.');
         var ubi = null;
@@ -334,6 +335,10 @@
     if (S.pendienteLote && ultimo && ultimo.de === 'cliente' && !ultimo.ubi && esSi(ultimo.texto)) { enviarLote(); return; }
     if (S.pendiente && ultimo && ultimo.de === 'cliente' && !ultimo.ubi && esSi(ultimo.texto)) {
       if (S.pendiente.aproxPregunta) S.pendiente.aproxOk = true;   // aceptó enviarla al sector con lo demás como referencia
+      if (S.pendiente.sinLeer) {   // dueño 11-dic-2026: primero el precio y "¿te la envío?"; con el "sí" recién se lee la confirmación
+        S.pendiente.sinLeer = false; S.pendiente.idx = S.msgs.length;
+        S.msgs.push({ de: 'robot', texto: textoResumen(S.pendiente), t: Date.now() }); pintarChat(); return;
+      }
       try {
         var envio = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0].execute({});
         S.pensando = true; pintarChat();
@@ -386,6 +391,9 @@
           if (corto.length < 15 || /:\s*$|resumen/i.test(corto)) corto = '';
           else if (!/\?\s*$/.test(corto)) corto += ' ¿Te la envío?';
         }
+        if (!corto && S.llamada && S.turno.cot && pidePrecio()) {   // preguntó el precio: precio y "¿te la envío?"; la confirmación va después, no todo junto (dueño 11-dic-2026)
+          S.pendiente.sinLeer = true; final = S.turno.cot + '\n¿Quieres que te envíe una unidad?';
+        } else
         final = corto || ((S.turno.cot && pidePrecio() ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente));
         if (S.llamada) LL.resumenClave = clave;
       }
