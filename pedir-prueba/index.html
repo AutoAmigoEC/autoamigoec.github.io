@@ -390,8 +390,11 @@
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
         final = S.turno.cot + (resto ? '\n' + resto : '');
       }
-      if (S.turno.sinMapa && !S.pendiente && /enviarte tu unidad|Confirma(r)? tu carrera|Confirmo tu carrera|Responde \*?S[ií]/i.test(final))   // el mapa no encontró la recogida: nunca un resumen que después no se puede enviar (dueño 11-dic-2026)
-        final = 'No encontré "' + S.turno.sinMapa + '" en el mapa. ¿Me dices el sector, la urbanización o una calle principal cercana?';
+      // Dueño 11-dic-2026: "que solo confirme lo que sí va a ir". Un resumen solo se lee si quedó guardado (y ubicado en el mapa);
+      // si la IA escribe uno por su cuenta sin guardarlo, no se dice: se pide lo que falta.
+      if (!S.pendiente && !S.pendienteLote && /enviarte tu unidad|Confirma(r)? tu carrera|Confirmo tu carrera|Responde \*?S[ií]\*? para confirmar|¿Te la env[ií]o\?/i.test(final))
+        final = S.turno.sinMapa ? 'No encontré "' + S.turno.sinMapa + '" en el mapa. ¿Me dices el sector, la urbanización o una calle principal cercana?'
+          : 'Perdón, todavía no tengo tu pedido completo. ¿Me confirmas desde dónde te recogemos y a dónde vas, por favor?';
       final = sinRepetir(final);
       final = RevisorEstilo.revisarEstilo(final).texto;
       final = pasoSiguiente(final);
