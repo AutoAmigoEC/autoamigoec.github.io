@@ -386,12 +386,16 @@
           if (corto.length < 15 || /:\s*$|resumen/i.test(corto)) corto = '';
           else if (!/\?\s*$/.test(corto)) corto += ' ¿Te la envío?';
         }
-        final = corto || ((S.turno.cot ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente));
+        final = corto || ((S.turno.cot && pidePrecio() ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente));
         if (S.llamada) LL.resumenClave = clave;
       }
-      else if (S.turno.cot && final.indexOf(S.turno.cot.split('\n')[0]) < 0 && !(S.llamada && S.msgs.slice(-6).some(function(m){ return m.de === 'robot' && m.texto.indexOf(S.turno.cot.split('\n')[0]) >= 0; }))) {   // en la llamada no repite un precio que ya dijo
+      else if (S.turno.cot && pidePrecio() && final.indexOf(S.turno.cot.split('\n')[0]) < 0 && !(S.llamada && S.msgs.slice(-6).some(function(m){ return m.de === 'robot' && m.texto.indexOf(S.turno.cot.split('\n')[0]) >= 0; }))) {   // en la llamada no repite un precio que ya dijo
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
         final = S.turno.cot + (resto ? '\n' + resto : '');
+      }
+      if (!pidePrecio()) {   // dueño 11-dic-2026: en la llamada el precio solo si el cliente lo pregunta
+        var sinPrecio = final.split(/(?<=[.!?])\s+|\n+/).filter(function(f){ return !/\$\s?\d|\bkm\b|taxímetro|valor (estimado|aproximado)/i.test(f) || /mascota|perro|gato|silla de ruedas/i.test(f); }).join(' ').trim();
+        if (sinPrecio) final = sinPrecio;
       }
       // Dueño 11-dic-2026: "que el sistema siempre haga las cosas". El robot solo dice lo que el sistema de verdad hizo:
       // un resumen solo si quedó guardado (y ubicado), "cancelé" solo si se canceló, "fue enviada" solo si se envió.
@@ -1163,6 +1167,11 @@ var RevisorEstilo = (function () {
     }
     return out.join(' ');
   }
+  function pidePrecio(){   // fuera de la llamada (chat) el precio se muestra como siempre
+    if (!S.llamada) return true;
+    var c = S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0];
+    return /cu[aá]nto|precio|cuesta|cobr|valor|tarifa|sale|vale/i.test((c && c.texto) || '');
+  }
   function rellenoYa(){   // la primera frase de espera, sin silencio antes (dueño 10-dic-2026)
     if (!S.llamada || LL.rellenoDicho || LL.contenido || (LL.porDecir || []).length) return;
     LL.rellenoDicho = true; LL.tMomentoDicho = Date.now();
@@ -1197,7 +1206,7 @@ var RevisorEstilo = (function () {
     if (!S.llamada) return '';
     var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
       '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
-      '\nDATOS: EN LA LLAMADA: si el cliente da recogida y destino sin preguntar el precio, NO te quedes solo en el precio: en la MISMA respuesta pide lo que falta (por ejemplo la referencia) o muestra el resumen con mostrar_resumen. Si dice "sí, envíala" y falta la referencia, pídela; si no falta nada, muestra el resumen (dueño 11-dic-2026).' +
+      '\nDATOS: EN LA LLAMADA: NO digas el precio ni los kilómetros si el cliente no los pregunta (dueño 11-dic-2026). Si da recogida y destino, en la MISMA respuesta pide lo que falta (por ejemplo la referencia) o muestra el resumen con mostrar_resumen. Si dice "sí, envíala" y falta la referencia, pídela; si no falta nada, muestra el resumen.' +
       '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
     return n;
