@@ -337,7 +337,7 @@
             var m = String(e && e.message || e || '');
             try { localStorage.setItem('aa_ultimo_error', new Date().toISOString() + ' crear: ' + m); } catch (x) { }
             var d = document.getElementById('ll-medida'); if (d) d.textContent = '⚠ ' + m.slice(0, 160);   // prueba: se ve el motivo
-            var texto = /ubicar la recogida/.test(m) ? 'No encontré esa dirección en el mapa. ¿Me dices el sector o una calle principal cercana?'
+            var texto = /ubicar la recogida/.test(m) ? 'No encontré esa dirección en el mapa. ¿En qué urbanización o sector es?'
               : /número y su clave|todavía no ingresó/.test(m) ? 'Para enviar tu carrera necesito que ingreses con tu número y tu clave en la ventana que se abrió.'
               : 'No pudimos enviar tu carrera en este momento. Responde *Sí* de nuevo en un momento para intentarlo otra vez.';
             S.pensando = false; S.msgs.push({ de: 'robot', texto: texto, t: Date.now() }); pintarChat();
@@ -1077,7 +1077,8 @@ var RevisorEstilo = (function () {
   }
   function notaLlamada(){
     if (!S.llamada) return '';
-    var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
+    var n = '\nDATOS: ETAPA: si la recogida es en una urbanización que tiene etapas (por ejemplo Isla Mocolí, Ciudad Celeste, Villa Club, La Joya, Mucho Lote, Metrópolis, Los Ceibos, Sauces, Alborada, Samanes) y el cliente no dijo la etapa, pregúntale la etapa junto con la referencia, en una sola pregunta. Si ya la dijo, no la vuelvas a pedir.' +
+      '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
       '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
       '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
