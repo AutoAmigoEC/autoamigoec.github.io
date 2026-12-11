@@ -332,7 +332,6 @@
     if (S.pendiente && ultimo && ultimo.de === 'cliente' && !ultimo.ubi && esSi(ultimo.texto)) {
       if (S.pendiente.aproxPregunta) S.pendiente.aproxOk = true;   // aceptó enviarla al sector con lo demás como referencia
       try {
-        if (S.llamada) { LL.rellenoDicho = false; rellenoYa(); }   // dueño 11-dic-2026: dijo "sí" y se quedó callado
         var envio = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0].execute({});
         S.pensando = true; pintarChat();
         Promise.resolve(envio).then(function(){ S.pensando = false; S.msgs.push({ de: 'robot', texto: mensajeCreada(), t: Date.now() }); pintarChat(); },
@@ -389,6 +388,8 @@
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
         final = S.turno.cot + (resto ? '\n' + resto : '');
       }
+      if (S.turno.sinMapa && !S.pendiente && /enviarte tu unidad|Confirma(r)? tu carrera|Confirmo tu carrera|Responde \*?S[ií]/i.test(final))   // el mapa no encontró la recogida: nunca un resumen que después no se puede enviar (dueño 11-dic-2026)
+        final = 'No encontré "' + S.turno.sinMapa + '" en el mapa. ¿Me dices el sector, la urbanización o una calle principal cercana?';
       final = sinRepetir(final);
       final = RevisorEstilo.revisarEstilo(final).texto;
       final = pasoSiguiente(final);
@@ -793,7 +794,7 @@ var RevisorEstilo = (function () {
   }
   // El cliente habló encima del robot: el robot se calla y lo escucha (como una persona). Lo que no alcanzó a oír queda guardado.
   function interrumpir(){
-    if (S.llamada && LL.hablando && LL.contenido && !/^AutoAmigo,/.test(LL.contenido)) {   // el saludo no hace falta retomarlo
+    if (S.llamada && LL.hablando && LL.contenido && !/^AutoAmigo,/.test(LL.contenido) && !casiTermina()) {   // el saludo no hace falta retomarlo; si ya terminaba la pregunta, tampoco
       var tx = LL.textoVoz || LL.contenido, k = LL.charIdx || Math.round((Date.now() - (LL.tVozIni || Date.now())) / 62);
       if (k < tx.length - 3) { var corte = tx.lastIndexOf(' ', Math.max(0, k)), fr = Math.max(tx.lastIndexOf('. ', k), tx.lastIndexOf('? ', k), tx.lastIndexOf('! ', k), tx.lastIndexOf(', ', k), tx.lastIndexOf('; ', k)); if (fr >= 0 && k - fr < 70) corte = fr + 1;   /* retoma desde el inicio de la frase, no a media frase (dueño 10-dic-2026) */ LL.noDicho = ((LL.noDicho ? LL.noDicho + ' ' : '') + tx.slice(corte < 0 ? 0 : corte)).trim(); }
     }
@@ -866,8 +867,10 @@ var RevisorEstilo = (function () {
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
       LL.tMomento = setTimeout(function(){ if (S.llamada && !OIDO.on && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; LL.tMomentoDicho = Date.now(); cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
       return; }
+    var nAlEncolar = S.msgs.length;
     cola = cola.then(function(){
       if (!S.llamada) return;
+      if (!despues && S.msgs.length !== nAlEncolar) return;   // dueño 11-dic-2026: llegó un mensaje nuevo mientras hablaba (ej. "Tu carrera ya fue enviada" tras "Un momento"): lo lee su propio turno; antes esto colgaba sin leerlo
       if (despues) { enviar(despues); return; }
       if (LL.fin || /Gracias por llamar a AutoAmigo/.test((S.msgs[S.msgs.length - 1] || {}).texto || '')) return colgar('El robot terminó la llamada.');
       escuchar();
@@ -963,13 +966,20 @@ var RevisorEstilo = (function () {
     if (aprendiendo) { OIDO.vozMs = 0; OIDO.previo = []; return; }
     if (!OIDO.grabando) {
       OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
-      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? 600 : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
+      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? (casiTermina() ? 200 : 600) : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
       else { OIDO.vozMs = 0; if (!LL.hablando) OIDO.piso = Math.max(0.001, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
       return;
     }
     OIDO.partes.push(copia); OIDO.totMs += ms;
     if (rms > umbral * 0.7) { OIDO.silMs = 0; OIDO.habMs += ms; } else OIDO.silMs += ms;
     if (OIDO.silMs >= (OIDO.totMs - OIDO.silMs > 2500 ? 1000 : 650) || OIDO.totMs >= 25000) oidoTerminar(sr);   // pausas para respirar o pensar un número
+  }
+  // Dueño 11-dic-2026: "el sí no lo escucha". Si el robot ya está terminando una pregunta (o ya debió terminar y el teléfono
+  // todavía no avisa), un "sí" corto es la respuesta: se escucha aunque sea cortito (fuera de ese momento siguen haciendo falta ~2 palabras).
+  function casiTermina(){
+    if (!LL.hablando) return false;
+    var tx = String(LL.textoVoz || ''), hecho = LL.charIdx || (Date.now() - (LL.tVozIni || Date.now())) / 62, falta = tx.length - hecho;
+    return falta <= 0 || (falta < 30 && /[?¿]\s*$/.test(tx));
   }
   function oidoWav(partes, sr){   // WAV 16 kHz mono (lo que mejor entiende Whisper y pesa poco)
     var n = 0; partes.forEach(function(p){ n += p.length; });
@@ -1329,7 +1339,8 @@ var RevisorEstilo = (function () {
             var h = herr.filter(function(x){ return x.name === u.name; })[0];
             return Promise.resolve().then(function(){ return h ? h.execute(u.input || {}) : { error: 'herramienta desconocida' }; })
               .then(function(res){ return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(res === undefined ? null : res) }; },
-                    function(e){ return { type: 'tool_result', tool_use_id: u.id, content: String(e && e.message || e), is_error: true }; });
+                    function(e){ var em = String(e && e.message || e); if (S.llamada) { try { localStorage.setItem('aa_ultimo_error', new Date().toISOString() + ' ' + u.name + ': ' + em); } catch (x) { } var d = document.getElementById('ll-medida'); if (d) d.textContent = '⚠ ' + u.name + ': ' + em.slice(0, 140); }   /* prueba: se ve qué falló (dueño 11-dic-2026) */
+                      return { type: 'tool_result', tool_use_id: u.id, content: em, is_error: true }; });
           })).then(function(rs){ msgs.push({ role: 'user', content: rs }); return paso(); });
         });
     }
@@ -1786,7 +1797,7 @@ var MotorLugares = (function () {
     var tope = new Promise(function(ok){ setTimeout(function(){ ok('tarde'); }, 8000); });
     return Promise.race([pr, tope]).then(function(x){
       if (x === null && S.pendiente === p) {
-        S.pendiente = null; S.turno.resumen = false;
+        S.pendiente = null; S.turno.resumen = false; S.turno.sinMapa = origen;
         throw new Error('No encuentro "' + origen + '" en el mapa. NO muestres el resumen todavía: pregúntale al cliente el sector, urbanización o una calle principal de la recogida (y si está en una garita, portón o entrada, eso va como referencia).');
       }
       return r;
@@ -2052,15 +2063,27 @@ var MotorLugares = (function () {
       u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); setTimeout(fin, 2500);
     });
   }
+  // Dueño 11-dic-2026: "después de 'Confirmo tu carrera' todo se va a la M". En iPhone una frase larga (el resumen) a veces
+  // no avisa que terminó y el robot se creía hablando varios segundos más: no oía el "sí". Ahora se dice por pedazos cortos
+  // (cada uno avisa bien al terminar) y la espera de respaldo es la de la voz real, no el doble.
   function vozNavegador(t){
     return new Promise(function(ok){
       if (!window.speechSynthesis) return ok();
-      var u = new SpeechSynthesisUtterance(paraDecir(t)), v = vozFija(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-US';
-      u.rate = 1.22; u.pitch = 1.15;
-      var listo = false, fin = function(){ if (!listo) { listo = true; pararVigia(); ok(); } };
-      u.onstart = function(){ LL.tVozIni = Date.now(); vigilar(); }; u.onboundary = function(e){ if (e && e.charIndex) LL.charIdx = e.charIndex; };
-      u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
-      setTimeout(fin, 2500 + t.length * 80);   // por si el navegador no avisa que terminó
+      var todo = paraDecir(t), v = vozFija(), trozos = [], base = 0;
+      String(todo).split(/(?<=[.!?¿,;:])\s+/).forEach(function(x){ var u = trozos[trozos.length - 1]; if (u && (u.length + x.length < 90 || x.length < 12)) trozos[trozos.length - 1] = u + ' ' + x; else trozos.push(x); });
+      if (!trozos.length) return ok();
+      var listo = false, fin = function(){ if (!listo) { listo = true; clearTimeout(tr); pararVigia(); ok(); } }, tr = null, mio = LL.gen || 0;
+      var limite = function(n){ clearTimeout(tr); tr = setTimeout(fin, 1500 + n * 75); };   // por si el navegador no avisa que terminó
+      trozos.forEach(function(x, k){
+        var u = new SpeechSynthesisUtterance(x), ini = base; base += x.length + 1;
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-US';
+        u.rate = 1.22; u.pitch = 1.15;
+        u.onstart = function(){ if (k === 0) { LL.tVozIni = Date.now(); vigilar(); } LL.charIdx = ini; limite(x.length); };
+        u.onboundary = function(e){ if (e && e.charIndex) LL.charIdx = ini + e.charIndex; };
+        if (k === trozos.length - 1) { u.onend = fin; u.onerror = fin; } else { u.onend = function(){ if (mio !== (LL.gen || 0)) fin(); }; u.onerror = fin; }
+        speechSynthesis.speak(u);
+      });
+      limite(trozos[0].length + 40);
     });
   }
   // Un "sí" o "no" suelto nunca es eco (antes se perdía el "sí" de confirmar)
