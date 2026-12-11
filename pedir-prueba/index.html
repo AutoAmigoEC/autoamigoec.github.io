@@ -839,7 +839,7 @@ var RevisorEstilo = (function () {
       if (t) { if (m.de === 'robot') decirContenido(t, g); else cola = cola.then(function(){ return g === (LL.gen || 0) ? hablar(t) : null; }); }
     });
     if (S.pensando) { estado('Pensando…'); var turno = S.msgs.length; clearTimeout(LL.tMomento);
-      LL.tMomento = setTimeout(function(){ if (S.llamada && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; LL.tMomentoDicho = Date.now(); cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
+      LL.tMomento = setTimeout(function(){ if (S.llamada && !OIDO.on && S.pensando && !LL.hablando && S.msgs.length === turno && LL.momento !== turno) { LL.momento = turno; LL.tMomentoDicho = Date.now(); cola = cola.then(function(){ return S.pensando ? hablar('Un momento, por favor.') : null; }); } }, 800);   // dueño 6-dic-2026: igual que la versión 10/10 (1062fa5)
       return; }
     cola = cola.then(function(){
       if (!S.llamada) return;
@@ -981,11 +981,6 @@ var RevisorEstilo = (function () {
     var fueEncima = OIDO.encima; OIDO.encima = false;
     if (duro >= 400 && !S.pensando) {   // "Un momento" solo si de verdad se demora (dueño 10-dic-2026: para un "hola" agobiaba)
       LL.momento = S.msgs.length + 1;   // el turno ya tiene su "Un momento" (no lo repite el otro temporizador)
-      LL.momentoPendiente = function(){ setTimeout(function(){
-        if (!S.llamada || llamada !== LL.t0 || LL.hablando || LL.contenido || (LL.porDecir || []).length || !(S.pensando || OIDO.enviando)) return;
-        dijoMomento = true; LL.tMomentoDicho = Date.now();
-        cola = cola.then(function(){ return (S.llamada && llamada === LL.t0 && (S.pensando || OIDO.enviando) && !LL.contenido) ? hablar('Un momento, por favor.') : null; });
-      }, 2000); };
     }
     oirRapido(oidoWav(partes, sr)).then(function(j){
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
@@ -995,10 +990,12 @@ var RevisorEstilo = (function () {
       var frase4 = function(txt){ var w = MotorLugares.norm(txt).split(' '), d = ' ' + (LL.diciendoTodo || []).join(' ') + ' '; for (var i = 0; i + 4 <= w.length; i++) if (d.indexOf(' ' + w.slice(i, i + 4).join(' ') + ' ') >= 0) return true; return false; };
       if (t && (fueEncima || (Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
         // se quitan solo las frases del robot que se colaron (3 o más palabras seguidas que él dijo); las palabras del cliente quedan completas
-        var dicho = ' ' + (LL.diciendoTodo || []).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean), quitar = [];
+        // solo lo que el robot dijo en ESTE momento (no toda la llamada: el cliente puede repetir direcciones que el robot ya dijo; dueño 10-dic-2026)
+        var dicho = ' ' + (LL.diciendoTodo || []).slice(fueEncima ? -2 : -1).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean), quitar = [];
         for (var i = 0; i < todas.length; i++) {
+          if (!fueEncima && i > 0) break;   // si no le habló encima, solo se quita un eco que se coló al principio
           var j = i; while (j < todas.length && dicho.indexOf(' ' + todas.slice(i, j + 1).join(' ') + ' ') >= 0) j++;
-          if (j - i >= 3) { for (var k = i; k < j; k++) quitar[k] = true; i = j - 1; }
+          if (j - i >= (fueEncima ? 3 : 4)) { for (var k = i; k < j; k++) quitar[k] = true; i = j - 1; }
         }
         if (quitar.length) { var resto = todas.filter(function(x, k){ return !quitar[k]; }); t = resto.join(' '); limpio = !!t; }
       }
@@ -1018,18 +1015,25 @@ var RevisorEstilo = (function () {
   // Primera frase por adelantado (dueño 10-dic-2026): solo si la página no va a armar ella el texto (resumen, precio, carrera creada, pedido grande)
   // y si pasa las mismas correcciones y el revisor de estilo aprobado. El resto se dice cuando la respuesta está completa.
   // Mientras piensa no hay silencio (dueño 10-dic-2026): después del "Un momento", cada ~5 s una frase corta.
+  // Frases mientras piensa (dueño 10-dic-2026): un solo temporizador; la primera a los ~2 s y luego cada ~3,5 s,
+  // escogidas al azar y sin repetir la anterior, para que no suene siempre igual.
   var RELLENO = {
-    grande: ['Estoy armando tu pedido, dame unos segundos más.', 'Sigo con tu pedido, ya casi termino.', 'Gracias por esperar, estoy organizando todas las unidades.', 'Ya casi lo tengo listo.'],
-    normal: ['Ya casi, gracias por esperar.', 'Un momento más, por favor.', 'Sigo revisando, ya te confirmo.']
+    primera: ['Un momento, por favor.', 'Dame un segundito.', 'Déjame revisar.', 'Permíteme un momento.', 'Enseguida te digo.'],
+    grande: ['Estoy armando tu pedido, dame unos segundos más.', 'Sigo con tu pedido, ya casi termino.', 'Gracias por esperar, estoy organizando todas las unidades.', 'Ya casi lo tengo listo.', 'Sigo armando tu pedido.'],
+    normal: ['Ya casi, gracias por esperar.', 'Un momento más, por favor.', 'Sigo revisando, ya te confirmo.', 'Gracias por tu paciencia.', 'Ya casi lo tengo.']
   };
+  function alAzar(l){ var op = l.filter(function(x){ return x !== LL.ultimoRelleno; }); var f = op[Math.floor(Math.random() * op.length)]; LL.ultimoRelleno = f; return f; }
   function rellenar(n){
     clearTimeout(LL.tRelleno);
     LL.tRelleno = setTimeout(function(){
       if (!S.llamada || !S.pensando) return;
-      var l = LL.grande ? RELLENO.grande : RELLENO.normal;
-      if (n < l.length && !LL.hablando && !OIDO.grabando) { var g = LL.gen || 0, frase = l[n]; cola = cola.then(function(){ return (S.llamada && S.pensando && g === (LL.gen || 0)) ? hablar(frase) : null; }); n++; }
+      if (n < 5 && !LL.hablando && !OIDO.grabando && !LL.contenido && !(LL.porDecir || []).length) {
+        var g = LL.gen || 0, frase = alAzar(n === 0 ? RELLENO.primera : LL.grande ? RELLENO.grande : RELLENO.normal);
+        if (n === 0) LL.tMomentoDicho = Date.now();
+        cola = cola.then(function(){ return (S.llamada && S.pensando && g === (LL.gen || 0)) ? hablar(frase) : null; }); n++;
+      }
       rellenar(n);
-    }, n === 0 ? Math.max(400, 2500 - (Date.now() - (LL.tMomentoDicho || Date.now()))) : 3500);
+    }, n === 0 ? 2000 : 3500);
   }
   // Mensaje fácil (saludo, gracias, sí/no suelto, pregunta corta sin datos de la carrera): Haiku contesta sin pensar antes, más rápido.
   // Con datos de la carrera o un resumen esperando confirmación, sigue pensando para no equivocarse (dueño 10-dic-2026).
