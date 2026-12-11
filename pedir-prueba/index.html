@@ -1290,6 +1290,9 @@ var RevisorEstilo = (function () {
         if (p.value) resto += dec.decode(p.value, { stream: true });
         var lineas = resto.split('\n'); resto = p.done ? '' : lineas.pop();
         lineas.forEach(function(l){ if (l.indexOf('data: ') === 0) { var e; try { e = JSON.parse(l.slice(6)); } catch (err) { return; } evento(e); } });
+        if (p.done) bloques.forEach(function(y){   // dueño 11-dic-2026: a veces no llega el cierre de la herramienta → quedaba "_json" y Claude devolvía 400 ("tuve un problema")
+          if (y && y.type === 'tool_use' && '_json' in y) { try { y.input = y._json ? JSON.parse(y._json) : {}; } catch (err) { y.input = {}; } delete y._json; }
+        });
         return p.done ? { content: bloques.filter(function(b){ return b && !(b.type === 'text' && !String(b.text || '').trim()); }), stop_reason: fin } : leer();   // sin textos vacíos (dueño 10-dic-2026: Claude devolvía 400)
       });
     }
