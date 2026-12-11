@@ -804,7 +804,7 @@ var RevisorEstilo = (function () {
   }
   function hablar(texto){
     var t = paraVoz(texto), gen = LL.gen || 0; if (!t || gen !== (LL.gen || 0) || !S.llamada) return Promise.resolve();
-    LL.hablando = true; LL.tVozIni = Date.now(); LL.charIdx = 0; LL.textoVoz = t; LL.diciendo = MotorLugares.norm(t); LL.diciendoTodo = (LL.diciendoTodo || []).concat([LL.diciendo]).slice(-20); LL.ecoHasta = Infinity; estado('El robot está hablando… (puedes interrumpirlo)');
+    LL.hablando = true; LL.tVozIni = Date.now(); LL.charIdx = 0; LL.ultimoTrozo = false; LL.textoVoz = t; LL.diciendo = MotorLugares.norm(t); LL.diciendoTodo = (LL.diciendoTodo || []).concat([LL.diciendo]).slice(-20); LL.ecoHasta = Infinity; estado('El robot está hablando… (puedes interrumpirlo)');
     if (LL.rec) { try { LL.rec.abort(); } catch (e) { } LL.rec = null; LL.escuchando = false; }
     var dictando = LL.dict && (LL.dictOn || LL.dict.active());
     var p = (LL.voz && !dictando) ? LL.voz.speak(t, { language: 'es', voice: 'airy' }).catch(function(){ return vozNavegador(t); }) : vozNavegador(t);
@@ -1021,6 +1021,10 @@ var RevisorEstilo = (function () {
   // todavía no avisa), un "sí" corto es la respuesta: se escucha aunque sea cortito (fuera de ese momento siguen haciendo falta ~2 palabras).
   function casiTermina(){
     if (!LL.hablando) return false;
+    // Dueño 11-dic-2026 (idea del dueño): en la pregunta final ("¿Está todo bien para enviarte tu unidad?") el robot hace como si ya hubiera
+    // terminado: un "sí" cortito ya cuenta. El iPhone no avisa cómo avanza la voz dentro de cada pedazo, por eso se mira el pedazo, no las letras.
+    if (LL.ultimoTrozo && /[?¿]\s*$/.test(String(LL.textoVoz || ''))) return true;
+    if (LL.ultimoTrozo && Date.now() - (LL.trozoIni || 0) > (LL.trozoLen || 0) * 60) return true;   // ya debió terminar aunque el teléfono no avise
     var tx = String(LL.textoVoz || ''), hecho = LL.charIdx || (Date.now() - (LL.tVozIni || Date.now())) / 62, falta = tx.length - hecho;
     return falta <= 0 || (falta < 30 && /[?¿]\s*$/.test(tx));
   }
@@ -1053,7 +1057,7 @@ var RevisorEstilo = (function () {
     var partes = OIDO.partes, hablo = OIDO.habMs, duro = OIDO.totMs - OIDO.silMs;
     if (partes.length && OIDO.silMs > 300) { var porParte = partes[0].length / sr * 1000; partes = partes.slice(0, Math.max(1, partes.length - Math.floor((OIDO.silMs - 200) / porParte))); }   // se quita el silencio del final (más rápido)   // duro: cuánto duró lo que dijo
     OIDO.grabando = false; OIDO.partes = []; OIDO.armado = false; LL.escuchando = false;
-    if (hablo < 250) { escuchar(); return; }   // fue un ruido corto
+    if (hablo < (S.pendiente ? 150 : 250)) { escuchar(); return; }   // fue un ruido corto (con una confirmación esperando, un "¡sí!" rapidito sí cuenta; dueño 11-dic-2026)
     OIDO.enviando = true; estado('…'); LL.tFin = Date.now(); LL.tOido = 0;
     var llamada = LL.t0, dijoMomento = false;
     var fueEncima = OIDO.encima; OIDO.encima = false; var enEco = !!OIDO.grabEnEco; OIDO.grabEnEco = false;
@@ -1210,7 +1214,7 @@ var RevisorEstilo = (function () {
   function pidePrecio(){   // fuera de la llamada (chat) el precio se muestra como siempre
     if (!S.llamada) return true;
     var c = S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0];
-    return /cu[aá]nto|precio|cuesta|cobr|valor|tarifa|sale|vale/i.test((c && c.texto) || '');
+    return /cu[aá]nto|precio|cuesta|cobr|valor|tarifa|\b(me|nos|te) sale\b/i.test((c && c.texto) || '');   // ("vale, envíala" no es pregunta de precio)
   }
   function rellenoYa(){   // la primera frase de espera, sin silencio antes (dueño 10-dic-2026)
     if (!S.llamada || LL.rellenoDicho || LL.contenido || (LL.porDecir || []).length) return;
@@ -2177,7 +2181,7 @@ var MotorLugares = (function () {
         if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-US';
         u.rate = 1.22; u.pitch = 1.15;
         u.onstart = function(){ if (mio !== (LL.gen || 0)) { try { speechSynthesis.cancel(); } catch (e) { } fin(); return; }   /* lo interrumpieron: en iPhone a veces sigue con el pedazo siguiente; se corta (dueño 11-dic-2026) */
-          if (k === 0) { LL.tVozIni = Date.now(); vigilar(); } LL.charIdx = ini; limite(x.length); };
+          if (k === 0) { LL.tVozIni = Date.now(); vigilar(); } LL.charIdx = ini; LL.trozoIni = Date.now(); LL.trozoLen = x.length; LL.ultimoTrozo = (k === trozos.length - 1); limite(x.length); };
         u.onboundary = function(e){ if (e && e.charIndex) LL.charIdx = ini + e.charIndex; };
         if (k === trozos.length - 1) { u.onend = fin; u.onerror = fin; } else { u.onend = function(){ if (mio !== (LL.gen || 0)) fin(); }; u.onerror = fin; }
         speechSynthesis.speak(u);
