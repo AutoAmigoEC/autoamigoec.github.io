@@ -207,8 +207,11 @@
       + '\nEJEMPLOS DE REFERENCIA: en esta conversación usa como ejemplos "' + S.ej[0] + '" y "' + S.ej[1] + '". Nunca uses ejemplos que no estén en esta lista aprobada: ' + REFERENCIAS.join(', ') + '.';
   }
   function conversacion(){
-    return S.msgs.slice(-12).map(function(m){
-      return (m.de === 'cliente' ? 'CLIENTE: ' : m.de === 'auto' ? 'MENSAJE AUTOMÁTICO ENVIADO AL CLIENTE: ' : 'ROBOT: ') + m.texto;
+    return S.msgs.slice(S.llamada ? -20 : -12).map(function(m){   // en la llamada hay muchos turnos cortos: lee más (dueño 10-dic-2026: olvidó el destino)
+      var t = (m.de === 'cliente' ? 'CLIENTE: ' : m.de === 'auto' ? 'MENSAJE AUTOMÁTICO ENVIADO AL CLIENTE: ' : 'ROBOT: ') + m.texto;
+      if (S.llamada && m.de !== 'cliente' && /Tu carrera ya fue enviada|quedó programada|fue cancelada|no se envió ninguna carrera|Llamada terminada/.test(m.texto))
+        t += '\n--- (esa carrera ya terminó: lo de arriba, como mascotas, equipaje, referencia o destino, NO aplica a una carrera nueva) ---';
+      return t;
     }).join('\n');
   }
   var HERRAMIENTAS = [
@@ -360,7 +363,7 @@
       // El resumen y la cotización los arma la página (siempre con el mismo formato)
       if (S.turno.lote && S.pendienteLote) final = textoLote(S.pendienteLote);
       else if (S.turno.resumen && S.pendiente && !S.recienCreada) final = (S.turno.cot ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente);
-      else if (S.turno.cot && final.indexOf(S.turno.cot.split('\n')[0]) < 0) {
+      else if (S.turno.cot && final.indexOf(S.turno.cot.split('\n')[0]) < 0 && !(S.llamada && S.msgs.slice(-6).some(function(m){ return m.de === 'robot' && m.texto.indexOf(S.turno.cot.split('\n')[0]) >= 0; }))) {   // en la llamada no repite un precio que ya dijo
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
         final = S.turno.cot + (resto ? '\n' + resto : '');
       }
@@ -962,7 +965,14 @@ var RevisorEstilo = (function () {
     OIDO.enviando = true; estado('…'); LL.tFin = Date.now(); LL.tOido = 0;
     var llamada = LL.t0, dijoMomento = false;
     var fueEncima = OIDO.encima; OIDO.encima = false;
-    if (duro >= 400 && !S.pensando) { dijoMomento = true; LL.tMomentoDicho = Date.now(); LL.momento = S.msgs.length + 1; cola = cola.then(function(){ return (S.llamada && llamada === LL.t0) ? hablar('Un momento, por favor.') : null; }); }
+    if (duro >= 400 && !S.pensando) {   // "Un momento" solo si de verdad se demora (dueño 10-dic-2026: para un "hola" agobiaba)
+      LL.momento = S.msgs.length + 1;   // el turno ya tiene su "Un momento" (no lo repite el otro temporizador)
+      LL.momentoPendiente = function(){ setTimeout(function(){
+        if (!S.llamada || llamada !== LL.t0 || LL.hablando || LL.contenido || (LL.porDecir || []).length || !(S.pensando || OIDO.enviando)) return;
+        dijoMomento = true; LL.tMomentoDicho = Date.now();
+        cola = cola.then(function(){ return (S.llamada && llamada === LL.t0 && (S.pensando || OIDO.enviando) && !LL.contenido) ? hablar('Un momento, por favor.') : null; });
+      }, 2000); };
+    }
     oirRapido(oidoWav(partes, sr)).then(function(j){
       OIDO.enviando = false; if (!S.llamada || llamada !== LL.t0) return;
       var t = String((j && j.texto) || '').trim();
@@ -970,10 +980,13 @@ var RevisorEstilo = (function () {
       var limpio = false;
       var frase4 = function(txt){ var w = MotorLugares.norm(txt).split(' '), d = ' ' + (LL.diciendoTodo || []).join(' ') + ' '; for (var i = 0; i + 4 <= w.length; i++) if (d.indexOf(' ' + w.slice(i, i + 4).join(' ') + ' ') >= 0) return true; return false; };
       if (t && (fueEncima || (Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
-        var dicho = ' ' + (LL.diciendoTodo || []).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean);
-        var nuevas = todas.filter(function(x){ return (x.length > 2 || CORTAS[x]) && dicho.indexOf(' ' + x + ' ') < 0; });
-        if (nuevas.length && nuevas.length / todas.length < 0.6) { t = nuevas.join(' '); limpio = true; }
-        else if (!nuevas.length) t = '';
+        // se quitan solo las frases del robot que se colaron (3 o más palabras seguidas que él dijo); las palabras del cliente quedan completas
+        var dicho = ' ' + (LL.diciendoTodo || []).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean), quitar = [];
+        for (var i = 0; i < todas.length; i++) {
+          var j = i; while (j < todas.length && dicho.indexOf(' ' + todas.slice(i, j + 1).join(' ') + ' ') >= 0) j++;
+          if (j - i >= 3) { for (var k = i; k < j; k++) quitar[k] = true; i = j - 1; }
+        }
+        if (quitar.length) { var resto = todas.filter(function(x, k){ return !quitar[k]; }); t = resto.join(' '); limpio = !!t; }
       }
       if (t && (limpio || !((fueEncima || Date.now() < (LL.ecoHasta || 0)) && esEco(t)))) {
         diag(t); parcial(''); LL.tOido = Date.now();
@@ -981,7 +994,7 @@ var RevisorEstilo = (function () {
           LL.extra = (LL.extra ? LL.extra + ' ' : '') + t; estado('Pensando…');
           if (LL.grande && !LL.avisoGrande) { LL.avisoGrande = true; cola = cola.then(function(){ return S.llamada && S.pensando ? hablar('Te escuché, apenas termine de armar tu pedido lo reviso.') : null; }); }
         }
-        else { if (LL.hablando && LL.contenido) interrumpir(); enviar(t); }   // el "Un momento" no se corta a la mitad   // si ya estaba leyendo otra respuesta, se calla primero
+        else { if (LL.hablando && LL.contenido) interrumpir(); enviar(t); if (LL.momentoPendiente) { LL.momentoPendiente(); LL.momentoPendiente = null; } }   // el "Un momento" no se corta a la mitad   // si ya estaba leyendo otra respuesta, se calla primero
       }
       else if (fueEncima) { retomar(); }   // fue ruido o su propia voz: sigue donde se quedó
       else if (dijoMomento) { cola = cola.then(function(){ return S.llamada ? hablar('¿Me repites, por favor?') : null; }); }   // ya dijo "Un momento": no quedarse callado
@@ -1006,7 +1019,8 @@ var RevisorEstilo = (function () {
   }
   function notaLlamada(){
     if (!S.llamada) return '';
-    var n = '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
+    var n = '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
+      '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
     return n;
   }
