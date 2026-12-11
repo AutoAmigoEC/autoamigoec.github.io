@@ -332,6 +332,7 @@
     if (S.pendiente && ultimo && ultimo.de === 'cliente' && !ultimo.ubi && esSi(ultimo.texto)) {
       if (S.pendiente.aproxPregunta) S.pendiente.aproxOk = true;   // aceptó enviarla al sector con lo demás como referencia
       try {
+        if (S.llamada) { LL.rellenoDicho = false; rellenoYa(); }   // dueño 11-dic-2026: dijo "sí" y se quedó callado
         var envio = HERRAMIENTAS.filter(function(h){ return h.name === 'crear_carrera'; })[0].execute({});
         S.pensando = true; pintarChat();
         Promise.resolve(envio).then(function(){ S.pensando = false; S.msgs.push({ de: 'robot', texto: mensajeCreada(), t: Date.now() }); pintarChat(); },
@@ -1774,9 +1775,26 @@ var MotorLugares = (function () {
   function servidor(ruta, cuerpo){
     return fetch(SRV + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) }).then(function(r){ return r.json(); });
   }
+  // Dueño 11-dic-2026: "Puerto Azul… le dije que sí y después me dijo que no encuentra la dirección". La recogida se busca en el mapa
+  // apenas se arma el resumen: si no aparece, el robot pregunta el sector ANTES del resumen; si aparece, al decir "sí" ya está lista (sin espera).
+  var resMapa = RESr.execute;
+  RESr.execute = function(i){
+    var r = resMapa(i), p = S.pendiente;
+    if (!p || p.gps || !p.recogida) return r;
+    var origen = p.recogida, pr = punto(origen).then(function(x){ return x; }, function(){ return null; });
+    p.ptOrigen = origen; p.ptPromesa = pr;
+    var tope = new Promise(function(ok){ setTimeout(function(){ ok('tarde'); }, 8000); });
+    return Promise.race([pr, tope]).then(function(x){
+      if (x === null && S.pendiente === p) {
+        S.pendiente = null; S.turno.resumen = false;
+        throw new Error('No encuentro "' + origen + '" en el mapa. NO muestres el resumen todavía: pregúntale al cliente el sector, urbanización o una calle principal de la recogida (y si está en una garita, portón o entrada, eso va como referencia).');
+      }
+      return r;
+    });
+  };
   function crearEnServidor(c, p){
     var ex = p.extras || {}, ubi = c.gps;
-    return Promise.all([ubi ? Promise.resolve({ lat: ubi.lat, lng: ubi.lng }) : punto(c.origen), c.destino ? punto(c.destino) : Promise.resolve(null)]).then(function(pt){
+    return Promise.all([ubi ? Promise.resolve({ lat: ubi.lat, lng: ubi.lng }) : (p.ptPromesa && p.ptOrigen === c.origen ? p.ptPromesa.then(function(x){ return x || punto(c.origen); }) : punto(c.origen)), c.destino ? punto(c.destino) : Promise.resolve(null)]).then(function(pt){
       var o = pt[0], d = pt[1];
       if (!o || typeof o.lat !== 'number') throw new Error('no se pudo ubicar la recogida en el mapa');
       var resto = '';
