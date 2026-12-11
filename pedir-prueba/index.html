@@ -952,12 +952,11 @@ var RevisorEstilo = (function () {
   }
   function oidoAbrir(){
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }).then(function(st){
-      if (!S.llamada || !OIDO.ctx) { st.getTracks().forEach(function(x){ x.stop(); }); throw new Error('sin audio'); }   // colgó mientras se pedía el micrófono: se apaga (dueño 11-dic-2026)
-      try { if (OIDO.stream) OIDO.stream.getTracks().forEach(function(x){ x.stop(); }); } catch (e) { }   // nunca dos micrófonos abiertos
+      if (!OIDO.ctx) throw new Error('sin audio');
       OIDO.stream = st; OIDO.src = OIDO.ctx.createMediaStreamSource(st); OIDO.nodo = OIDO.ctx.createScriptProcessor(4096, 1, 1);
       OIDO.nodo.onaudioprocess = oidoMuestra; OIDO.src.connect(OIDO.nodo); OIDO.nodo.connect(OIDO.ctx.destination);
       try { OIDO.ctx.resume(); } catch (e) { }   // en iPhone puede quedar dormido después de pedir el micrófono
-      OIDO.muestras = 0; OIDO.sonido = 0; clearTimeout(OIDO.tVigila); if (OIDO.tVigila0 !== LL.t0) { OIDO.tVigila0 = LL.t0; OIDO.reintentado = false; }   // una vez por llamada
+      OIDO.muestras = 0; OIDO.sonido = 0; clearTimeout(OIDO.tVigila);
       OIDO.tVigila = setTimeout(function(){   // si en 2 s el motor de audio no procesó nada (quedó dormido), se reinicia el micrófono una vez
         if (!S.llamada || !OIDO.on || OIDO.muestras > 0 || OIDO.reintentado) return;   // el motor de audio no está procesando nada (dormido)
         OIDO.reintentado = true; oidoCerrar(); oidoContexto(); oidoAbrir().catch(function(){ });
