@@ -318,7 +318,7 @@
   }
   function esSi(t){
     t = quitarTildes(String(t).toLowerCase()).replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
-    t = t.replace(/^(see you|see|si you)\b/, 'si');   // el oído a veces escribe el "¡Sí!" en inglés (dueño 11-dic-2026)
+    t = t.replace(/^(see you|see|si you)\b/, 'si').replace(/^(c|ce|sea)$/, 'si');   // el oído a veces escribe el "sí" como "C."   // el oído a veces escribe el "¡Sí!" en inglés (dueño 11-dic-2026)
     if (!t || /\b(no|pero|cambia|cambiar|corrige|otra|otro|espera|mejor|cancela|cancelar|cuanto|donde)\b/.test(t)) return false;
     var n = t.split(' ').length, si = /^(si|sip|simon|ok|okey|okay|dale|de una|correcto|listo|confirmo|confirmado|perfecto|ya|claro|enviala|envialo|enviamela|enviemela|mandala|si por favor|si porfa|esta bien|todo bien|asi es)( .*)?$/.test(t);
     if (si && n <= 4) return true;
@@ -387,7 +387,7 @@
       else if (S.turno.resumen && S.pendiente && !S.recienCreada) {
         var clave = MotorLugares.norm(S.pendiente.recogida + '|' + (S.pendiente.destino || '')), corto = '';
         if (S.llamada && LL.resumenClave === clave) {   // dueño 10-dic-2026: "¿y si llevo dos perros?" no debe releer todo el resumen
-          corto = final.split('\n').filter(function(l){ return l.trim() && !/📋|\*(Recogida|Referencia|Destino|Confirma)/.test(l) && !/Responde \*?S[ií]\*? para confirmar/.test(l); }).join(' ').trim();
+          corto = final.split('\n').filter(function(l){ return l.trim() && !/📋|\*(Recogida|Referencia|Destino|Confirma)/.test(l) && !/Responde \*?S[ií]\*? para confirmar|dime qué corregimos/i.test(l); }).join(' ').trim();
           if (corto.length < 15 || /:\s*$|resumen/i.test(corto)) corto = '';
           else if (!/\?\s*$/.test(corto)) corto += ' ¿Te la envío?';
         }
@@ -978,6 +978,7 @@ var RevisorEstilo = (function () {
         if (!S.llamada || !OIDO.on || OIDO.muestras > 0 || OIDO.reintentado) return;   // el motor de audio no está procesando nada (dormido)
         OIDO.reintentado = true; oidoCerrar(); oidoContexto(); oidoAbrir().catch(function(){ });
       }, 2000);
+      OIDO.piso = 0.0015; OIDO.eco = 0;   // dueño 11-dic-2026: "se hace más bobo desde la segunda llamada": el nivel de ruido aprendido pasaba de una llamada a otra
       OIDO.on = true; window.AA_OIDO_ON = true; OIDO.armado = false; OIDO.grabando = false; OIDO.enviando = false; OIDO.vozMs = 0; OIDO.ecoFrase = null; LL.hablando = false; LL.tVozIni = 0;   // todo limpio en cada llamada OIDO.piso = 0.0015; OIDO.eco = 0;   // arranca bajo: el saludo se puede interrumpir (dueño 10-dic-2026)
     });
   }
@@ -1010,7 +1011,7 @@ var RevisorEstilo = (function () {
     if (!OIDO.grabando) {
       OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
       if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? (casiTermina() ? 200 : 600) : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.grabEnEco = LL.hablando || Date.now() < (LL.tFinVoz || 0) + 1200;   /* dueño 11-dic-2026: solo puede ser eco si empezó mientras el robot hablaba o justo al terminar; si el cliente responde después ("sin referencia"), es él */ OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
-      else { OIDO.vozMs = 0; if (!LL.hablando) OIDO.piso = Math.max(0.001, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
+      else { OIDO.vozMs = 0; if (!LL.hablando && Date.now() - (LL.tFinVoz || 0) > 1500) OIDO.piso = Math.max(0.001, Math.min(0.01, OIDO.piso * 0.95 + rms * 0.05)); }   // tope más bajo y sin aprender la cola de la voz del robot (si no, había que gritar)
       return;
     }
     OIDO.partes.push(copia); OIDO.totMs += ms;
@@ -1092,7 +1093,7 @@ var RevisorEstilo = (function () {
       if (t && (fueEncima || (enEco && Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
         // se quitan solo las frases del robot que se colaron (3 o más palabras seguidas que él dijo); las palabras del cliente quedan completas
         // solo lo que el robot dijo en ESTE momento (no toda la llamada: el cliente puede repetir direcciones que el robot ya dijo; dueño 10-dic-2026)
-        var dicho = ' ' + (LL.diciendoTodo || []).slice(fueEncima ? -2 : -1).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean), quitar = [];
+        var dicho = ' ' + (LL.diciendoTodo || []).slice(fueEncima ? -4 : -1).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean), quitar = [];
         for (var i = 0; i < todas.length; i++) {
           if (!fueEncima && i > 0) break;   // si no le habló encima, solo se quita un eco que se coló al principio
           var j = i; while (j < todas.length && dicho.indexOf(' ' + todas.slice(i, j + 1).join(' ') + ' ') >= 0) j++;
@@ -1250,6 +1251,7 @@ var RevisorEstilo = (function () {
     if (!S.llamada) return '';
     var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
       '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
+      '\nDATOS: EN LA LLAMADA, CARRERAS ACTIVAS (dueño 11-dic-2026): dilo breve y SIN número ni código de carrera: solo de dónde a dónde (el sector, sin etapa ni manzana) y que está activa. Ej.: "Tienes una carrera activa de Isla Mocolí hacia Terranostra." Si hay varias: "Tienes dos carreras activas: la primera de … hacia …, y la segunda de … hacia …." Luego una pregunta corta.' +
       '\nDATOS: EN LA LLAMADA: NO digas el precio ni los kilómetros si el cliente no los pregunta (dueño 11-dic-2026). Si da recogida y destino, en la MISMA respuesta pide lo que falta (por ejemplo la referencia) o muestra el resumen con mostrar_resumen. Si dice "sí, envíala" y falta la referencia, pídela; si no falta nada, muestra el resumen.' +
       '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
