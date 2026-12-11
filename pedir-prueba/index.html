@@ -920,7 +920,11 @@ var RevisorEstilo = (function () {
     if (!activo) { OIDO.previo = []; OIDO.vozMs = 0; if (OIDO.grabando) { OIDO.grabando = false; OIDO.partes = []; } return; }
     var aprendiendo = encima && Date.now() - (LL.tVozIni || 0) < 600;   // primeros 0,6 s de cada frase: solo aprende cómo suena el robot en el micrófono
     var umbral = encima ? Math.max(0.004, OIDO.piso * 3, (OIDO.eco || 0) * 1.6) : Math.max(0.0025, OIDO.piso * 2.5), copia = new Float32Array(d);
-    if (encima && (aprendiendo || rms <= umbral)) OIDO.eco = Math.max(OIDO.eco || 0, rms) * 0.15 + (OIDO.eco || 0) * 0.85;   // nivel de la propia voz del robot (no cuenta la voz del cliente)
+    // Nivel de la propia voz del robot en el micrófono (dueño 10-dic-2026: antes solo podía subir y después del saludo ya no se dejaba interrumpir).
+    // En cada frase nueva se ajusta de cero, aprende en sus primeros 0,6 s y después sube o baja con la voz del robot (sin contar la del cliente).
+    if (encima && OIDO.ecoFrase !== LL.tVozIni) { OIDO.ecoFrase = LL.tVozIni; OIDO.eco = (OIDO.eco || 0) * 0.3; }
+    if (encima && aprendiendo) OIDO.eco = Math.max((OIDO.eco || 0) * 0.9, rms);
+    else if (encima && rms <= umbral) OIDO.eco = (OIDO.eco || 0) * 0.93 + rms * 0.07;
     OIDO.nivel = rms; OIDO.umbral = umbral;
     if (aprendiendo) { OIDO.vozMs = 0; OIDO.previo = []; return; }
     if (!OIDO.grabando) {
