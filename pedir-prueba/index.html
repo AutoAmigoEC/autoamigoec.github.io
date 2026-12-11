@@ -356,6 +356,7 @@
     var ya = yaDados();
     var nota = notaLlamada(); LL.noDichoUsado = LL.noDicho || ''; LL.noDicho = '';
     var prompt = instrucciones() + nota + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
+      '\nRECOGIDA (dueño 11-dic-2026): en mostrar_resumen la recogida SIEMPRE lleva el sector, urbanización o lugar que el cliente ya dijo (aunque después se corrija o lo enrede). Lo de "afuera", "en la garita", "en el portón", "en la entrada" o detalles parecidos va en la referencia, nunca solo en la recogida. Ej.: dijo "Puerto Azul… no… estoy afuera en la garita" → recogida "Puerto Azul", referencia "afuera, en la garita".' +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
     LL.adelantado = ''; LL.tPrimera = 0;
     var nivel = nivelIA(); if (S.llamada) { LL.grande = nivel !== 'quick'; LL.avisoGrande = false; rellenar(0); }
@@ -1796,7 +1797,21 @@ var MotorLugares = (function () {
     p.ptOrigen = origen; p.ptPromesa = pr;
     var tope = new Promise(function(ok){ setTimeout(function(){ ok('tarde'); }, 8000); });
     return Promise.race([pr, tope]).then(function(x){
-      if (x === null && S.pendiente === p) {
+      if ((x === null || (x && x.aprox)) && S.pendiente === p) {   // no la encontró, o solo encontró un pedazo (ej. "Afuera" → un lugar llamado "Bambe Afuera")
+        // Dueño 11-dic-2026: "si ubicó el sector principal, que la envíe y en la referencia ponga lo demás". Si el cliente ya dijo
+        // un sector que sí está en el mapa (ej. "Puerto Azul" y después "afuera, en la garita"), la recogida es ese sector y lo otro va de referencia.
+        var dest = p.destino ? ubicar(p.destino) : -1, cli = S.msgs.filter(function(m){ return m.de === 'cliente' && !m.ubi; }).slice(-8).reverse();
+        for (var k = 0; k < cli.length; k++) {
+          var j = ubicar(cli[k].texto);
+          if (j >= 0 && x && x.idx === j) return r;   // ya es ese mismo sector (ej. Isla Mocolí con una etapa que no está): sigue la pregunta aprobada
+          if (j >= 0 && j !== dest) {
+            var sector = DIST.g[j][0];
+            p.referencia = [origen, p.referencia].filter(function(z){ return z && quitarTildes(z).indexOf(quitarTildes(sector)) < 0; }).filter(function(z, n, a){ return a.indexOf(z) === n; }).join(' · ');
+            p.recogida = sector; p.ptOrigen = sector; p.ptPromesa = Promise.resolve({ nombre: sector, lat: DIST.g[j][1], lng: DIST.g[j][2], idx: j });
+            return r;
+          }
+        }
+        if (x) return r;   // solo un pedazo y el cliente no dijo otro sector: sigue la pregunta aprobada ("¿Te envío la unidad a …?")
         S.pendiente = null; S.turno.resumen = false; S.turno.sinMapa = origen;
         throw new Error('No encuentro "' + origen + '" en el mapa. NO muestres el resumen todavía: pregúntale al cliente el sector, urbanización o una calle principal de la recogida (y si está en una garita, portón o entrada, eso va como referencia).');
       }
