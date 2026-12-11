@@ -923,7 +923,7 @@ var RevisorEstilo = (function () {
     // Nivel de la propia voz del robot en el micrófono (dueño 10-dic-2026: antes solo podía subir y después del saludo ya no se dejaba interrumpir).
     // En cada frase nueva se ajusta de cero, aprende en sus primeros 0,6 s y después sube o baja con la voz del robot (sin contar la del cliente).
     if (encima && OIDO.ecoFrase !== LL.tVozIni) { OIDO.ecoFrase = LL.tVozIni; OIDO.eco = (OIDO.eco || 0) * 0.3; }
-    if (encima && aprendiendo) OIDO.eco = Math.max((OIDO.eco || 0) * 0.9, rms);
+    if (encima && aprendiendo) OIDO.eco = Math.max(OIDO.eco || 0, rms) * 0.15 + (OIDO.eco || 0) * 0.85;   // aprende despacio (si el cliente ya está hablando, no lo toma como voz del robot)
     else if (encima && rms <= umbral) OIDO.eco = (OIDO.eco || 0) * 0.93 + rms * 0.07;
     OIDO.nivel = rms; OIDO.umbral = umbral;
     if (aprendiendo) { OIDO.vozMs = 0; OIDO.previo = []; return; }
