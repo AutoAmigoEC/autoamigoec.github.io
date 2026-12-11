@@ -1061,9 +1061,17 @@ var RevisorEstilo = (function () {
     // es sospechoso: se vuelve a pasar el mismo audio por el oído (sin la pista) y se usa lo nuevo si dice otra cosa.
     var wav = oidoWav(partes, sr);
     oirRapido(wav).then(function(j){
-      var tt = MotorLugares.norm(String((j && j.texto) || ''));
-      if (hablo >= 900 && /^(muchas |mil )?gracias( a ti| igualmente)?$|^(chao|adios|hasta luego|bye)$/.test(tt)) {
-        return oirRapido(wav, true).then(function(j2){ var t2 = String((j2 && j2.texto) || '').trim(); console.log('Oído dudoso: «' + tt + '» → «' + t2 + '»'); return t2 ? j2 : j; }, function(){ return j; });
+      var tt = MotorLugares.norm(String((j && j.texto) || '')), palabras = tt ? tt.split(' ').length : 0;
+      // Dueño 11-dic-2026: "le dije Terranostra y no me escuchó". Con la pista (que lleva sus lugares) el oído a veces se salta justo
+      // esos nombres: devuelve nada, o solo el final ("Se dirigió hacia Plaza Lagos" sin "Estoy en Terranostra"). Si habló y salió
+      // vacío, muy corto para lo que habló, o un "gracias" suelto, se vuelve a pasar el mismo audio SIN la pista y se usa el más completo.
+      var dudoso = (hablo >= 600 && !palabras) || (hablo >= 2500 && palabras < hablo / 1000) || (hablo >= 900 && /^(muchas |mil )?gracias( a ti| igualmente)?$|^(chao|adios|hasta luego|bye)$/.test(tt));
+      if (dudoso) {
+        return oirRapido(wav, true).then(function(j2){
+          var t2 = String((j2 && j2.texto) || '').trim(), n2 = t2 ? MotorLugares.norm(t2).split(' ').length : 0;
+          console.log('Oído dudoso: «' + tt + '» → sin pista: «' + t2 + '»');
+          return (n2 > palabras || (n2 && /gracias|chao|adios|hasta luego|bye/.test(tt))) ? j2 : j;
+        }, function(){ return j; });
       }
       return j;
     }).then(function(j){
