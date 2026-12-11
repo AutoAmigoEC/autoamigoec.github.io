@@ -1012,7 +1012,7 @@ var RevisorEstilo = (function () {
         }
         if (quitar.length) { var resto = todas.filter(function(x, k){ return !quitar[k]; }); t = resto.join(' '); limpio = !!t; }
       }
-      if (t && (limpio || !((fueEncima || Date.now() < (LL.ecoHasta || 0)) && esEco(t)))) {
+      if (t && (limpio || fueEncima || !(Date.now() < (LL.ecoHasta || 0) && esEco(t)))) {   // encima: lo que quedó tras quitar las frases del robot es del cliente
         diag(t); parcial(''); LL.tOido = Date.now();
         if (S.pensando) {   // lo dijo mientras pensaba: se suma
           LL.extra = (LL.extra ? LL.extra + ' ' : '') + t; estado('Pensando…');
@@ -1075,7 +1075,7 @@ var RevisorEstilo = (function () {
     if (S.pendiente || S.pendienteLote || (S.listaLote && S.listaLote.length)) return false;
     var u = texto !== undefined ? texto : ((S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0] || {}).texto || ''), t = MotorLugares.norm(u), w = t.split(' ').filter(Boolean);
     if (!w.length || w.length > 6 || /\d/.test(t)) return false;
-    if (/\b(urdesa|alborada|sauces|samanes|kennedy|ceibos|mall|terminal|aeropuerto|centro|norte|sur|via|calle|avenida|manzana|villa|solar|etapa|cdla|ciudadela|referencia|desde|hasta|voy|estoy|recoge|carrera|unidad|taxi|cancela|cuanto|precio|cuesta|mascota|perro|gato)\b/.test(t)) return false;
+    if (/\b(urdesa|alborada|sauces|samanes|kennedy|ceibos|mall|terminal|aeropuerto|centro|norte|sur|via|calle|avenida|manzana|villa|solar|etapa|cdla|ciudadela|referencia|desde|hasta|voy|estoy|recoge|carrera|unidad|taxi|cancel\w*|anul\w*|activ\w*|envi\w*|ped\w*|pid\w*|cuanto|precio|cuesta|mascota|perr\w*|gat\w*)\b/.test(t)) return false;
     return true;
   }
   function notaLlamada(){
@@ -1228,7 +1228,15 @@ var RevisorEstilo = (function () {
       return fetch(SRV + '/bot/pensar', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ modelo: modelo, system: sistema, messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900, stream: opts.adelanto ? true : undefined, rapido: opts.rapido ? true : undefined }) })
         .then(function(r){ return /event-stream/.test(r.headers.get('content-type') || '') ? leerEnVivo(r, opts.adelanto) : r.json(); }).then(function(j){
-          if (!j || !j.content) { var motivo = JSON.stringify(j && (j.error || j)).slice(0, 300); try { localStorage.setItem('aa_ultimo_error', new Date().toISOString() + ' ' + motivo); } catch (e) { } throw { code: 'error', message: motivo }; }
+          if (!j || !j.content) {
+            var motivo = JSON.stringify(j && (j.error || j)).slice(0, 300); try { localStorage.setItem('aa_ultimo_error', new Date().toISOString() + ' ' + motivo); } catch (e) { }
+            if (!opts.reintentoSeguro && msgs.length > 1) {   // dueño 10-dic-2026: a veces Claude rechaza el 2.º paso; se reintenta una vez sin el pensamiento interno
+              opts.reintentoSeguro = true; opts.rapido = true; opts.adelanto = null;
+              msgs.forEach(function(m){ if (m.role === 'assistant' && Array.isArray(m.content)) m.content = m.content.filter(function(b){ return b && b.type !== 'thinking' && b.type !== 'redacted_thinking' && !(b.type === 'text' && !String(b.text || '').trim()); }); });
+              return paso();
+            }
+            throw { code: 'error', message: motivo };
+          }
           msgs.push({ role: 'assistant', content: j.content });
           var t = j.content.filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('\n').trim();
           if (t) total += (total ? '\n\n' : '') + t;
