@@ -375,7 +375,8 @@
       S.msgs.push({ de: 'robot', texto: final, t: Date.now() });
     }).catch(function(e){
       if (e && e.code === 'not_granted') { sample = null; mostrarSinIA(); }
-      else S.msgs.push({ de: 'robot', texto: 'Disculpa, tuve un problema para responder. Intenta de nuevo en un momento.', t: Date.now() });
+      else S.msgs.push({ de: 'robot', texto: 'Disculpa, tuve un problema para responder. Intenta de nuevo en un momento.', t: Date.now(), detalle: e && e.message });
+      if (e && e.message) { var d = document.getElementById('ll-medida'); if (d) d.textContent = '⚠ ' + String(e.message).slice(0, 160); console.warn('Error del cerebro:', e.message); }   // prueba: se ve el motivo
     }).then(function(){ S.pensando = false; pintarChat(); });
   }
 
@@ -1188,7 +1189,7 @@ var RevisorEstilo = (function () {
         if (p.value) resto += dec.decode(p.value, { stream: true });
         var lineas = resto.split('\n'); resto = p.done ? '' : lineas.pop();
         lineas.forEach(function(l){ if (l.indexOf('data: ') === 0) { var e; try { e = JSON.parse(l.slice(6)); } catch (err) { return; } evento(e); } });
-        return p.done ? { content: bloques.filter(Boolean), stop_reason: fin } : leer();
+        return p.done ? { content: bloques.filter(function(b){ return b && !(b.type === 'text' && !String(b.text || '').trim()); }), stop_reason: fin } : leer();   // sin textos vacíos (dueño 10-dic-2026: Claude devolvía 400)
       });
     }
     return leer();
@@ -1216,7 +1217,7 @@ var RevisorEstilo = (function () {
       return fetch(SRV + '/bot/pensar', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ modelo: modelo, system: sistema, messages: msgs, tools: defs.length ? defs : undefined, max_tokens: 900, stream: opts.adelanto ? true : undefined, rapido: opts.rapido ? true : undefined }) })
         .then(function(r){ return /event-stream/.test(r.headers.get('content-type') || '') ? leerEnVivo(r, opts.adelanto) : r.json(); }).then(function(j){
-          if (!j || !j.content) throw { code: 'error', message: JSON.stringify(j && (j.error || j)).slice(0, 200) };
+          if (!j || !j.content) { var motivo = JSON.stringify(j && (j.error || j)).slice(0, 300); try { localStorage.setItem('aa_ultimo_error', new Date().toISOString() + ' ' + motivo); } catch (e) { } throw { code: 'error', message: motivo }; }
           msgs.push({ role: 'assistant', content: j.content });
           var t = j.content.filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('\n').trim();
           if (t) total += (total ? '\n\n' : '') + t;
