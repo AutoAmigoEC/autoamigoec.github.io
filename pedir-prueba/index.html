@@ -78,6 +78,7 @@
   .ll-i b{font-size:26px!important;font-weight:800} .ll-i span{font-size:15px!important}
   #ll-parcial,#ll-diag,#ll-hablar{display:none!important}
   #ll-colgar{width:72px;height:72px;border-radius:50%!important;padding:0!important;font-size:0!important;background:#E5252A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 9c-1.6 0-3.2.3-4.6.8v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.2A1 1 0 0 1 0 12.5c0-.3.1-.5.3-.7C3.3 9 7.4 7.3 12 7.3s8.7 1.7 11.7 4.5c.2.2.3.4.3.7 0 .3-.1.5-.3.7l-2.5 2.4c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.7-1.8-.3-.2-.6-.5-.6-.9V9.8C15.2 9.3 13.6 9 12 9Z'/%3E%3C/svg%3E") center/34px no-repeat!important}
+  #ll-ubi{margin-top:auto;margin-bottom:22px;background:#fff;color:#0A0F3C;padding:14px 22px!important;font-size:15px!important} #ll-ubi:disabled{opacity:.7}
   @keyframes latido{50%{box-shadow:0 0 0 18px rgba(255,255,255,.04)}}
   @media (prefers-reduced-motion:reduce){.ll-i::before{animation:none}}
   .ficha[hidden]{display:none!important}
@@ -113,7 +114,7 @@
     <button id="f-boton">Continuar</button>
     <small id="f-otra"><a href="#" id="f-cambiar">Usar otro número</a> · ¿Olvidaste tu clave? Comunícate con la central.</small>
   </form></div>
-  <div class="llbar" id="ll"><div class="ll-i"><b>AutoAmigo</b><span id="ll-tiempo">0:00</span><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-medida" style="display:block;font-size:12px;opacity:.75"></small><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-colgar">Colgar</button></div>
+  <div class="llbar" id="ll"><div class="ll-i"><b>AutoAmigo</b><span id="ll-tiempo">0:00</span><span id="ll-est">Conectando…</span><i id="ll-parcial"></i><small id="ll-medida" style="display:block;font-size:12px;opacity:.75"></small><small id="ll-diag" style="font-size:11px;color:#9AA3C7"></small></div><button id="ll-hablar" hidden>Hablar</button><button id="ll-ubi" type="button">📍 Compartir mi ubicación</button><button id="ll-colgar">Colgar</button></div>
   <div class="pie">
     <button class="ub" id="ub" aria-label="Compartir mi ubicación"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0A0F3C"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 10.2a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"/></svg></button>
     <textarea id="txt" rows="1" placeholder="Escribe tu mensaje…" autocomplete="off"></textarea>
@@ -984,7 +985,7 @@ var RevisorEstilo = (function () {
   // Whisper en Cloudflare a veces se demora al azar (2 s a 20 s, medido 10-dic-2026): si no responde en 2,5 s,
   // se manda el mismo audio otra vez y se usa la respuesta que llegue primero (gratis, dentro de la cuota de Cloudflare).
   function oirRapido(wav){
-    var pedir = function(){ return fetch(SRV + '/bot/oir', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav }).then(function(r){ return r.json(); }); };
+    var pedir = function(){ return fetch(SRV + '/bot/oir' + (LL.pista ? '?p=' + encodeURIComponent(LL.pista) : ''), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav }).then(function(r){ return r.json(); }); };
     return new Promise(function(ok, mal){
       var listo = false, fallos = 0, intentos = 1;
       var fin = function(j){ if (!listo) { listo = true; ok(j); } };
@@ -1024,6 +1025,7 @@ var RevisorEstilo = (function () {
         if (quitar.length) { var resto = todas.filter(function(x, k){ return !quitar[k]; }); t = resto.join(' '); limpio = !!t; }
       }
       if (t && (limpio || fueEncima || !(Date.now() < (LL.ecoHasta || 0) && esEco(t)))) {   // encima: lo que quedó tras quitar las frases del robot es del cliente
+        var tc = corregirNombres(t); if (tc !== t) { console.log('Nombre corregido: «' + t + '» → «' + tc + '»'); t = tc; }
         diag(t); parcial(''); LL.tOido = Date.now();
         if (S.pensando) {   // lo dijo mientras pensaba: se suma
           LL.extra = (LL.extra ? LL.extra + ' ' : '') + t; estado('Pensando…');
@@ -1061,6 +1063,67 @@ var RevisorEstilo = (function () {
   function aMedias(t){
     if (/\?\s*$/.test(t) || /^\s*¿/.test(t)) return false;   // una pregunta está completa
     return /\b(en|la|el|los|las|de|del|y|o|a|al|que|por|para|con|sin|mi|tu|su|un|una|es|son|estoy|estamos|voy|vamos|queda|frente|junto|cerca|entre|como|pero|porque|desde|hasta|hacia|manzana|villa|solar|etapa|bloque|piso|departamento|casa|numero|calle|avenida|referencia)$/.test(MotorLugares.norm(t));
+  }
+  // ---------- El oído entiende mejor los lugares (dueño 10-dic-2026) ----------
+  // 1) Pista: cada cliente tiene la suya, con los lugares que él pide siempre (sus carreras y lugares guardados).
+  // 2) Corrector: si el oído escribió mal un sector ("isla moco li", "terra nostra"), se corrige con nuestra lista de lugares.
+  var NOMBRES_FIJOS = ['Urdesa', 'Alborada', 'Sauces', 'Samanes', 'Kennedy', 'Garzota', 'Los Ceibos', 'Vía a la Costa', 'Samborondón', 'La Puntilla', 'Isla Mocolí', 'Ciudad Celeste',
+    'Mall del Sol', 'San Marino', 'Policentro', 'Riocentro', 'Terminal Terrestre', 'Aeropuerto', 'Malecón', 'Puerto Santa Ana', 'Mucho Lote', 'Orquídeas', 'Guayacanes', 'Pascuales',
+    'Bastión Popular', 'Fortín', 'Socio Vivienda', 'Martha de Roldós', 'Atarazana', 'Centenario', 'Puerto Seymour', 'TerraNostra', 'Miraflores', 'Bellavista', 'Vista Alta', 'Durán', 'Daule',
+    'La Jolla', 'La Joya', 'Villa Club', 'Matices', 'Belo Horizonte', 'Puerto Azul', 'Bosques de la Costa', 'Torres del Salado', 'Entre Ríos', 'Los Lagos', 'Plaza Lagos', 'Laguna Club', 'Mapasingue', 'Prosperina', 'Lomas de Urdesa', 'Kennedy Norte', 'Mall del Sur', 'Mall del Pacífico', 'Ciudad del Río', 'Batallón del Suburbio', 'Cristo del Consuelo', 'Floresta', 'Acacias', 'Esteros', 'Guasmo', 'Sopeña', 'Lomas de Sargentillo', 'Colinas de los Ceibos', 'Santa Cecilia', 'Bellavista', 'Miraflores'];
+  var SECTORES = []; fetch('sectores.json').then(function(r){ return r.ok ? r.json() : []; }).then(function(j){ SECTORES = j || []; }, function(){ });
+  function lugaresCliente(){
+    var cnt = {};
+    function sumar(t, peso){
+      t = String(t || '').split(/[,·(]|\s-\s/)[0].replace(/\b(mz|manzana|villa|solar|etapa|bloque|piso|casa|frente|junto|cerca)\b[\s\S]*$/i, '').trim();
+      var k = MotorLugares.norm(t); if (k.length < 4 || k.length > 40 || /\d/.test(k)) return;
+      if (!cnt[k]) cnt[k] = { n: t, c: 0 }; cnt[k].c += peso;
+    }
+    (S.panel || []).forEach(function(c){ sumar(c.origen, 1); sumar(c.destino, 1); });
+    (S.carreras || []).forEach(function(c){ sumar(c.origen, 1); sumar(c.destino, 1); });
+    var pf = S.perfil || {}; Object.keys(pf.lugares || {}).forEach(function(k){ sumar(pf.lugares[k], 2); });
+    return Object.keys(cnt).map(function(k){ return cnt[k]; }).sort(function(a, b){ return b.c - a.c; }).slice(0, 12).map(function(x){ return x.n; });
+  }
+  function distancia(a, b){
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    var d = []; for (var i = 0; i <= a.length; i++) { d[i] = [i]; } for (var j = 1; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  var COMUNES = /^(entonces|necesito|quisiera|carrera|carreras|unidad|ahorita|referencia|terminal|aeropuerto|gracias|manzana|esquina|avenida|destino|recoger|recogerme|direccion|tienda|edificio|enviala|mandala|cancelar|cancela|confirmo|perfecto|cuanto|cuesta|centro|diagonal|enfrente|despues|todavia|tambien|llevar|llevo|maletas|mascota|mascotas|perros|primero|segundo|tercero|cuarto|quinto|blanca|blanco|amarilla|verde|puerta|esquinera|bastante|siempre|ustedes|personas|telefono)$/;
+  function sonido(k){ return k.replace(/h/g, '').replace(/z/g, 's').replace(/c([ei])/g, 's$1').replace(/qu/g, 'k').replace(/c/g, 'k').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/(.)\1/g, '$1'); }   // como suena (en Guayaquil 'z' y 's' suenan igual)
+  function corregirNombres(t){
+    if (!t) return t;
+    if (!LL.vocab || LL.vocabN !== SECTORES.length) {
+      var vistos = {}; LL.vocab = []; LL.vocabN = SECTORES.length;
+      lugaresCliente().concat(NOMBRES_FIJOS, SECTORES).forEach(function(n){ var k = MotorLugares.norm(n).replace(/ /g, ''); if (k.length >= 6 && !vistos[k]) { vistos[k] = 1; LL.vocab.push({ k: sonido(k), r: k, a: (MotorLugares.norm(n).match(/^(la|las|los|el) /) || [])[1] || '', n: n, w: MotorLugares.norm(n).split(' ').length }); } });
+    }
+    var orig = String(t).split(/\s+/), out = [], i = 0;
+    while (i < orig.length) {
+      var hecho = false;
+      for (var n = 3; n >= 1 && !hecho; n--) {
+        if (i + n > orig.length) continue;
+        var trozo = orig.slice(i, i + n), g = MotorLugares.norm(trozo.join(' ')), junto = sonido(g.replace(/ /g, ''));
+        if (junto.length < 6 || /\d/.test(junto)) continue;
+        if (n === 1 && (junto.length < 7 || COMUNES.test(junto))) continue;
+        var pal = g.split(' '), art = /^(la|las|los|el)$/.test(pal[0]) ? pal[0] : '';
+        if (n > 1 && (/^(a|al|de|del|en|y|o|que|me|mi|voy|por|para|con|ir|es|esta|estoy|un|una|ya)$/.test(pal[0]) || /^(a|al|de|del|en|y|o|que|la|las|los|el|me|mi|por|para|con|un|una)$/.test(pal[pal.length - 1]))) continue;
+        var mejor = null, md = 9;
+        for (var v = 0; v < LL.vocab.length; v++) {
+          var e = LL.vocab[v]; if (e.k[0] !== junto[0] || (art && e.a !== art)) continue;
+          if (e.r === g.replace(/ /g, '')) { mejor = e; md = -1; break; }   // ya está bien escrito (ej. "La Jolla" no se cambia por "La Joya")
+          var dd = e.k === junto ? 0 : distancia(junto, e.k), lim = e.k.length >= 12 ? 2 : e.k.length >= 8 ? 1 : 0;
+          if (dd <= lim && dd < md) { md = dd; mejor = e; }
+        }
+        var crudo = g.replace(/ /g, ''), igual = mejor && MotorLugares.norm(mejor.n).replace(/ /g, '') === crudo;
+        if (mejor && (!igual || (n !== mejor.w && pal.some(function(x){ return x.length <= 2; })))) {   // mal escrito ("zamanes") o partido en pedazos ("isla moco li"); "casa blanca" no se toca
+          var fin = trozo[trozo.length - 1].match(/[.,;:!?¿¡]+$/);
+          out.push(mejor.n + (fin ? fin[0] : '')); i += n; hecho = true;
+        }
+      }
+      if (!hecho) { out.push(orig[i]); i++; }
+    }
+    return out.join(' ');
   }
   function rellenoYa(){   // la primera frase de espera, sin silencio antes (dueño 10-dic-2026)
     if (!S.llamada || LL.rellenoDicho || LL.contenido || (LL.porDecir || []).length) return;
@@ -1120,7 +1183,7 @@ var RevisorEstilo = (function () {
     OIDO.reintentado = false;   // un reinicio del micrófono por llamada, si hace falta
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
     S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat
-    S.llamada = true; LL.resumenClave = ''; LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
+    S.llamada = true; LL.resumenClave = ''; LL.pista = lugaresCliente().join(', ').slice(0, 300); LL.vocab = null; var bu = $('#ll-ubi'); if (bu) { bu.disabled = false; bu.textContent = '📍 Compartir mi ubicación'; } LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
     document.body.classList.add('en-llamada');
     clearInterval(LL.reloj); LL.reloj = setInterval(function(){ var s = Math.round((Date.now() - LL.t0) / 1000), e = $('#ll-tiempo'); if (e) e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
     if (window.speechSynthesis) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { } }   // desbloquea la voz con el toque
@@ -1571,6 +1634,25 @@ var MotorLugares = (function () {
   txt.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#env').click(); } });
   txt.addEventListener('input', ajustar);
   $('#msgs').addEventListener('click', function(e){ var st = e.target.closest('.estrellas button'); if (st) { enviar('★★★★★'.slice(0, +st.dataset.n)); return; } var b = e.target.closest('.chips button'); if (b) enviar(b.textContent); });
+  $('#ll-ubi').onclick = function(){   // dueño 10-dic-2026: en la llamada también se puede mandar la ubicación con un toque
+    var b = this;
+    function avisar(f){ cola = cola.then(function(){ return S.llamada ? hablar(f) : null; }); }
+    if (!navigator.geolocation) { avisar('Tu teléfono no permite compartir la ubicación. ¿Me dices la dirección, por favor?'); return; }
+    b.disabled = true; b.textContent = 'Buscando tu ubicación…';
+    navigator.geolocation.getCurrentPosition(function(p){
+      b.disabled = false; b.textContent = '📍 Ubicación enviada';
+      var ubi = { nombre: 'Ubicación compartida', lat: Math.round(p.coords.latitude * 1e5) / 1e5, lng: Math.round(p.coords.longitude * 1e5) / 1e5 };
+      if (LL.hablando && LL.contenido) interrumpir();
+      (function intentar(n){
+        if (!S.llamada) return;
+        if (S.pensando && n < 40) { setTimeout(function(){ intentar(n + 1); }, 500); return; }
+        LL.rellenoDicho = false; rellenoYa(); enviar('', ubi);
+      })(0);
+    }, function(){
+      b.disabled = false; b.textContent = '📍 Compartir mi ubicación';
+      avisar('No pude obtener tu ubicación. Revisa que el permiso de ubicación esté activado o dime la dirección, por favor.');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  };
   $('#ub').onclick = function(){
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function(p){

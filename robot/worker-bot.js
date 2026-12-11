@@ -109,9 +109,13 @@ async function oir(req, env, ip) {
   if (u.length < 3000) return { ok: true, texto: '' };          // casi nada de audio
   if (u.length > 1500000) return { ok: false, error: 'largo' }; // más de unos 45 segundos
   let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-  const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: btoa(s), language: 'es', initial_prompt: PISTA_OIDO, condition_on_previous_text: false });
+  // Pista propia de cada cliente: los lugares que él pide siempre (la página los manda en ?p=). Van al final porque Whisper usa
+  // sobre todo lo último de la pista; la lista general se acorta para que todo quepa (dueño 10-dic-2026).
+  let propia = ''; try { propia = String(new URL(req.url).searchParams.get('p') || '').replace(/[^\p{L}\p{N} ,.'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 300); } catch (e) { }
+  const pista = propia ? PISTA_OIDO.slice(0, 560 - propia.length).replace(/,[^,]*$/, '.') + ' Este cliente suele pedir: ' + propia + '.' : PISTA_OIDO;
+  const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: btoa(s), language: 'es', initial_prompt: pista, condition_on_previous_text: false });
   let t = String((r && r.text) || '').trim();
-  if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t) || t.indexOf('AutoAmigo, cooperativa') >= 0) t = '';   // frases que Whisper inventa con ruido
+  if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|^[\s.,!¡?¿]*$/i.test(t) || t.indexOf('AutoAmigo, cooperativa') >= 0 || t.indexOf('cliente suele pedir') >= 0) t = '';   // frases que Whisper inventa con ruido
   return { ok: true, texto: t };
 }
 
