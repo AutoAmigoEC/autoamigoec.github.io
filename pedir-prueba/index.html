@@ -297,6 +297,8 @@
 
   function corto(n){ return String(n || '').split(',').slice(0, 2).join(',').trim(); }
   function textoCotizacion(o, d, km, valor){
+    (S.turno.cots = S.turno.cots || []).push({ o: corto(o), d: corto(d), valor: valor });
+    if (S.llamada) return 'De ' + corto(o) + ' a ' + corto(d) + ' el valor estimado es de *' + valor + '*. El valor final lo marca el taxímetro.';   // dueño 11-dic-2026: en la llamada, corto y sin kilómetros
     return 'El recorrido desde ' + corto(o) + ' hasta ' + corto(d) + ' es de aproximadamente *' + (Math.round(km * 10) / 10) + ' km* y el valor estimado es de *' + valor + '*.\nEl valor final lo marca el taxímetro, ya que se suma el tiempo de espera o de tráfico.';
   }
   function textoResumen(p){
@@ -396,6 +398,12 @@
         } else
         final = corto || ((S.turno.cot && pidePrecio() ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente));
         if (S.llamada) LL.resumenClave = clave;
+      }
+      else if (S.llamada && (S.turno.cots || []).length >= 2 && pidePrecio()) {   // dueño 11-dic-2026: "la carrera uno tal precio, la dos tal precio", sin repetir
+        var ord = ['La primera', 'la segunda', 'la tercera', 'la cuarta', 'la quinta'], vistos = {};
+        var lista = S.turno.cots.filter(function(c){ var k = c.o + '|' + c.d; if (vistos[k]) return false; vistos[k] = 1; return true; });
+        var preg = (final.match(/[^.!?\n]*\?\s*$/) || [''])[0].trim();
+        final = lista.map(function(c, i){ return (ord[i] || ('La ' + (i + 1))) + ', de ' + c.o + ' a ' + c.d + ', unos *' + c.valor + '*'; }).join('; ') + '. El valor final lo marca el taxímetro.' + (preg && !/\$|km/i.test(preg) ? ' ' + preg : '');
       }
       else if (S.turno.cot && pidePrecio() && final.indexOf(S.turno.cot.split('\n')[0]) < 0 && !(S.llamada && S.msgs.slice(-6).some(function(m){ return m.de === 'robot' && m.texto.indexOf(S.turno.cot.split('\n')[0]) >= 0; }))) {   // en la llamada no repite un precio que ya dijo
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
@@ -915,7 +923,7 @@ var RevisorEstilo = (function () {
       if (!S.llamada) return;
       if (!despues && S.msgs.length !== nAlEncolar) return;   // dueño 11-dic-2026: llegó un mensaje nuevo mientras hablaba (ej. "Tu carrera ya fue enviada" tras "Un momento"): lo lee su propio turno; antes esto colgaba sin leerlo
       if (despues) { enviar(despues); return; }
-      if (LL.fin || /Gracias por llamar a AutoAmigo/.test((S.msgs[S.msgs.length - 1] || {}).texto || '')) return colgar('El robot terminó la llamada.');
+      if (LL.fin || /Gracias por (llamar a|confiar en) AutoAmigo/i.test((S.msgs[S.msgs.length - 1] || {}).texto || '')) return colgar('El robot terminó la llamada.');
       escuchar();
     });
   }
