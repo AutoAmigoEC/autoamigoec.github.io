@@ -1174,14 +1174,14 @@ var RevisorEstilo = (function () {
         if (i + n > orig.length) continue;
         var trozo = orig.slice(i, i + n), g = MotorLugares.norm(trozo.join(' ')), junto = sonido(g.replace(/ /g, ''));
         if (junto.length < 6 || /\d/.test(junto)) continue;
-        if (n === 1 && (junto.length < 7 || COMUNES.test(junto))) continue;
+        if (n === 1 && (junto.length < 7 || COMUNES.test(junto) || /(ria|rian|rias|ando|iendo|ado|ada|ido|ida|mente)$/.test(g))) continue;   // verbos y palabras comunes no se cambian por un lugar
         var pal = g.split(' '), art = /^(la|las|los|el)$/.test(pal[0]) ? pal[0] : '';
         if (n > 1 && (/^(a|al|de|del|en|y|o|que|me|mi|voy|por|para|con|ir|es|esta|estoy|un|una|ya)$/.test(pal[0]) || /^(a|al|de|del|en|y|o|que|la|las|los|el|me|mi|por|para|con|un|una)$/.test(pal[pal.length - 1]))) continue;
         var mejor = null, md = 9;
         for (var v = 0; v < LL.vocab.length; v++) {
           var e = LL.vocab[v]; if (e.k[0] !== junto[0] || (art && e.a !== art)) continue;
           if (e.r === g.replace(/ /g, '')) { mejor = e; md = -1; break; }   // ya está bien escrito (ej. "La Jolla" no se cambia por "La Joya")
-          var dd = e.k === junto ? 0 : distancia(junto, e.k), lim = e.k.length >= 10 ? 2 : e.k.length >= 8 ? 1 : 0;
+          var dd = e.k === junto ? 0 : distancia(junto, e.k), lim = Math.min(n === 1 ? 1 : 2, e.k.length >= 10 ? 2 : e.k.length >= 8 ? 1 : 0);   // una palabra suelta: máximo 1 letra distinta ("costaría" no es "Costabrisa", dueño 11-dic-2026)
           if (dd <= lim && dd < md) { md = dd; mejor = e; }
         }
         var crudo = g.replace(/ /g, ''), igual = mejor && MotorLugares.norm(mejor.n).replace(/ /g, '') === crudo;
