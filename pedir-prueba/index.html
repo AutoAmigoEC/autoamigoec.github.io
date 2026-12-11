@@ -208,7 +208,7 @@
       + '\nEJEMPLOS DE REFERENCIA: en esta conversación usa como ejemplos "' + S.ej[0] + '" y "' + S.ej[1] + '". Nunca uses ejemplos que no estén en esta lista aprobada: ' + REFERENCIAS.join(', ') + '.';
   }
   function conversacion(){
-    return S.msgs.slice(S.llamada ? -20 : -12).map(function(m){   // en la llamada hay muchos turnos cortos: lee más (dueño 10-dic-2026: olvidó el destino)
+    return S.msgs.slice(S.llamada ? Math.max(S.inicioLlamada || 0, S.msgs.length - 20) : -12).map(function(m){   // en la llamada, solo lo de esta llamada   // en la llamada hay muchos turnos cortos: lee más (dueño 10-dic-2026: olvidó el destino)
       var t = (m.de === 'cliente' ? 'CLIENTE: ' : m.de === 'auto' ? 'MENSAJE AUTOMÁTICO ENVIADO AL CLIENTE: ' : 'ROBOT: ') + m.texto;
       if (S.llamada && m.de !== 'cliente' && /Tu carrera ya fue enviada|quedó programada|fue cancelada|cancelé|cancelada|no se envió ninguna carrera|Llamada terminada/.test(m.texto))
         t += '\n--- (esa carrera ya terminó: lo de arriba, como mascotas, equipaje, referencia o destino, NO aplica a una carrera nueva) ---';
@@ -290,7 +290,7 @@
         if (!c) throw new Error('El cliente no tiene carreras activas.');
         if (c.estado !== 'buscando') throw new Error('Ya hay un conductor asignado; el cliente debe llamar a la central para cancelar.');
         c.estado = 'cancelada'; c.motivo = String(i.motivo || ''); pintarPanel();
-        S.corteDatos = S.msgs.length; return { cancelada: c.numero };
+        S.corteDatos = S.msgs.length; S.turno.cancelo = true; return { cancelada: c.numero };
       } }
   ];
 
@@ -316,9 +316,12 @@
       !/(estoy|en |voy|necesito|taxi|unidad|carrera|cuanto|precio)/.test(t);
   }
   function esSi(t){
-    t = quitarTildes(t).replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!t || t.split(' ').length > 4 || /\b(no|pero|cambia|corrige|otra|otro|espera)\b/.test(t)) return false;
-    return /^(si|sip|simon|ok|okey|okay|dale|de una|correcto|listo|confirmo|confirmado|perfecto|ya|claro|enviala|envialo|si por favor|si porfa|esta bien|todo bien|asi es)( .*)?$/.test(t);
+    t = quitarTildes(String(t).toLowerCase()).replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^(see you|see|si you)\b/, 'si');   // el oído a veces escribe el "¡Sí!" en inglés (dueño 11-dic-2026)
+    if (!t || /\b(no|pero|cambia|cambiar|corrige|otra|otro|espera|mejor|cancela|cancelar|cuanto|donde)\b/.test(t)) return false;
+    var n = t.split(' ').length, si = /^(si|sip|simon|ok|okey|okay|dale|de una|correcto|listo|confirmo|confirmado|perfecto|ya|claro|enviala|envialo|enviamela|enviemela|mandala|si por favor|si porfa|esta bien|todo bien|asi es)( .*)?$/.test(t);
+    if (si && n <= 4) return true;
+    return si && n <= 12 && /\b(envi\w*|mand\w*|confirm\w*|listo|dale|de una)\b/.test(t);   // ej. sí, sí, ya, listo, envíeme esa carrera
   }
   function responder(){
     var clientes = S.msgs.filter(function(m){ return m.de === 'cliente'; });
@@ -357,11 +360,11 @@
     var nota = notaLlamada(); LL.noDichoUsado = LL.noDicho || ''; LL.noDicho = '';
     var prompt = instrucciones() + nota + textoExtra() + (ya.length ? '\nEL CLIENTE YA DIO (NO lo vuelvas a pedir): ' + ya.join('; ') + '.' : '') + '\nRESPUESTAS CORTAS: si el cliente solo agradece o responde "ok", "está bien", "listo" o "perfecto" y no pide nada nuevo, NO repitas información que ya le diste: responde solo "Listo." (NUNCA "Con gusto." ni "De nada."), PERO "Listo." ÚNICAMENTE cuando su carrera YA FUE ENVIADA y no queda nada pendiente; en cualquier otro momento un "sí", "ok", "dale" o "listo" significa que quiere la unidad: si ya tienes recogida, referencia y destino usa mostrar_resumen, y si falta algo dile exactamente qué falta. El cliente NUNCA debe quedarse pensando que su carrera fue enviada si no lo fue. EXCEPCIÓN MUY IMPORTANTE: si hay un pedido a medias (todavía faltan datos para enviar la unidad) y el cliente responde "sí", "ok", "listo" o algo parecido, NUNCA contestes solo "Listo.": entiende que quiere seguir con su carrera y dile con claridad qué te falta (por ejemplo "Para enviarte la unidad me falta la etapa, manzana y solar, y una referencia."). Si ya tienes todo, muéstrale el resumen con mostrar_resumen.\n\nCONVERSACIÓN HASTA AHORA:\n' + conversacion() +
       '\nRECOGIDA (dueño 11-dic-2026): en mostrar_resumen la recogida SIEMPRE lleva el sector, urbanización o lugar que el cliente ya dijo (aunque después se corrija o lo enrede). Lo de "afuera", "en la garita", "en el portón", "en la entrada" o detalles parecidos va en la referencia, nunca solo en la recogida. Ej.: dijo "Puerto Azul… no… estoy afuera en la garita" → recogida "Puerto Azul", referencia "afuera, en la garita".' +
-      '\nCLIENTE SE CORRIGE O SE CONTRADICE (dueño 11-dic-2026): si al dar la recogida el cliente se corrige, dice "no" a mitad o mezcla lugares (ej. "Puerto Azul… no… estoy afuera en la garita"), ANTES de seguir repite en una frase lo que entendiste y pregunta si es correcto: "Entendí que te recogemos en Puerto Azul, afuera en la garita. ¿Es correcto?". Solo cuando lo confirme sigues con lo que falte. Si lo dijo claro y sin corregirse, no preguntes esto.' +
       '\n\nSi corresponde, usa las herramientas primero. Al final escribe el siguiente mensaje del robot para el cliente entre <msg> y </msg> (sin "ROBOT:"). Solo lo que esté dentro de <msg> le llega al cliente.';
     LL.adelantado = ''; LL.tPrimera = 0;
     var nivel = nivelIA(); if (S.llamada) { LL.grande = nivel !== 'quick'; LL.avisoGrande = false; rellenar(0); }
-    iaConReglas(prompt, { tools: HERRAMIENTAS, modelTier: nivel, cache: false, adelanto: S.llamada ? adelantoLlamada : null, rapido: S.llamada && nivel === 'quick' && esFacil() }).then(function(r){
+    var opcionesIA = { tools: HERRAMIENTAS, modelTier: nivel, cache: false, adelanto: S.llamada ? adelantoLlamada : null, rapido: S.llamada && nivel === 'quick' && esFacil() };
+    iaConReglas(prompt, opcionesIA).then(function alResponder(r){
       var todo = String(r.text || ''), m = todo.match(/<msg>([\s\S]*?)<\/msg>(?![\s\S]*<msg>)/);
       var final = (m ? m[1] : todo.replace(/<\/?msg>/g, '')).replace(/^ROBOT:\s*/i, '').trim();
       if (S.llamada && /^\[?NADA\]?\.?$/i.test(final)) {   // no le hablaban al robot (otra persona, la tele...): no responde y sigue donde estaba
@@ -390,11 +393,29 @@
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
         final = S.turno.cot + (resto ? '\n' + resto : '');
       }
-      // Dueño 11-dic-2026: "que solo confirme lo que sí va a ir". Un resumen solo se lee si quedó guardado (y ubicado en el mapa);
-      // si la IA escribe uno por su cuenta sin guardarlo, no se dice: se pide lo que falta.
-      if (!S.pendiente && !S.pendienteLote && /enviarte tu unidad|Confirma(r)? tu carrera|Confirmo tu carrera|Responde \*?S[ií]\*? para confirmar|¿Te la env[ií]o\?/i.test(final))
-        final = S.turno.sinMapa ? 'No encontré "' + S.turno.sinMapa + '" en el mapa. ¿Me dices el sector, la urbanización o una calle principal cercana?'
-          : 'Perdón, todavía no tengo tu pedido completo. ¿Me confirmas desde dónde te recogemos y a dónde vas, por favor?';
+      // Dueño 11-dic-2026: "que el sistema siempre haga las cosas". El robot solo dice lo que el sistema de verdad hizo:
+      // un resumen solo si quedó guardado (y ubicado), "cancelé" solo si se canceló, "fue enviada" solo si se envió.
+      // Si la IA lo dijo sin hacerlo, se le pide que lo haga (una vez, sin molestar al cliente); si aun así no, se dice la verdad.
+      var ultimoCli = (S.msgs.filter(function(m){ return m.de === 'cliente'; }).slice(-1)[0] || {}).texto || '';
+      var falta = '';
+      if (!S.pendiente && !S.pendienteLote && /enviarte tu unidad|enviarte la unidad|Confirma(r)? tu carrera|Confirmo tu carrera|Responde \*?S[ií]\*? para confirmar|¿Te la env[ií]o\?/i.test(final) && !S.turno.sinMapa)
+        falta = 'resumen';
+      else if (!S.turno.cancelo && /cancel|anul/i.test(ultimoCli) && /(^|[^a-záéíóúñ])(cancel[ée]|he cancelado|(fue|ha sido|qued[óo]) cancelada|ya est[áa] cancelada)(?![a-záéíóúñ])/i.test(final))
+        falta = 'cancelar';
+      else if (!S.recienCreada && (esSi(ultimoCli) || /env[ií]/i.test(ultimoCli)) && /(^|[^a-záéíóúñ])((fue|ha sido) enviada|ya (te )?la envi|te la envi[ée]|ya envi[ée])/i.test(final))
+        falta = 'enviar';
+      if (falta && !S.turno.reintentoAccion) {
+        S.turno.reintentoAccion = true;
+        var orden = falta === 'resumen' ? 'Confirmaste el pedido con tus palabras SIN llamar a mostrar_resumen y el sistema NO lo guardó. Llama AHORA a mostrar_resumen con los datos que el cliente ya dio (recogida con su sector, referencia, destino). No le vuelvas a pedir nada que ya dijo.'
+          : falta === 'cancelar' ? 'Dijiste que cancelaste, pero NO llamaste a la herramienta y la carrera sigue activa en el sistema. Llama AHORA a la herramienta para cancelar la carrera que el cliente pidió cancelar.'
+          : 'Dijiste que la carrera fue enviada, pero NO llamaste a crear_carrera y NO se envió. Si hay un resumen confirmado, llama AHORA a crear_carrera.';
+        return iaConReglas(prompt + '\nATENCIÓN (el sistema revisó tu respuesta anterior): ' + orden, opcionesIA).then(alResponder);
+      }
+      if (falta === 'resumen') final = 'Perdón, todavía no tengo tu pedido completo. ¿Me confirmas desde dónde te recogemos y a dónde vas, por favor?';
+      else if (falta === 'cancelar') final = 'Perdón, todavía no pude cancelar tu carrera. ¿Me confirmas cuál quieres cancelar?';
+      else if (falta === 'enviar') final = 'Perdón, tu carrera todavía no se ha enviado. ' + (S.pendiente ? '¿Te la envío ahora?' : '¿Me confirmas desde dónde te recogemos y a dónde vas?');
+      if (S.turno.sinMapa && !S.pendiente && !S.pendienteLote && /enviarte tu unidad|enviarte la unidad|Confirma(r)? tu carrera|Confirmo tu carrera|Responde \*?S[ií]/i.test(final))
+        final = 'No encontré "' + S.turno.sinMapa + '" en el mapa. ¿Me dices el sector, la urbanización o una calle principal cercana?';
       final = sinRepetir(final);
       final = RevisorEstilo.revisarEstilo(final).texto;
       final = pasoSiguiente(final);
@@ -519,7 +540,7 @@
   var CAN = HERRAMIENTAS.filter(function(h){ return h.name === 'cancelar_carrera'; })[0], canExec = CAN.execute;
   CAN.execute = function(i){
     if (!carreraActiva()) { var pr = S.carreras.filter(function(c){ return c.estado === 'programada'; })[0];
-      if (pr) { pr.estado = 'cancelada'; pr.motivo = String(i.motivo || ''); pintarPanel(); S.corteDatos = S.msgs.length; return { cancelada: pr.numero, era: 'programada' }; } }
+      if (pr) { pr.estado = 'cancelada'; pr.motivo = String(i.motivo || ''); pintarPanel(); S.corteDatos = S.msgs.length; S.turno.cancelo = true; return { cancelada: pr.numero, era: 'programada' }; } }
     return canExec(i);
   };
   HERRAMIENTAS.push(
@@ -931,11 +952,12 @@ var RevisorEstilo = (function () {
   }
   function oidoAbrir(){
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }).then(function(st){
-      if (!OIDO.ctx) throw new Error('sin audio');
+      if (!S.llamada || !OIDO.ctx) { st.getTracks().forEach(function(x){ x.stop(); }); throw new Error('sin audio'); }   // colgó mientras se pedía el micrófono: se apaga (dueño 11-dic-2026)
+      try { if (OIDO.stream) OIDO.stream.getTracks().forEach(function(x){ x.stop(); }); } catch (e) { }   // nunca dos micrófonos abiertos
       OIDO.stream = st; OIDO.src = OIDO.ctx.createMediaStreamSource(st); OIDO.nodo = OIDO.ctx.createScriptProcessor(4096, 1, 1);
       OIDO.nodo.onaudioprocess = oidoMuestra; OIDO.src.connect(OIDO.nodo); OIDO.nodo.connect(OIDO.ctx.destination);
       try { OIDO.ctx.resume(); } catch (e) { }   // en iPhone puede quedar dormido después de pedir el micrófono
-      OIDO.muestras = 0; OIDO.sonido = 0; clearTimeout(OIDO.tVigila);
+      OIDO.muestras = 0; OIDO.sonido = 0; clearTimeout(OIDO.tVigila); if (OIDO.tVigila0 !== LL.t0) { OIDO.tVigila0 = LL.t0; OIDO.reintentado = false; }   // una vez por llamada
       OIDO.tVigila = setTimeout(function(){   // si en 2 s el motor de audio no procesó nada (quedó dormido), se reinicia el micrófono una vez
         if (!S.llamada || !OIDO.on || OIDO.muestras > 0 || OIDO.reintentado) return;   // el motor de audio no está procesando nada (dormido)
         OIDO.reintentado = true; oidoCerrar(); oidoContexto(); oidoAbrir().catch(function(){ });
@@ -1185,6 +1207,7 @@ var RevisorEstilo = (function () {
     var m = txt.slice(i + 5), f = m.search(/[.!?](?=\s|<)/); if (f < 0) return;
     var frase = m.slice(0, f + 1).replace(/^ROBOT:\s*/i, '').trim();
     if (frase.length < 8 || frase.length > 160 || /\$|\bkm\b|taxímetro|\n/i.test(frase)) return;
+    if (/confirm|enviarte|cancel|anul|enviada|envi[ée]|te la env/i.test(frase)) return;   // lo que dice que el sistema hizo se dice solo al final, ya revisado (dueño 11-dic-2026)
     frase = frase.replace(/\bun taxi\b/gi, 'una unidad').replace(/\bel taxi\b/gi, 'la unidad').replace(/\b(su|tu) taxi\b/gi, 'tu unidad').replace(/\btaxis\b/gi, 'unidades').replace(/\btaxi\b/gi, 'unidad')
       .replace(/^anotad[oa][.!,:]?\s*/i, '').replace(/tengo (la|tu) recogida en/gi, 'Te recogemos en').trim();
     var rev = RevisorEstilo.revisarEstilo(frase, previoRobot()); if (rev.fallas.length) return;
@@ -1199,7 +1222,8 @@ var RevisorEstilo = (function () {
     OIDO.reintentado = false;   // un reinicio del micrófono por llamada, si hace falta
     arrancarDictado();   // el micrófono se abre con este mismo toque y queda escuchando toda la llamada
     S.pensando = false; S.turno = {}; S.ej = S.ej || escogerEjemplos();   // misma conversación: el robot recuerda lo del chat
-    S.llamada = true; LL.resumenClave = ''; LL.pista = lugaresCliente().join(', ').slice(0, 300); LL.vocab = null; var bu = $('#ll-ubi'); if (bu) { bu.disabled = false; bu.textContent = '📍 Compartir mi ubicación'; } LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
+    S.llamada = true; S.pendiente = null; S.pendienteLote = null; S.inicioLlamada = S.msgs.length; S.corteDatos = Math.max(S.corteDatos || 0, S.msgs.length);   // dueño 11-dic-2026: un pedido sin confirmar de antes no sigue en la llamada nueva
+    LL.resumenClave = ''; LL.pista = lugaresCliente().join(', ').slice(0, 300); LL.vocab = null; var bu = $('#ll-ubi'); if (bu) { bu.disabled = false; bu.textContent = '📍 Compartir mi ubicación'; } LL.hablados = S.msgs.length; LL.fin = false; LL.t0 = Date.now();
     document.body.classList.add('en-llamada');
     clearInterval(LL.reloj); LL.reloj = setInterval(function(){ var s = Math.round((Date.now() - LL.t0) / 1000), e = $('#ll-tiempo'); if (e) e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
     if (window.speechSynthesis) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { } }   // desbloquea la voz con el toque
@@ -1995,7 +2019,7 @@ var MotorLugares = (function () {
       var q = (S.panel || []).filter(function(c){ return c.numero === +i.numero; })[0];
       if (!q) throw new Error('No hay una carrera con ese número para este cliente.');
       if (q.estado !== 'pendiente') return { numero: q.numero, cancelada: false, motivo: 'ya tiene una unidad asignada o ya terminó: debe comunicarse con la central' };
-      return servidor('/bot/cancelar', Object.assign(cuentaDatos(), { id: q.id })).then(function(j){ traerHistorial(); return j && j.ok ? { numero: q.numero, cancelada: true } : { numero: q.numero, cancelada: false, motivo: 'no se pudo cancelar' }; });
+      return servidor('/bot/cancelar', Object.assign(cuentaDatos(), { id: q.id })).then(function(j){ traerHistorial(); if (j && j.ok) { S.turno.cancelo = true; S.corteDatos = S.msgs.length; } return j && j.ok ? { numero: q.numero, cancelada: true } : { numero: q.numero, cancelada: false, motivo: 'no se pudo cancelar' }; });
     }
     if (!i.numero && !a.length && delPanel.length > 1) throw new Error('El cliente tiene varias carreras buscando conductor: ' + delPanel.map(function(c){ return '#' + c.numero + ' ' + corto(c.origen) + (c.destino ? ' → ' + corto(c.destino) : ''); }).join('; ') + '. Pregúntale cuál quiere cancelar.');
     if (!i.numero && !a.length && delPanel.length === 1) return CANr.execute({ numero: delPanel[0].numero, motivo: i.motivo });
@@ -2006,7 +2030,7 @@ var MotorLugares = (function () {
     return Promise.all(obj.map(function(c){
       if (!c.id) { c.estado = 'cancelada'; return { numero: c.numero, cancelada: true }; }
       return servidor('/bot/cancelar', { id: c.id, codigo: c.codigo }).then(function(j){
-        if (j.ok) { c.estado = 'cancelada'; c.motivo = String(i.motivo || ''); return { numero: c.numero, cancelada: true }; }
+        if (j.ok) { c.estado = 'cancelada'; c.motivo = String(i.motivo || ''); S.turno.cancelo = true; S.corteDatos = S.msgs.length; return { numero: c.numero, cancelada: true }; }
         return { numero: c.numero, cancelada: false, motivo: j.error === 'ya tiene conductor' ? 'ya tiene una unidad asignada: debe comunicarse con la central' : 'no se pudo cancelar' };
       }, function(){ return { numero: c.numero, cancelada: false, motivo: 'no se pudo cancelar' }; });
     })).then(function(rs){ pintarPanel(); pintarChat(); return { resultado: rs }; });
