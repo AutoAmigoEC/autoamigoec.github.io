@@ -751,9 +751,10 @@ var RevisorEstilo = (function () {
   }
   // Lo que el robot le tiene que decir al cliente (no las frases de relleno): se lleva la cuenta de lo que falta,
   // para que si lo interrumpen no lo olvide (dueño 10-dic-2026: "que siga como una persona real").
-  function retomar(){
+  function retomar(noEntendio){
     var x = LL.noDicho; LL.noDicho = '';
     if (x) decirContenido('Como te decía, ' + x.charAt(0).toLowerCase() + x.slice(1));
+    else if (noEntendio) cola = cola.then(function(){ return S.llamada ? hablar('Perdón, no te escuché bien. ¿Me repites, por favor?') : null; });   // dueño 10-dic-2026: dijo "sí" encima y se quedó mudo
     else cola = cola.then(function(){ if (S.llamada) escuchar(); });
   }
   function decirContenido(texto, g){
@@ -996,7 +997,7 @@ var RevisorEstilo = (function () {
         }
         else { if (LL.hablando && LL.contenido) interrumpir(); enviar(t); if (LL.momentoPendiente) { LL.momentoPendiente(); LL.momentoPendiente = null; } }   // el "Un momento" no se corta a la mitad   // si ya estaba leyendo otra respuesta, se calla primero
       }
-      else if (fueEncima) { retomar(); }   // fue ruido o su propia voz: sigue donde se quedó
+      else if (fueEncima) { retomar(true); }   // fue ruido o su propia voz: sigue donde se quedó
       else if (dijoMomento) { cola = cola.then(function(){ return S.llamada ? hablar('¿Me repites, por favor?') : null; }); }   // ya dijo "Un momento": no quedarse callado
       else escuchar();
     }, function(){ OIDO.enviando = false; if (S.llamada) escuchar(); });
@@ -1028,7 +1029,8 @@ var RevisorEstilo = (function () {
   }
   function notaLlamada(){
     if (!S.llamada) return '';
-    var n = '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
+    var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, nunca preguntes en qué parte, puerta, salida o estacionamiento está: si da una referencia, úsala; si no, sigue sin ella.' +
+      '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
       '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
     return n;
