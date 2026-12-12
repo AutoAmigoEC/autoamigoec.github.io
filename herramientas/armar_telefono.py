@@ -15,7 +15,7 @@ bot = bot.replace('export default {', 'const BOT = {', 1)
 
 tel = leer('robot/telefono.js')
 
-pag = leer('pedir/index.html')
+pag = leer('pedir-prueba/index.html')   # el teléfono usa la versión de PRUEBA del robot (dueño 12-dic-2026)
 i = pag.index('<script>\n/* AutoAmigo') + len('<script>\n')
 j = pag.index('</script>', i)
 js = pag[i:j].rstrip()
@@ -60,7 +60,7 @@ ENGANCHE = r'''
   };
 '''
 
-fabrica = ('\n// ==================== EL ROBOT APROBADO (copiado de pedir/index.html por herramientas/armar_telefono.py) ====================\n'
+fabrica = ('\n// ==================== EL ROBOT APROBADO (copiado de pedir-prueba/index.html por herramientas/armar_telefono.py) ====================\n'
   'function crearRobot(G){\n'
   '  var window = G, document = G.document, localStorage = G.localStorage, sessionStorage = G.localStorage, navigator = G.navigator, location = G.location,\n'
   '      speechSynthesis = G.speechSynthesis, SpeechSynthesisUtterance = G.SpeechSynthesisUtterance, alert = G.alert, confirm = G.confirm,\n'

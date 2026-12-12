@@ -114,7 +114,7 @@ async function esperarRobot(R, ms) {
 }
 function vozDe(R, desde) {
   const S = R.S();
-  return S.msgs.slice(desde).filter(m => m.de === 'robot' || m.de === 'auto').map(m => R.paraVoz(m.texto)).join(' ').replace(/\s+/g, ' ').trim();
+  return S.msgs.slice(desde).filter(m => m.de === 'robot' || m.de === 'auto').map(m => R.paraVoz(m.texto)).join(' ').replace(/\s+/g, ' ').trim().replace(/^\p{Ll}/u, x => x.toUpperCase());
 }
 async function guardarLlamada(env, sid, estado) { await db(env, 'PUT', 'llamadasTel/' + sid, { datos: JSON.stringify(estado), t: Date.now() }); }
 async function leerLlamada(env, sid) { const x = await db(env, 'GET', 'llamadasTel/' + sid); return x && x.datos ? JSON.parse(x.datos) : null; }

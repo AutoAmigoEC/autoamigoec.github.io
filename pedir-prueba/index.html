@@ -1878,10 +1878,10 @@ var MotorLugares = (function () {
     return ' CARRERAS DE ESTE NÚMERO EN EL SISTEMA (todas: app del cliente, la central, llamadas y este chat; últimos 7 días; ESTA LISTA ES LA VERDAD y manda sobre lo anterior): ' + l.map(function(c){
       var k = c.conductor || {};
       return '#' + c.numero + ' ' + (c.origen || '') + (c.destino ? ' → ' + c.destino : '') + ', ' + (NOMBRE_EST_PANEL[c.estado] || c.estado) +
-        (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') : '') +
+        (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') + (k.vehiculo ? ', carro ' + k.vehiculo : '') : '') +
         (c.totalC ? ', total ' + dinero(c.totalC) : '') + (c.cliente ? ', a nombre de ' + c.cliente : '') +
         ', pedida por ' + (FUENTE[c.fuente] || c.fuente) + ' el ' + horaCorta(c.creada || Date.now());
-    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número.';
+    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número. Si el cliente pregunta por su conductor, dale todos sus datos: unidad, nombre, placa y carro (dueño 12-dic-2026); nunca des el número de teléfono del conductor.';
   }
   setInterval(function(){ if (!document.hidden) traerHistorial(); }, 20000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) traerHistorial(); });

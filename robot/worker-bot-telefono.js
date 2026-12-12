@@ -456,7 +456,7 @@ async function esperarRobot(R, ms) {
 }
 function vozDe(R, desde) {
   const S = R.S();
-  return S.msgs.slice(desde).filter(m => m.de === 'robot' || m.de === 'auto').map(m => R.paraVoz(m.texto)).join(' ').replace(/\s+/g, ' ').trim();
+  return S.msgs.slice(desde).filter(m => m.de === 'robot' || m.de === 'auto').map(m => R.paraVoz(m.texto)).join(' ').replace(/\s+/g, ' ').trim().replace(/^\p{Ll}/u, x => x.toUpperCase());
 }
 async function guardarLlamada(env, sid, estado) { await db(env, 'PUT', 'llamadasTel/' + sid, { datos: JSON.stringify(estado), t: Date.now() }); }
 async function leerLlamada(env, sid) { const x = await db(env, 'GET', 'llamadasTel/' + sid); return x && x.datos ? JSON.parse(x.datos) : null; }
@@ -541,7 +541,7 @@ function responder(base, voz, pista) {
   return cxml(escuchar(base, voz, pista));
 }
 
-// ==================== EL ROBOT APROBADO (copiado de pedir/index.html por herramientas/armar_telefono.py) ====================
+// ==================== EL ROBOT APROBADO (copiado de pedir-prueba/index.html por herramientas/armar_telefono.py) ====================
 function crearRobot(G){
   var window = G, document = G.document, localStorage = G.localStorage, sessionStorage = G.localStorage, navigator = G.navigator, location = G.location,
       speechSynthesis = G.speechSynthesis, SpeechSynthesisUtterance = G.SpeechSynthesisUtterance, alert = G.alert, confirm = G.confirm,
@@ -2302,10 +2302,10 @@ var MotorLugares = (function () {
     return ' CARRERAS DE ESTE NÚMERO EN EL SISTEMA (todas: app del cliente, la central, llamadas y este chat; últimos 7 días; ESTA LISTA ES LA VERDAD y manda sobre lo anterior): ' + l.map(function(c){
       var k = c.conductor || {};
       return '#' + c.numero + ' ' + (c.origen || '') + (c.destino ? ' → ' + c.destino : '') + ', ' + (NOMBRE_EST_PANEL[c.estado] || c.estado) +
-        (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') : '') +
+        (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') + (k.vehiculo ? ', carro ' + k.vehiculo : '') : '') +
         (c.totalC ? ', total ' + dinero(c.totalC) : '') + (c.cliente ? ', a nombre de ' + c.cliente : '') +
         ', pedida por ' + (FUENTE[c.fuente] || c.fuente) + ' el ' + horaCorta(c.creada || Date.now());
-    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número.';
+    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número. Si el cliente pregunta por su conductor, dale todos sus datos: unidad, nombre, placa y carro (dueño 12-dic-2026); nunca des el número de teléfono del conductor.';
   }
   setInterval(function(){ if (!document.hidden) traerHistorial(); }, 20000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) traerHistorial(); });
@@ -2637,6 +2637,28 @@ var MotorLugares = (function () {
     });
   }
   function seguirCarreras(){ iaLista.then(revisarCarreras); setInterval(revisarCarreras, 6000); document.addEventListener('visibilitychange', revisarCarreras); }
+
+  // ---------- Dueño 12-dic-2026: las carreras del mismo número pedidas por teléfono, la app o la central ----------
+  // aparecen solas en el chat (sin que el cliente escriba) y se siguen con los mismos avisos: asignada, llegó, en viaje, total.
+  var MAPA_FUERA = { pendiente: 'buscando', aceptada: 'aceptada', ejecucion: 'viaje' };
+  function adoptarDeFuera(){
+    var cambio = false;
+    (S.panel || []).forEach(function(p){
+      var c = S.carreras.filter(function(x){ return (x.id && x.id === p.id) || x.numero === p.numero; })[0];
+      if (!c) {
+        if (!MAPA_FUERA[p.estado]) return;
+        c = { id: p.id, numero: p.numero, estado: 'buscando', creada: p.creada, cliente: p.cliente, origen: p.origen, destino: p.destino, referencia: p.referencia, deFuera: true };
+        S.carreras.unshift(c); cambio = true;
+        auto('Tienes una carrera activa de *' + corto(p.origen) + '*' + (p.destino ? ' hacia *' + corto(p.destino) + '*' : '') + '.' +
+          (p.estado === 'pendiente' ? ' Estamos buscando la unidad más cercana a tu ubicación. Te aviso aquí apenas sea asignada.' : ''));
+      }
+      if (c.deFuera) { var antes = JSON.stringify([c.estado, c.llego]); aplicar(c, p); if (JSON.stringify([c.estado, c.llego]) !== antes) cambio = true; }
+    });
+    if (cambio) { pintarPanel(); pintarChat(); }
+  }
+  var traerHistorialSolo = traerHistorial;   // el historial ya se trae al entrar, al ingresar con la cuenta y cada 20 s
+  traerHistorial = function(){ return traerHistorialSolo().then(adoptarDeFuera); };
+  iaLista.then(function(){ setTimeout(adoptarDeFuera, 3000); });   // la primera vez (se pidió antes de este cambio)
 
   // ---------- Llamada por internet (ícono 📞): voz aprobada siempre igual, se deja interrumpir ----------
   var VOZ_FIJA = null;
