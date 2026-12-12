@@ -1017,7 +1017,7 @@ var RevisorEstilo = (function () {
     if (aprendiendo) { OIDO.vozMs = 0; OIDO.previo = []; return; }
     if (!OIDO.grabando) {
       OIDO.previo.push(copia); if (OIDO.previo.length > 4) OIDO.previo.shift();
-      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? (casiTermina() ? 200 : 600) : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.grabEnEco = LL.hablando || Date.now() < (LL.tFinVoz || 0) + 1200;   /* dueño 11-dic-2026: solo puede ser eco si empezó mientras el robot hablaba o justo al terminar; si el cliente responde después ("sin referencia"), es él */ OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
+      if (rms > umbral) { OIDO.vozMs += ms; if (OIDO.vozMs >= (encima ? (casiTermina() ? 200 : 600) : 120)) { /* encima: unas dos palabras; un "sí" suelto o un ruido corto no lo cortan (dueño 10-dic-2026) */ if (encima) { interrumpir(); OIDO.encima = true; } else OIDO.encima = false; OIDO.grabando = true; OIDO.grabEnEco = LL.hablando || Date.now() < (LL.tFinVoz || 0) + 400;   /* dueño 11-dic-2026: solo puede ser eco si empezó mientras el robot hablaba o justo al terminar; si el cliente responde después ("sin referencia"), es él */ OIDO.partes = OIDO.previo.slice(); OIDO.silMs = 0; OIDO.habMs = OIDO.vozMs; OIDO.totMs = OIDO.vozMs; estado('Te escucho…'); } }
       else { OIDO.vozMs = 0; if (!LL.hablando) OIDO.piso = Math.max(0.001, Math.min(0.03, OIDO.piso * 0.95 + rms * 0.05)); }
       return;
     }
@@ -1096,7 +1096,9 @@ var RevisorEstilo = (function () {
       if (/gracias por ver|por ver el video|suscr[ií]b|subt[ií]tulos|amara\.org|like y comparte|nos vemos en el pr[oó]ximo|cliente suele|suele pedir|llamada a autoamigo|^[\s.,!¡?¿]*$/i.test(t)) t = '';   // "El cliente suele": el oído repitió su pista (dueño 11-dic-2026)   // frases que Whisper inventa con ruido
       var limpio = false;
       var frase4 = function(txt){ var w = MotorLugares.norm(txt).split(' '), d = ' ' + (LL.diciendoTodo || []).join(' ') + ' '; for (var i = 0; i + 4 <= w.length; i++) if (d.indexOf(' ' + w.slice(i, i + 4).join(' ') + ' ') >= 0) return true; return false; };
-      if (t && (fueEncima || (enEco && Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
+      // Dueño 11-dic-2026: si el robot dio opciones ("¿el de La Aurora o el de Ciudad Celeste?") y el cliente repite una, es su respuesta, no eco.
+      var ultQ = MotorLugares.norm((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0] || {}).texto || ''), escogio = !fueEncima && / o /.test(' ' + ultQ + ' ') && MotorLugares.norm(t).length > 3 && ultQ.indexOf(MotorLugares.norm(t)) >= 0;
+      if (t && !escogio && (fueEncima || (enEco && Date.now() < (LL.ecoHasta || 0) && frase4(t)))) {   // le habló encima, o se coló una frase del robot: se quita lo que el micrófono oyó del propio robot y se queda lo del cliente (dueño 10-dic-2026: bucle "confirma tu carrera")
         // se quitan solo las frases del robot que se colaron (3 o más palabras seguidas que él dijo); las palabras del cliente quedan completas
         // solo lo que el robot dijo en ESTE momento (no toda la llamada: el cliente puede repetir direcciones que el robot ya dijo; dueño 10-dic-2026)
         var dicho = ' ' + (LL.diciendoTodo || []).slice(fueEncima ? -4 : -1).join(' ') + ' ', todas = MotorLugares.norm(t).split(' ').filter(Boolean), quitar = [];
@@ -1112,7 +1114,7 @@ var RevisorEstilo = (function () {
         if (robotOfrecio && (oyoSinRef || /^referencia$/.test(MotorLugares.norm(t)))) { t = 'Sin referencia'; limpio = true; }
       }
       if (t && /^(la )?referencia$/.test(MotorLugares.norm(t)) && /sin referencia/i.test((S.msgs.filter(function(m){ return m.de === 'robot'; }).slice(-1)[0] || {}).texto || '')) { t = 'Sin referencia'; limpio = true; }   // se perdió el "sin" (dueño 11-dic-2026)
-      if (t && (limpio || fueEncima || !(enEco && Date.now() < (LL.ecoHasta || 0) && esEco(t)))) {   // encima: lo que quedó tras quitar las frases del robot es del cliente
+      if (t && (limpio || fueEncima || escogio || !(enEco && Date.now() < (LL.ecoHasta || 0) && esEco(t)))) {   // encima: lo que quedó tras quitar las frases del robot es del cliente
         var tc = corregirNombres(t); if (tc !== t) { console.log('Nombre corregido: «' + t + '» → «' + tc + '»'); t = tc; }
         diag(t); parcial(''); LL.tOido = Date.now();
         if (S.pensando) {   // lo dijo mientras pensaba: se suma
@@ -1922,6 +1924,73 @@ var MotorLugares = (function () {
         throw new Error('No encuentro "' + origen + '" en el mapa. NO muestres el resumen todavía: pregúntale al cliente el sector, urbanización o una calle principal de la recogida (y si está en una garita, portón o entrada, eso va como referencia).');
       }
       return r;
+    });
+  };
+  // Dueño 11-dic-2026: (1) si ya tiene una carrera activa y pide otra, el sistema obliga a preguntar "¿para ti o para otra persona?"
+  // antes del resumen; (2) si el lugar de recogida tiene varios con el mismo nombre (4 "Nelson Market"), se pregunta cuál, por su zona.
+  var resActiva = RESr.execute;
+  RESr.execute = function(i){
+    var act = activas(), desde = S.llamada ? (S.inicioLlamada || 0) : Math.max(0, S.msgs.length - 12);
+    var reciente = S.msgs.slice(desde), yaPregunto = reciente.some(function(m){ return m.de === 'robot' && /para ti o para otra persona|para otra persona/i.test(m.texto); })
+      || reciente.some(function(m){ return m.de === 'cliente' && /para (mi|mí)\b|para otra persona|es para/i.test(m.texto); });
+    if (act.length && !(i && i.pasajero) && !yaPregunto && !(i && i.carreras)) {
+      var lista = act.slice(0, 3).map(function(c){ return 'de ' + corto(c.origen) + (c.destino ? ' hacia ' + corto(c.destino) : ''); });
+      throw new Error('El cliente YA tiene ' + (act.length === 1 ? 'una carrera activa ' + lista[0] : act.length + ' carreras activas') + '. NO muestres el resumen todavía: pregúntale corto, sin número ni código: "' +
+        (act.length === 1 ? 'Ya tienes una carrera activa ' + lista[0] + '.' : 'Ya tienes ' + act.length + ' carreras activas.') + ' ¿Esta nueva es para ti o para otra persona?"');
+    }
+    return resActiva(i);
+  };
+  function cercaDe(lat, lng){   // la zona conocida más cercana (para nombrar lugares sin sector)
+    var mejor = null, md = 1e9;
+    DIST.g.forEach(function(g){ var d = kmE(lat, lng, g[1], g[2]); if (d < md) { md = d; mejor = g[0]; } });
+    return mejor;
+  }
+  function variosIguales(origen){   // ¿hay varios lugares con ese nombre en sitios distintos?
+    if (ubicar(origen) >= 0) return Promise.resolve(null);
+    return buscar(origen).then(function(l){
+      l = (l || []).filter(function(x){ return x && typeof x.lat === 'number'; });
+      if (l.length < 2) return null;
+      var pedido = MotorLugares.norm(origen).split(' ');
+      var nucleo = MotorLugares.norm(l[0].nombre).split(' ').filter(function(w){ return w.length > 2 && pedido.indexOf(w) >= 0; }).join(' ');
+      if (!nucleo) return null;
+      var mismos = l.filter(function(x){ return MotorLugares.norm(x.nombre).indexOf(nucleo) >= 0; }), distintos = [];
+      mismos.forEach(function(x){ if (!distintos.some(function(y){ return kmE(x.lat, x.lng, y.lat, y.lng) < 1.5; })) distintos.push(x); });
+      if (distintos.length < 2) return null;
+      var cli = MotorLugares.norm(origen + ' ' + S.msgs.slice(S.llamada ? (S.inicioLlamada || 0) : -6).filter(function(m){ return m.de === 'cliente'; }).map(function(m){ return m.texto; }).join(' '));
+      var zonas = distintos.map(function(x){
+        var extra = MotorLugares.norm(x.nombre).replace(nucleo, '').trim();
+        // zona corta: lo que dice el nombre ("… Ciudad Celeste"), o el sector del detalle (sin avenidas ni ciudades), o "cerca de" la zona conocida más cercana
+        var sector = String(x.detalle || '').split(',').map(function(w){ return w.replace(/^Cdla\.?\s*|^Urb\.?\s*/i, '').trim(); })
+          .filter(function(w){ return w && !/^(avenida|av\.?|calle|v[ií]a|carretera|autopista|km)\b/i.test(w) && !/^(guayaquil|samborond[oó]n|daule|dur[aá]n|ecuador|guayas)$/i.test(w); })[0];
+        var z = extra ? x.nombre.split(' ').slice(nucleo.split(' ').length).join(' ') : (sector || 'cerca de ' + cercaDe(x.lat, x.lng));
+        return { x: x, zona: String(z).trim() };
+      }).filter(function(z, k, a){ return a.findIndex(function(y){ return y.zona === z.zona; }) === k; });
+      if (zonas.length < 2) return null;
+      var elegido = zonas.filter(function(z){
+        var w = MotorLugares.norm(z.zona.replace(/^cerca de /i, ''));
+        var calle = MotorLugares.norm(String(z.x.detalle || '').split(',')[0].replace(/^(avenida|av\.?|calle|v[ií]a)\s+/i, ''));   // "Nelson Market de vía Samborondón" = el de la Avenida Samborondón
+        return (w && cli.indexOf(w) >= 0) || (calle.length > 5 && cli.indexOf(calle) >= 0);
+      });
+      if (elegido.length === 1) return { uno: elegido[0].x };
+      return { varios: zonas.slice(0, 4) };
+    }, function(){ return null; });
+  }
+  var resUnico = RESr.execute;
+  RESr.execute = function(i){
+    var r = resUnico(i), p = S.pendiente;
+    if (!p || p.gps || !p.recogida) return r;
+    var origen = p.recogida;
+    return Promise.resolve(r).then(function(rr){
+      return variosIguales(origen).then(function(v){
+        if (v && v.uno && S.pendiente === p) { p.ptOrigen = p.recogida; p.ptPromesa = Promise.resolve(v.uno); }
+        if (v && v.varios && S.pendiente === p) {
+          S.pendiente = null; S.turno.resumen = false;
+          var nombre = String(origen).split(/[,(]/)[0].trim();
+          throw new Error('Hay varios "' + nombre + '" en el mapa. NO muestres el resumen todavía: pregúntale corto cuál, por su zona: "¿De cuál ' + nombre + ': ' +
+            v.varios.map(function(z){ return 'el de ' + z.zona; }).join(', ').replace(/, ([^,]*)$/, ' o $1') + '?". Cuando conteste, pon en la recogida el nombre con la zona (ej. "' + nombre + ' ' + v.varios[0].zona + '").');
+        }
+        return rr;
+      });
     });
   };
   function crearEnServidor(c, p){
