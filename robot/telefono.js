@@ -10,7 +10,7 @@ const TEL = {
   proyecto: 'd9bbda80-0ff5-4f47-8c43-54b65f9578cb',   // proyecto de SignalWire de AutoAmigo (solo se atienden llamadas de ese proyecto)
   voz: 'Polly.Lupe-Neural', idioma: 'es-US',          // voz en español latino
   oido: 'es-US',                                       // idioma del reconocimiento de voz
-  esperaMs: 3500,                                      // si el cerebro tarda más, dice "Un momento, por favor." y sigue pensando
+  esperaMs: 1200,                                      // si el cerebro tarda más, dice "Un momento, por favor." y sigue pensando (dueño 12-dic: menos silencio)
   maxSilencios: 2,
 };
 const NOMBRES_OIDO = ['Urdesa', 'Alborada', 'Sauces', 'Samanes', 'Kennedy', 'Garzota', 'Los Ceibos', 'Vía a la Costa', 'Samborondón', 'La Puntilla', 'Isla Mocolí', 'Ciudad Celeste',
@@ -184,14 +184,16 @@ async function telTurno(env, ctx, base, sid, f) {
 }
 
 async function telEspera(env, base, sid, n) {
-  const est = await leerLlamada(env, sid);
+  // Espera aquí mismo hasta ~8 s revisando cada 0,4 s (antes: pausa de 1 s y volver a preguntar), así responde apenas está lista
+  let est = await leerLlamada(env, sid);
+  for (let i = 0; i < 20 && !(est && est.listo); i++) { await new Promise(r => setTimeout(r, 400)); est = await leerLlamada(env, sid); }
   if (est && est.listo) {
     const voz = est.listo.voz; delete est.listo;
     await guardarLlamada(env, sid, est);
     return responder(base, voz, est.pista);
   }
-  if (n > 20) return cxml(decir('Disculpa, no pude terminar tu pedido. Por favor, vuelve a llamar.') + '<Hangup/>');
-  return cxml('<Pause length="1"/><Redirect method="POST">' + base + '/tel/espera?n=' + (n + 1) + '</Redirect>');
+  if (n > 3) return cxml(decir('Disculpa, no pude terminar tu pedido. Por favor, vuelve a llamar.') + '<Hangup/>');
+  return cxml('<Redirect method="POST">' + base + '/tel/espera?n=' + (n + 1) + '</Redirect>');
 }
 
 function responder(base, voz, pista) {
