@@ -400,7 +400,7 @@
         if (S.llamada) LL.resumenClave = clave;
       }
       else if (S.llamada && (S.turno.cots || []).length >= 2 && pidePrecio()) {   // dueño 11-dic-2026: "la carrera uno tal precio, la dos tal precio", sin repetir
-        var ord = ['La primera', 'la segunda', 'la tercera', 'la cuarta', 'la quinta'], vistos = {};
+        var ord = ['La carrera número uno', 'la carrera número dos', 'la carrera número tres', 'la carrera número cuatro', 'la carrera número cinco'], vistos = {};
         var lista = S.turno.cots.filter(function(c){ var k = c.o + '|' + c.d; if (vistos[k]) return false; vistos[k] = 1; return true; });
         var preg = (final.match(/[^.!?\n]*\?\s*$/) || [''])[0].trim();
         final = lista.map(function(c, i){ return (ord[i] || ('La ' + (i + 1))) + ', de ' + c.o + ' a ' + c.d + ', unos *' + c.valor + '*'; }).join('; ') + '. El valor final lo marca el taxímetro.' + (preg && !/\$|km/i.test(preg) ? ' ' + preg : '');
@@ -1031,7 +1031,7 @@ var RevisorEstilo = (function () {
     if (!LL.hablando) return false;
     // Dueño 11-dic-2026: el iPhone no avisa cómo avanza la voz dentro de cada pedazo. Si el último pedazo ya debió terminar
     // (por el tiempo que dura) aunque el teléfono no avise, se da por terminado y un "sí" corto cuenta.
-    if (LL.ultimoTrozo && Date.now() - (LL.trozoIni || 0) > (LL.trozoLen || 0) * 60) return true;
+    if (LL.ultimoTrozo && Date.now() - (LL.trozoIni || 0) > (LL.trozoLen || 0) * 90 + 800) return true;   // con margen: el iPhone habla más lento y antes se cortaba solo al final ("en qué etapa…" mudo, dueño 11-dic-2026)
     var tx = String(LL.textoVoz || ''), hecho = LL.charIdx || (Date.now() - (LL.tVozIni || Date.now())) / 62, falta = tx.length - hecho;
     return falta <= 0 || (falta < 30 && /[?¿]\s*$/.test(tx));
   }
@@ -1263,7 +1263,7 @@ var RevisorEstilo = (function () {
     if (!S.llamada) return '';
     var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
       '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
-      '\nDATOS: EN LA LLAMADA, CARRERAS ACTIVAS (dueño 11-dic-2026): dilo breve y SIN número ni código de carrera: solo de dónde a dónde (el sector, sin etapa ni manzana) y que está activa. Ej.: "Tienes una carrera activa de Isla Mocolí hacia Terranostra." Si hay varias: "Tienes dos carreras activas: la primera de … hacia …, y la segunda de … hacia …." Luego una pregunta corta.' +
+      '\nDATOS: EN LA LLAMADA, CARRERAS ACTIVAS (dueño 11-dic-2026): dilo breve y SIN número ni código de carrera: solo de dónde a dónde (el sector, sin etapa ni manzana) y que está activa. Ej.: "Tienes una carrera activa de Isla Mocolí hacia Terranostra." Si hay varias: "Tienes dos carreras activas: la carrera número uno, de … hacia …, y la carrera número dos, de … hacia …." (di "carrera número uno", "carrera número dos"; nunca "la primera" ni el código). Luego una pregunta corta.' +
       '\nDATOS: EN LA LLAMADA: NO digas el precio ni los kilómetros si el cliente no los pregunta (dueño 11-dic-2026). Si da recogida y destino, en la MISMA respuesta pide lo que falta (por ejemplo la referencia) o muestra el resumen con mostrar_resumen. Si dice "sí, envíala" y falta la referencia, pídela; si no falta nada, muestra el resumen.' +
       '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
