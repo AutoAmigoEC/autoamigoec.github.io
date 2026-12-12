@@ -98,7 +98,7 @@
   <div class="cab">
     <div class="av">A<span>A</span></div>
     <div><b>Auto<span>Amigo</span></b><small id="est">en línea</small></div>
-    <button id="llamar" class="tel" aria-label="Llamar a AutoAmigo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button><button id="nueva" hidden></button>
+    <button id="llamar" class="tel" style="display:none" aria-label="Llamar a AutoAmigo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg></button><button id="nueva" hidden></button>
   </div>
   <div class="msgs" id="msgs"></div>
   <div class="sim" id="sim" hidden></div>
@@ -210,7 +210,7 @@
   function conversacion(){
     return S.msgs.slice(S.llamada ? Math.max(S.inicioLlamada || 0, S.msgs.length - 20) : -12).map(function(m){   // en la llamada, solo lo de esta llamada   // en la llamada hay muchos turnos cortos: lee más (dueño 10-dic-2026: olvidó el destino)
       var t = (m.de === 'cliente' ? 'CLIENTE: ' : m.de === 'auto' ? 'MENSAJE AUTOMÁTICO ENVIADO AL CLIENTE: ' : 'ROBOT: ') + m.texto;
-      if (S.llamada && m.de !== 'cliente' && /Tu carrera ya fue enviada|quedó programada|fue cancelada|cancelé|cancelada|no se envió ninguna carrera|Llamada terminada/.test(m.texto))
+      if (m.de !== 'cliente' && /Tu carrera ya fue enviada|quedó programada|fue cancelada|cancelé|cancelada|no se envió ninguna carrera|Llamada terminada/.test(m.texto))
         t += '\n--- (esa carrera ya terminó: lo de arriba, como mascotas, equipaje, referencia o destino, NO aplica a una carrera nueva) ---';
       return t;
     }).join('\n');
@@ -399,11 +399,12 @@
         final = corto || ((S.turno.cot && pidePrecio() ? S.turno.cot + '\n\n' : '') + textoResumen(S.pendiente));
         if (S.llamada) LL.resumenClave = clave;
       }
-      else if (S.llamada && (S.turno.cots || []).length >= 2 && pidePrecio()) {   // dueño 11-dic-2026: "la carrera uno tal precio, la dos tal precio", sin repetir
+      else if ((S.turno.cots || []).length >= 2 && pidePrecio()) {   // dueño 12-dic-2026: también en el bot escrito   // dueño 11-dic-2026: "la carrera uno tal precio, la dos tal precio", sin repetir
         var ord = ['La carrera número uno', 'la carrera número dos', 'la carrera número tres', 'la carrera número cuatro', 'la carrera número cinco'], vistos = {};
         var lista = S.turno.cots.filter(function(c){ var k = c.o + '|' + c.d; if (vistos[k]) return false; vistos[k] = 1; return true; });
         var preg = (final.match(/[^.!?\n]*\?\s*$/) || [''])[0].trim();
-        final = lista.map(function(c, i){ return (ord[i] || ('La ' + (i + 1))) + ', de ' + c.o + ' a ' + c.d + ', unos *' + c.valor + '*'; }).join('; ') + '. El valor final lo marca el taxímetro.' + (preg && !/\$|km/i.test(preg) ? ' ' + preg : '');
+        final = (S.llamada ? lista.map(function(c, i){ return (ord[i] || ('La ' + (i + 1))) + ', de ' + c.o + ' a ' + c.d + ', unos *' + c.valor + '*'; }).join('; ') + '. El valor final lo marca el taxímetro.'
+          : lista.map(function(c, i){ return 'Carrera número ' + (['uno', 'dos', 'tres', 'cuatro', 'cinco'][i] || (i + 1)) + ': de ' + c.o + ' a ' + c.d + ', *' + c.valor + '*'; }).join('\n') + '\nEl valor final lo marca el taxímetro.') + (preg && !/\$|km/i.test(preg) ? ' ' + preg : '');
       }
       else if (S.turno.cot && pidePrecio() && final.indexOf(S.turno.cot.split('\n')[0]) < 0 && !(S.llamada && S.msgs.slice(-6).some(function(m){ return m.de === 'robot' && m.texto.indexOf(S.turno.cot.split('\n')[0]) >= 0; }))) {   // en la llamada no repite un precio que ya dijo
         var resto = final.split('\n').filter(function(l){ return !/km|\$\d|taxímetro/i.test(l) || (/mascota|perro|gato|coche|silla de ruedas/i.test(l) && !/km/i.test(l)); }).join('\n').trim();
@@ -1267,7 +1268,8 @@ var RevisorEstilo = (function () {
     return true;
   }
   function notaLlamada(){
-    if (!S.llamada) return '';
+    if (!S.llamada) return '\nDATOS: PRECIO (dueño 12-dic-2026): si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen).' +
+      '\nDATOS: CARRERAS ANTERIORES (dueño 12-dic-2026): nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.';
     var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
       '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
       '\nDATOS: EN LA LLAMADA, LA REFERENCIA (dueño 11-dic-2026): pídela corto, en una sola frase y con un solo ejemplo: "¿Me das una referencia, por ejemplo un portón café o una casa de dos pisos? Si no tienes, di sin referencia." No la repitas larga cada vez. Nunca uses la palabra "local" (al dueño no le gusta).' +
