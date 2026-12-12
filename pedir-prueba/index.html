@@ -2214,6 +2214,28 @@ var MotorLugares = (function () {
   }
   function seguirCarreras(){ iaLista.then(revisarCarreras); setInterval(revisarCarreras, 6000); document.addEventListener('visibilitychange', revisarCarreras); }
 
+  // ---------- Dueño 12-dic-2026: las carreras del mismo número pedidas por teléfono, la app o la central ----------
+  // aparecen solas en el chat (sin que el cliente escriba) y se siguen con los mismos avisos: asignada, llegó, en viaje, total.
+  var MAPA_FUERA = { pendiente: 'buscando', aceptada: 'aceptada', ejecucion: 'viaje' };
+  function adoptarDeFuera(){
+    var cambio = false;
+    (S.panel || []).forEach(function(p){
+      var c = S.carreras.filter(function(x){ return (x.id && x.id === p.id) || x.numero === p.numero; })[0];
+      if (!c) {
+        if (!MAPA_FUERA[p.estado]) return;
+        c = { id: p.id, numero: p.numero, estado: 'buscando', creada: p.creada, cliente: p.cliente, origen: p.origen, destino: p.destino, referencia: p.referencia, deFuera: true };
+        S.carreras.unshift(c); cambio = true;
+        auto('Tienes una carrera activa de *' + corto(p.origen) + '*' + (p.destino ? ' hacia *' + corto(p.destino) + '*' : '') + '.' +
+          (p.estado === 'pendiente' ? ' Estamos buscando la unidad más cercana a tu ubicación. Te aviso aquí apenas sea asignada.' : ''));
+      }
+      if (c.deFuera) { var antes = JSON.stringify([c.estado, c.llego]); aplicar(c, p); if (JSON.stringify([c.estado, c.llego]) !== antes) cambio = true; }
+    });
+    if (cambio) { pintarPanel(); pintarChat(); }
+  }
+  var traerHistorialSolo = traerHistorial;   // el historial ya se trae al entrar, al ingresar con la cuenta y cada 20 s
+  traerHistorial = function(){ return traerHistorialSolo().then(adoptarDeFuera); };
+  iaLista.then(function(){ setTimeout(adoptarDeFuera, 3000); });   // la primera vez (se pidió antes de este cambio)
+
   // ---------- Llamada por internet (ícono 📞): voz aprobada siempre igual, se deja interrumpir ----------
   var VOZ_FIJA = null;
   function vozFija(){

@@ -2716,6 +2716,7 @@ var MotorLugares = (function () {
   // ---------- Solo en el teléfono: sin pantalla ni voz del navegador (SignalWire habla y escucha) ----------
   hablar = function(){ return Promise.resolve(); }; rellenar = function(){ }; revisarLlamada = function(){ }; escuchar = function(){ };
   pararEscucha = function(){ }; adelantoLlamada = null; pintarChat = function(){ }; pintarPanel = function(){ };
+  if (typeof adoptarDeFuera === 'function') adoptarDeFuera = function(){ };   // en el teléfono las carreras de fuera se cargan en iniciarTel, sin mensajes
   var listoTel = iaLista.then(function(){ return traerHistorial(); }).then(function(){ }, function(){ });
   return {
     S: function(){ return S; },
