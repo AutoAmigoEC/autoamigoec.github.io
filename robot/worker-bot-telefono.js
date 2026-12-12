@@ -352,7 +352,7 @@ const TEL = {
   proyecto: 'd9bbda80-0ff5-4f47-8c43-54b65f9578cb',   // proyecto de SignalWire de AutoAmigo (solo se atienden llamadas de ese proyecto)
   voz: 'Polly.Lupe-Neural', idioma: 'es-US',          // voz en español latino
   oido: 'es-US',                                       // idioma del reconocimiento de voz
-  esperaMs: 1200,                                      // si el cerebro tarda más, dice "Un momento, por favor." y sigue pensando (dueño 12-dic: menos silencio)
+  esperaMs: 600,                                       // si el cerebro tarda más, dice "Un momento, por favor." y sigue pensando (dueño 12-dic: menos silencio)
   maxSilencios: 2,
 };
 const NOMBRES_OIDO = ['Urdesa', 'Alborada', 'Sauces', 'Samanes', 'Kennedy', 'Garzota', 'Los Ceibos', 'Vía a la Costa', 'Samborondón', 'La Puntilla', 'Isla Mocolí', 'Ciudad Celeste',
@@ -522,7 +522,7 @@ async function telTurno(env, ctx, base, sid, f) {
   const rapido = await Promise.race([trabajo, new Promise(r => setTimeout(() => r(null), TEL.esperaMs))]);
   if (rapido !== null) { delete est.listo; await guardarLlamada(env, sid, est); return responder(base, rapido, est.pista); }
   ctx.waitUntil(trabajo.catch(() => { }));
-  return cxml(decir('Un momento, por favor.') + '<Redirect method="POST">' + base + '/tel/espera?n=1</Redirect>');
+  return cxml(decir(R.relleno()) + '<Redirect method="POST">' + base + '/tel/espera?n=1</Redirect>');   // frases aprobadas 10-dic
 }
 
 async function telEspera(env, base, sid, n) {
@@ -2747,6 +2747,7 @@ var MotorLugares = (function () {
     listo: function(){ return listoTel; },
     enviar: function(t){ enviar(t); },
     paraVoz: paraVoz,
+    relleno: function(){ return alAzar(RELLENO.primera); },
     corregir: function(t){ try { return corregirNombres(t); } catch (e) { return t; } },
     pista: function(){ try { return lugaresCliente(); } catch (e) { return []; } },
     iniciarTel: function(){

@@ -33,6 +33,7 @@ ENGANCHE = r'''
     listo: function(){ return listoTel; },
     enviar: function(t){ enviar(t); },
     paraVoz: paraVoz,
+    relleno: function(){ return alAzar(RELLENO.primera); },
     corregir: function(t){ try { return corregirNombres(t); } catch (e) { return t; } },
     pista: function(){ try { return lugaresCliente(); } catch (e) { return []; } },
     iniciarTel: function(){
