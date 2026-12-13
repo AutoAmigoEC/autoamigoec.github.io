@@ -13,7 +13,7 @@ bot = leer('robot/worker-bot.js')
 assert bot.count('export default {') == 1
 bot = bot.replace('export default {', 'const BOT = {', 1)
 
-tel = leer('robot/telefono.js')
+tel = leer('robot/telefono.js') + '\n' + leer('robot/telefono2.js')   # opción 1 (/tel/) y opción 2 (/tel2/, oído y voz nuestros)
 
 pag = leer('pedir-prueba/index.html')   # el teléfono usa la versión de PRUEBA del robot (dueño 12-dic-2026)
 i = pag.index('<script>\n/* AutoAmigo') + len('<script>\n')
@@ -32,6 +32,8 @@ ENGANCHE = r'''
     listo: function(conHistorial){ return iaLista.then(function(){ return conHistorial ? traerHistorial() : null; }).then(function(){ }, function(){ }); },   // carreras: solo al inicio o si el cliente pregunta por ellas
     enviar: function(t){ enviar(t); },
     paraVoz: paraVoz,
+    aMedias: function(t){ try { return aMedias(t); } catch (e) { return false; } },
+    norm: function(t){ return MotorLugares.norm(t); },
     relleno: function(){ return alAzar(RELLENO.primera); },
     corregir: function(t){ try { return corregirNombres(t); } catch (e) { return t; } },
     pista: function(){ try { return lugaresCliente(); } catch (e) { return []; } },
@@ -70,7 +72,7 @@ fabrica = ('\n// ==================== EL ROBOT APROBADO (copiado de pedir-prueba
 
 salida = ('/* GENERADO por herramientas/armar_telefono.py — no editar a mano. Se pega completo en Cloudflare (worker autoamigo-bot). */\n'
   + bot + '\n' + tel + fabrica +
-  '\nexport default {\n  async fetch(req, env, ctx) {\n    if (/\\/tel\\//.test(new URL(req.url).pathname)) return telefono(req, env, ctx);\n    return BOT.fetch(req, env, ctx);\n  }\n};\n')
+  '\nexport default {\n  async fetch(req, env, ctx) {\n    if (/\\/tel2\\//.test(new URL(req.url).pathname)) return telefono2(req, env, ctx);\n    if (/\\/tel\\//.test(new URL(req.url).pathname)) return telefono(req, env, ctx);\n    return BOT.fetch(req, env, ctx);\n  }\n};\n')
 open(os.path.join(RAIZ, 'robot/worker-bot-telefono.js'), 'w', encoding='utf-8').write(salida)
 print('robot/worker-bot-telefono.js', len(salida.encode()) // 1024, 'KB')
 # Revisa que el archivo no tenga errores de escritura antes de pegarlo en Cloudflare
