@@ -298,6 +298,13 @@ async function historial(b, env) {
     if (c.conductor && ESTADOS_VIVOS.includes(c.estado) && c.estado !== 'pendiente') {
       const p = (await db(env, 'GET', 'conductores/' + c.conductor)) || {};
       r.conductor = { nombre: c.conductorNombre || p.nombre || '', unidad: c.unidad || p.unidad || '', placa: p.placa || '', vehiculo: p.vehiculo || p.colorCarro || '' };
+      // Dueño 12-dic-2026: por dónde viene y en cuánto tiempo (del GPS real del conductor, nunca inventado). Zona aproximada, sin su teléfono.
+      const e = (await db(env, 'GET', 'estado/' + c.conductor)) || {};
+      const meta = c.estado === 'aceptada' ? c.origen : c.destino;
+      if (typeof e.lat === 'number' && typeof e.lng === 'number') {
+        r.conductor.lat = Math.round(e.lat * 1000) / 1000; r.conductor.lng = Math.round(e.lng * 1000) / 1000;
+        if (meta && typeof meta.lat === 'number') r.conductor.minutos = Math.max(1, Math.round(distanciaKm(e.lat, e.lng, meta.lat, meta.lng) * 1.3 / 0.4));   // igual que el aviso del panel: ~24 km/h
+      }
     }
     lista.push(r);
   }

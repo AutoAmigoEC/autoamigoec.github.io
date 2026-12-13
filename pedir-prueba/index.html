@@ -1879,9 +1879,13 @@ var MotorLugares = (function () {
       var k = c.conductor || {};
       return '#' + c.numero + ' ' + (c.origen || '') + (c.destino ? ' → ' + c.destino : '') + ', ' + (NOMBRE_EST_PANEL[c.estado] || c.estado) +
         (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') + (k.vehiculo ? ', carro ' + k.vehiculo : '') : '') +
+        // Dueño 12-dic-2026: dónde va el conductor y cuánto le falta, del GPS real (zona aproximada)
+        (c.estado === 'aceptada' && c.avisos && c.avisos.llego ? ', EL CONDUCTOR YA LLEGÓ y está esperando en la recogida' :
+          (typeof k.lat === 'number' ? ', ahora va por la zona de ' + (cercaDe(k.lat, k.lng) || 'la ciudad') : '') +
+          (k.minutos ? (c.estado === 'aceptada' ? ', llega a la recogida en unos ' + k.minutos + ' min' : ', le faltan unos ' + k.minutos + ' min para llegar al destino') : '')) +
         (c.totalC ? ', total ' + dinero(c.totalC) : '') + (c.cliente ? ', a nombre de ' + c.cliente : '') +
         ', pedida por ' + (FUENTE[c.fuente] || c.fuente) + ' el ' + horaCorta(c.creada || Date.now());
-    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número. Si el cliente pregunta por su conductor, dale todos sus datos: unidad, nombre, placa y carro (dueño 12-dic-2026); nunca des el número de teléfono del conductor.';
+    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número. Si el cliente pregunta por su conductor, dale todos sus datos: unidad, nombre, placa y carro (dueño 12-dic-2026); nunca des el número de teléfono del conductor. Si pregunta por dónde viene o cuánto le falta, usa SOLO la zona y los minutos de esta lista; NUNCA inventes una zona, una calle ni un tiempo: si no están en la lista, di que en este momento no tienes la ubicación de la unidad.';
   }
   setInterval(function(){ if (!document.hidden) traerHistorial(); }, 20000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) traerHistorial(); });

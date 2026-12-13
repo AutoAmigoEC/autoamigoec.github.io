@@ -25,7 +25,7 @@ function cxml(cuerpo) { return new Response('<?xml version="1.0" encoding="UTF-8
 function decir(t) { return '<Say voice="' + TEL.voz + '" language="' + TEL.idioma + '"><prosody rate="' + TEL.velocidad + '">' + xmlEsc(t) + '</prosody></Say>'; }
 // Dueño 12-dic-2026: "Déjame revisar" solo cuando hay que revisar algo que ya existe (sus carreras, su unidad, cancelar, lo que pagó);
 // para dar datos (dirección, destino, referencia, precio, confirmar) va "Un momento, por favor" o "Dame un momento".
-const ES_REVISAR = /\b(activa|activas|mi (unidad|carrera|conductor|chofer|taxi|carro|pedido)|mis carreras|conductor|chofer|placa|qu[eé] (carro|unidad)|d[oó]nde (viene|est[aá]|va)|ya (viene|lleg)|lleg[oó]|cu[aá]nto (le )?(pagu[eé]|me cobr)|cancel|anul|revis|estado|demora|tarda)/i;
+const ES_REVISAR = /\b(activa|activas|mi (unidad|carrera|conductor|chofer|taxi|carro|pedido)|mis carreras|conductor|chofer|placa|qu[eé] (carro|unidad)|d[oó]nde (viene|ven[ií]a|est[aá]|va)|por d[oó]nde|viene|ven[ií]a|falta|cu[aá]nto (tiempo|tarda|se demora|demora)|ya (viene|lleg)|lleg[oó]|cu[aá]nto (le )?(pagu[eé]|me cobr)|cancel|anul|revis|estado|demora|tarda)/i;
 const rellenoPara = dicho => ES_REVISAR.test(dicho || '') ? 'Déjame revisar.' : (Math.random() < 0.5 ? 'Un momento, por favor.' : 'Dame un momento.');
 function escuchar(base, t, pista) {
   const hints = NOMBRES_OIDO.concat(pista || []).map(x => String(x).replace(/,/g, ' ').slice(0, 90)).join(',');

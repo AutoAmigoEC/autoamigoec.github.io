@@ -299,6 +299,13 @@ async function historial(b, env) {
     if (c.conductor && ESTADOS_VIVOS.includes(c.estado) && c.estado !== 'pendiente') {
       const p = (await db(env, 'GET', 'conductores/' + c.conductor)) || {};
       r.conductor = { nombre: c.conductorNombre || p.nombre || '', unidad: c.unidad || p.unidad || '', placa: p.placa || '', vehiculo: p.vehiculo || p.colorCarro || '' };
+      // Dueño 12-dic-2026: por dónde viene y en cuánto tiempo (del GPS real del conductor, nunca inventado). Zona aproximada, sin su teléfono.
+      const e = (await db(env, 'GET', 'estado/' + c.conductor)) || {};
+      const meta = c.estado === 'aceptada' ? c.origen : c.destino;
+      if (typeof e.lat === 'number' && typeof e.lng === 'number') {
+        r.conductor.lat = Math.round(e.lat * 1000) / 1000; r.conductor.lng = Math.round(e.lng * 1000) / 1000;
+        if (meta && typeof meta.lat === 'number') r.conductor.minutos = Math.max(1, Math.round(distanciaKm(e.lat, e.lng, meta.lat, meta.lng) * 1.3 / 0.4));   // igual que el aviso del panel: ~24 km/h
+      }
     }
     lista.push(r);
   }
@@ -367,7 +374,7 @@ function cxml(cuerpo) { return new Response('<?xml version="1.0" encoding="UTF-8
 function decir(t) { return '<Say voice="' + TEL.voz + '" language="' + TEL.idioma + '"><prosody rate="' + TEL.velocidad + '">' + xmlEsc(t) + '</prosody></Say>'; }
 // Dueño 12-dic-2026: "Déjame revisar" solo cuando hay que revisar algo que ya existe (sus carreras, su unidad, cancelar, lo que pagó);
 // para dar datos (dirección, destino, referencia, precio, confirmar) va "Un momento, por favor" o "Dame un momento".
-const ES_REVISAR = /\b(activa|activas|mi (unidad|carrera|conductor|chofer|taxi|carro|pedido)|mis carreras|conductor|chofer|placa|qu[eé] (carro|unidad)|d[oó]nde (viene|est[aá]|va)|ya (viene|lleg)|lleg[oó]|cu[aá]nto (le )?(pagu[eé]|me cobr)|cancel|anul|revis|estado|demora|tarda)/i;
+const ES_REVISAR = /\b(activa|activas|mi (unidad|carrera|conductor|chofer|taxi|carro|pedido)|mis carreras|conductor|chofer|placa|qu[eé] (carro|unidad)|d[oó]nde (viene|ven[ií]a|est[aá]|va)|por d[oó]nde|viene|ven[ií]a|falta|cu[aá]nto (tiempo|tarda|se demora|demora)|ya (viene|lleg)|lleg[oó]|cu[aá]nto (le )?(pagu[eé]|me cobr)|cancel|anul|revis|estado|demora|tarda)/i;
 const rellenoPara = dicho => ES_REVISAR.test(dicho || '') ? 'Déjame revisar.' : (Math.random() < 0.5 ? 'Un momento, por favor.' : 'Dame un momento.');
 function escuchar(base, t, pista) {
   const hints = NOMBRES_OIDO.concat(pista || []).map(x => String(x).replace(/,/g, ' ').slice(0, 90)).join(',');
@@ -2323,9 +2330,13 @@ var MotorLugares = (function () {
       var k = c.conductor || {};
       return '#' + c.numero + ' ' + (c.origen || '') + (c.destino ? ' → ' + c.destino : '') + ', ' + (NOMBRE_EST_PANEL[c.estado] || c.estado) +
         (k.unidad ? ', Unidad ' + k.unidad + (k.nombre ? ' (' + k.nombre + ')' : '') + (k.placa ? ', placa ' + k.placa : '') + (k.vehiculo ? ', carro ' + k.vehiculo : '') : '') +
+        // Dueño 12-dic-2026: dónde va el conductor y cuánto le falta, del GPS real (zona aproximada)
+        (c.estado === 'aceptada' && c.avisos && c.avisos.llego ? ', EL CONDUCTOR YA LLEGÓ y está esperando en la recogida' :
+          (typeof k.lat === 'number' ? ', ahora va por la zona de ' + (cercaDe(k.lat, k.lng) || 'la ciudad') : '') +
+          (k.minutos ? (c.estado === 'aceptada' ? ', llega a la recogida en unos ' + k.minutos + ' min' : ', le faltan unos ' + k.minutos + ' min para llegar al destino') : '')) +
         (c.totalC ? ', total ' + dinero(c.totalC) : '') + (c.cliente ? ', a nombre de ' + c.cliente : '') +
         ', pedida por ' + (FUENTE[c.fuente] || c.fuente) + ' el ' + horaCorta(c.creada || Date.now());
-    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número. Si el cliente pregunta por su conductor, dale todos sus datos: unidad, nombre, placa y carro (dueño 12-dic-2026); nunca des el número de teléfono del conductor.';
+    }).join('; ') + '. Puedes responder sobre cualquiera de ellas; las que dicen "buscando conductor" se pueden cancelar con cancelar_carrera usando su número. Si el cliente pregunta por su conductor, dale todos sus datos: unidad, nombre, placa y carro (dueño 12-dic-2026); nunca des el número de teléfono del conductor. Si pregunta por dónde viene o cuánto le falta, usa SOLO la zona y los minutos de esta lista; NUNCA inventes una zona, una calle ni un tiempo: si no están en la lista, di que en este momento no tienes la ubicación de la unidad.';
   }
   setInterval(function(){ if (!document.hidden) traerHistorial(); }, 20000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) traerHistorial(); });
