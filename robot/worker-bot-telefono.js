@@ -537,7 +537,7 @@ async function telTurno(env, ctx, base, sid, f) {
     await db(env, 'PUT', 'llamadasTel/_tiempos/' + sid + '_' + R.S().msgs.length, Object.assign(T, { historial: conHist, relleno: modo === 'lento', dicho: dicho.slice(0, 80) })).catch(() => { });
   })();
   ctx.waitUntil(trabajo.catch(() => { }));
-  const voz = await Promise.race([pensado, new Promise(r => setTimeout(() => r(null), TEL.esperaMs))]);
+  const voz = await Promise.race([pensado, new Promise(r => setTimeout(() => r(null), Math.max(0, TEL.esperaMs - (Date.now() - t0))))   // cuenta desde que llegó lo que dijo el cliente]);
   if (voz !== null) { decidir('rapido'); return responder(base, voz, est.pista); }   // ya pensó: contesta ya y guarda por detrás
   decidir('lento');
   return cxml(decir(rellenoPara(dicho)) + '<Redirect method="POST">' + base + '/tel/espera?n=1</Redirect>');
