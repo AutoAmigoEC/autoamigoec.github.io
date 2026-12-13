@@ -1564,14 +1564,14 @@ var RevisorEstilo = (function () {
   textoResumen = function(p){
     if (!S.llamada) return trLlam(p);
     // Dueño 13-dic-2026: más corto, con todos los datos para que el cliente pueda corregir
-    var ex = p.extras || {}, t = 'Confirmo tu carrera: te recogemos en ' + p.recogida;
-    if (p.referencia && p.referencia.trim().toLowerCase() !== p.recogida.trim().toLowerCase() && !/^sin referencia$/i.test(p.referencia.trim())) t += ', ' + p.referencia;
-    t += p.destino ? ', Destino: ' + p.destino + '.' : ', sin destino, con taxímetro.';   // dueño 13-dic-2026: nunca "hacia", siempre "Destino:"
+    var ex = p.extras || {}, t = 'Confirmo tu carrera. Te recogemos en ' + p.recogida + '.';   // texto del dueño 13-dic-2026
+    if (p.referencia && p.referencia.trim().toLowerCase() !== p.recogida.trim().toLowerCase() && !/^sin referencia$/i.test(p.referencia.trim())) t += ' Referencia: ' + p.referencia + '.';
+    t += p.destino ? ' Destino: ' + p.destino + '.' : ' Sin destino, con taxímetro.';   // dueño 13-dic-2026: nunca "hacia", siempre "Destino:"
     if (p.pasajero) t += ' Viaja ' + p.pasajero + '.';
     if (p.programada) t += ' Para el ' + p.programada + '.';
     if (ex.grande) t += ' Te enviamos una unidad grande.';
     if (ex.recargoC) t += ' Se suman ' + dinero(ex.recargoC) + ' al taxímetro.';
-    return t + ' ¿Te envío la unidad?';
+    return t + ' ¿Está todo bien para enviarte tu unidad?';
   };
   var mcLlam = mensajeCreada;
   mensajeCreada = function(){ var t = mcLlam(); return S.llamada ? t + '\nGracias por llamar a AutoAmigo. Que tengas una excelente ' + (new Date().getHours() < 12 ? 'mañana' : new Date().getHours() < 19 ? 'tarde' : 'noche') + '.' : t; };
