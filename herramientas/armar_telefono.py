@@ -73,3 +73,11 @@ salida = ('/* GENERADO por herramientas/armar_telefono.py — no editar a mano. 
   '\nexport default {\n  async fetch(req, env, ctx) {\n    if (/\\/tel\\//.test(new URL(req.url).pathname)) return telefono(req, env, ctx);\n    return BOT.fetch(req, env, ctx);\n  }\n};\n')
 open(os.path.join(RAIZ, 'robot/worker-bot-telefono.js'), 'w', encoding='utf-8').write(salida)
 print('robot/worker-bot-telefono.js', len(salida.encode()) // 1024, 'KB')
+# Revisa que el archivo no tenga errores de escritura antes de pegarlo en Cloudflare
+import shutil, subprocess, tempfile
+if shutil.which('node'):
+    tmp = os.path.join(tempfile.gettempdir(), 'revisar-worker-telefono.mjs')
+    open(tmp, 'w', encoding='utf-8').write(salida)
+    r = subprocess.run(['node', '--check', tmp], capture_output=True, text=True)
+    if r.returncode: raise SystemExit('ERROR DE ESCRITURA en el código armado:\n' + r.stderr[:800])
+    print('revisado con node: sin errores de escritura')
