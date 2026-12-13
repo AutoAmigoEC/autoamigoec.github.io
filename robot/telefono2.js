@@ -70,7 +70,7 @@ function paginaVoces() {
   return new Response('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Voces AutoAmigo</title>' +
     '<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color:#1d2433}h1{font-size:1.3em}.v{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px;border:1px solid #dde;border-radius:10px}.v b{width:80px;text-transform:capitalize}audio{flex:1;min-width:0}</style>' +
     '<h1>Voces para el robot telefónico</h1><p>Se oyen con la calidad del teléfono. Frase: «' + FRASE_MUESTRA + '»</p>' +
-    VOCES2.map(v => '<div class=v><b>' + v + '</b><audio controls preload=none src="muestra?voz=' + v + '"></audio></div>').join('') + '');
+    VOCES2.map(v => '<div class=v><b>' + v + '</b><audio controls preload=none src="muestra?voz=' + v + '"></audio></div>').join(''), { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
 async function telefono2(req, env, ctx) {

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voces del robot · AutoAmigo</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px 16px;color:#1d2433;background:#fff}
+h1{font-size:1.3em;margin:0 0 6px}p{color:#555;line-height:1.4}
+.v{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px 12px;border:1px solid #dde;border-radius:12px}
+.v b{width:76px;flex:none}audio{flex:1;min-width:0}
+</style></head><body>
+<h1>Voces del robot telefónico</h1>
+<p>Toca ▶ en cada una. Se oyen con la calidad del teléfono. Todas dicen:<br><i>«AutoAmigo, buenas noches. ¿Desde dónde te recogemos? Te recogemos en Plaza Lagos, en Samborondón. Tu unidad 12 va en camino y llega en unos ocho minutos.»</i></p>
+<div id="lista"></div>
+<script>
+['Aquila','Carina','Celeste','Diana','Estrella','Selena','Alvaro','Javier','Nestor','Sirio'].forEach(function(n){
+  var d=document.createElement('div'); d.className='v';
+  var b=document.createElement('b'); b.textContent=n.replace('Alvaro','Álvaro').replace('Nestor','Néstor');
+  var a=document.createElement('audio'); a.controls=true; a.preload='none';
+  a.src='https://autoamigo-bot.isaacfierro957.workers.dev/tel2/muestra?voz='+n.toLowerCase();
+  d.appendChild(b); d.appendChild(a); document.getElementById('lista').appendChild(d);
+});
+</script>
+</body></html>
