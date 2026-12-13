@@ -43,10 +43,14 @@ function wav8k(pcm) {   // PCM16 8 kHz mono → WAV (para Whisper)
 }
 
 // ---------- Voz (Cloudflare aura-2-es) → μ-law 8 kHz para el teléfono ----------
-const cacheVoz = new Map();   // las frases fijas (rellenos, "¿sigues ahí?") se generan una sola vez
+// Ahorro (dueño 13-dic-2026): cada frase que el robot ya dijo se guarda y no se vuelve a pagar (saludo, rellenos, preguntas repetidas).
+// Es la misma voz Celeste: solo se reutiliza el audio. Se guardan hasta 600 frases; las menos usadas se van primero.
+const cacheVoz = new Map(), MAX_CACHE_VOZ = 600;
+let vozStats = { generadas: 0, guardadas: 0 };
 async function vozUlaw(env, texto) {
-  const fija = texto.length < 60;
-  if (fija && cacheVoz.has(texto)) return cacheVoz.get(texto);
+  const fija = texto.length <= 200;
+  if (fija && cacheVoz.has(texto)) { const u0 = cacheVoz.get(texto); cacheVoz.delete(texto); cacheVoz.set(texto, u0); vozStats.guardadas++; return u0; }
+  vozStats.generadas++;
   const r = await env.AI.run('@cf/deepgram/aura-2-es', { text: texto, speaker: TEL2.voz, encoding: 'linear16', sample_rate: 8000, container: 'none' });
   const buf = new Uint8Array(await new Response(r).arrayBuffer());
   let ini = 0;
@@ -54,7 +58,7 @@ async function vozUlaw(env, texto) {
   let pcm = new Int16Array(buf.buffer.slice(buf.byteOffset + ini, buf.byteOffset + ini + Math.floor((buf.length - ini) / 2) * 2));
   pcm = ajustarVoz(pcm, TEL2.velocidad);
   const u = new Uint8Array(pcm.length); for (let i = 0; i < pcm.length; i++) u[i] = pcmAUlaw(pcm[i]);
-  if (fija) cacheVoz.set(texto, u);
+  if (fija) { cacheVoz.set(texto, u); if (cacheVoz.size > MAX_CACHE_VOZ) cacheVoz.delete(cacheVoz.keys().next().value); }
   return u;
 }
 // ---------- Ajuste de la voz (dueño 13-dic-2026: "hace unas pausas y habla medio lento") ----------
