@@ -3,6 +3,13 @@
 Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con [x] y la fecha.
 
 
+## Robot telefónico — recordarle al dueño (13-dic-2026)
+- **Pegar en Cloudflare la versión con Celeste al 20 %** (lo subido todavía tiene 12 %). Ya queda copiada al pedirlo; verificar después con el contenido del worker.
+- Activar el plan Workers Paid de Cloudflare ($5/mes) para la opción 2 (audio en vivo).
+- Decidido: opción A con **Twilio + número de Ecuador** (20–30+ llamadas a la vez con perfil de empresa aprobado). Falta crear la cuenta de Twilio (rechazó su celular 0979191041 al verificar): probar otro celular o escribir a soporte.
+- Voz: SIEMPRE Celeste 20 % más rápida (dueño). Ahorros aprobados en idea, sin tocar la voz: guardar frases repetidas, cerebro más barato, llamadas más cortas. Hacerlos con pruebas y respaldo.
+- Presentación de la decisión: https://claude.ai/artifact/K9AdRDHaoGUfUHHbDZd4oE (actualizarla: FlyNumber solo deja 2 llamadas a la vez; ahora la opción es Twilio).
+
 ## Para mañana (anotado 7-dic-2026)
 - [x] **Encender el oído propio de la llamada** (hecho 10-dic: enlace AI + código 1857a87 en Cloudflare; /bot/estado dice oido:true). Pendiente menor: pegar otra vez el servidor con el filtro ampliado de frases inventadas por Whisper (ya está en la página de prueba) (ya está hecho en `pedir-prueba/` y en `robot/worker-bot.js`, falta Cloudflare). El 7-dic el panel de Cloudflare no cargaba.
   1. dash.cloudflare.com → Workers y Pages → autoamigo-bot → Settings → Bindings → Add → Workers AI, nombre `AI`.
