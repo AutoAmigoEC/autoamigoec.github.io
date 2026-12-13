@@ -9,6 +9,10 @@ h1{font-size:1.3em;margin:0 0 6px}p{color:#555;line-height:1.4}
 </style></head><body>
 <h1>Voces del robot telefónico</h1>
 <p>Toca ▶ en cada una. Se oyen con la calidad del teléfono. Todas dicen:<br><i>«AutoAmigo, buenas noches. ¿Desde dónde te recogemos? Te recogemos en Plaza Lagos, en Samborondón. Tu unidad 12 va en camino y llega en unos ocho minutos.»</i></p>
+<h2 style="font-size:1.1em;margin-top:22px">Celeste (la escogida), ajustada</h2>
+<p>Sin las pausas largas y un poco más rápida, como sonaría en la llamada.</p>
+<div id="celeste"></div>
+<h2 style="font-size:1.1em;margin-top:22px">Todas las voces (sin ajustar)</h2>
 <div id="lista"></div>
 <script>
 ['Aquila','Carina','Celeste','Diana','Estrella','Selena','Alvaro','Javier','Nestor','Sirio'].forEach(function(n){
@@ -17,6 +21,13 @@ h1{font-size:1.3em;margin:0 0 6px}p{color:#555;line-height:1.4}
   var a=document.createElement('audio'); a.controls=true; a.preload='none';
   a.src='https://autoamigo-bot.isaacfierro957.workers.dev/tel2/muestra?voz='+n.toLowerCase();
   d.appendChild(b); d.appendChild(a); document.getElementById('lista').appendChild(d);
+});
+[['Celeste como venía','vel=1'],['Celeste sin pausas largas','vel=1&pausas=1'],['Celeste sin pausas, 12% más rápida','vel=1.12'],['Celeste sin pausas, 20% más rápida','vel=1.2']].forEach(function(x){
+  var d=document.createElement('div'); d.className='v';
+  var b=document.createElement('b'); b.style.width='150px'; b.textContent=x[0];
+  var a=document.createElement('audio'); a.controls=true; a.preload='none';
+  a.src='https://autoamigo-bot.isaacfierro957.workers.dev/tel2/muestra?voz=celeste&'+x[1];
+  d.appendChild(b); d.appendChild(a); document.getElementById('celeste').appendChild(d);
 });
 </script>
 </body></html>

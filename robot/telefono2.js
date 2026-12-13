@@ -8,7 +8,8 @@
 // La opción 1 (robot/telefono.js, rutas /tel/) queda intacta como respaldo; esta usa las rutas /tel2/.
 // ====================================================================================================
 const TEL2 = {
-  voz: 'aquila',               // voz de aura-2-es (se escoge con el dueño tras oír las muestras)
+  voz: 'celeste',              // voz escogida por el dueño (13-dic-2026)
+  velocidad: 1.12,             // un poco más rápida (dueño: 'habla medio lento')
   rellenoMs: 600,              // si el cerebro tarda más que esto desde que el cliente calló, dice el relleno
   silencioFinMs: 700,          // silencio que marca que el cliente terminó de hablar
   minHablaMs: 250,             // menos que esto es un ruido
@@ -50,11 +51,52 @@ async function vozUlaw(env, texto) {
   const buf = new Uint8Array(await new Response(r).arrayBuffer());
   let ini = 0;
   if (buf.length > 44 && buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46) ini = 44;   // vino con cabecera WAV
-  const pcm = new Int16Array(buf.buffer, buf.byteOffset + ini, Math.floor((buf.length - ini) / 2));
+  let pcm = new Int16Array(buf.buffer.slice(buf.byteOffset + ini, buf.byteOffset + ini + Math.floor((buf.length - ini) / 2) * 2));
+  pcm = ajustarVoz(pcm, TEL2.velocidad);
   const u = new Uint8Array(pcm.length); for (let i = 0; i < pcm.length; i++) u[i] = pcmAUlaw(pcm[i]);
   if (fija) cacheVoz.set(texto, u);
   return u;
 }
+// ---------- Ajuste de la voz (dueño 13-dic-2026: "hace unas pausas y habla medio lento") ----------
+// 1) quita el silencio del inicio y del final y acorta las pausas largas; 2) la acelera sin volverla aguda (WSOLA).
+function quitarPausas(pcm) {
+  const V = 80, n = Math.floor(pcm.length / V), en = new Float32Array(n);   // 10 ms
+  for (let i = 0; i < n; i++) { let e = 0; for (let j = 0; j < V; j++) { const x = pcm[i * V + j]; e += x * x; } en[i] = Math.sqrt(e / V); }
+  const voz = i => en[i] > 220;
+  let a = 0, b = n - 1; while (a < n && !voz(a)) a++; while (b > a && !voz(b)) b--;
+  if (a >= b) return pcm;
+  const sale = []; let sil = 0;
+  for (let i = Math.max(0, a - 2); i <= Math.min(n - 1, b + 3); i++) {
+    if (voz(i)) sil = 0; else sil++;
+    if (sil > 12) continue;   // pausas de más de 120 ms se acortan
+    sale.push(pcm.subarray(i * V, i * V + V));
+  }
+  const o = new Int16Array(sale.length * V); sale.forEach((f, k) => o.set(f, k * V)); return o;
+}
+function acelerar(x, f) {
+  if (!f || Math.abs(f - 1) < 0.01 || x.length < 2000) return x;
+  const N = 240, Hs = 120, Ha = Math.round(Hs * f), tol = 48;
+  const w = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  const largo = Math.floor((x.length - N - tol) / Ha), out = new Float32Array(largo * Hs + N);
+  let prev = 0;
+  for (let k = 0; k < largo; k++) {
+    const nom = k * Ha; let pos = nom;
+    if (k > 0) {
+      const nat = prev + Hs; let mejor = -Infinity;
+      for (let d = -tol; d <= tol; d += 2) {
+        const p = nom + d; if (p < 0 || p + N > x.length || nat + N > x.length) continue;
+        let c = 0; for (let i = 0; i < N; i += 4) c += x[p + i] * x[nat + i];
+        if (c > mejor) { mejor = c; pos = p; }
+      }
+    }
+    for (let i = 0; i < N; i++) out[k * Hs + i] += x[pos + i] * w[i];
+    prev = pos;
+  }
+  const o = new Int16Array(out.length); for (let i = 0; i < out.length; i++) o[i] = Math.max(-32768, Math.min(32767, Math.round(out[i])));
+  return o;
+}
+function ajustarVoz(pcm, f) { return acelerar(quitarPausas(pcm), f); }
+
 const frases = t => String(t || '').match(/[^.!?¿¡]*[¿¡]?[^.!?]*[.!?]+|[^.!?]+$/g)?.map(x => x.trim()).filter(Boolean) || [];
 
 // ---------- Firma para que solo SignalWire (con nuestra respuesta) abra el audio ----------
@@ -80,8 +122,20 @@ async function telefono2(req, env, ctx) {
     const voz = url.searchParams.get('voz');
     if (VOCES2.indexOf(voz) < 0) return new Response('no', { status: 404 });
     if (!pasa('v|' + (req.headers.get('cf-connecting-ip') || 'x'), 60, 86400e3)) return new Response('limite', { status: 429 });
-    const r = await env.AI.run('@cf/deepgram/aura-2-es', { text: FRASE_MUESTRA, speaker: voz, encoding: 'linear16', sample_rate: 8000, container: 'wav' });
-    return new Response(r, { headers: { 'content-type': 'audio/wav', 'cache-control': 'public, max-age=86400' } });
+    const vel = Math.min(1.4, Math.max(1, +url.searchParams.get('vel') || 1));
+    if (vel === 1 && !url.searchParams.get('pausas')) {
+      const r = await env.AI.run('@cf/deepgram/aura-2-es', { text: FRASE_MUESTRA, speaker: voz, encoding: 'linear16', sample_rate: 8000, container: 'wav' });
+      return new Response(r, { headers: { 'content-type': 'audio/wav', 'cache-control': 'public, max-age=86400' } });
+    }
+    // Como sonará en la llamada: frase por frase, sin pausas largas y a la velocidad pedida
+    const partes = [];
+    for (const f of frases(FRASE_MUESTRA)) {
+      const r = await env.AI.run('@cf/deepgram/aura-2-es', { text: f, speaker: voz, encoding: 'linear16', sample_rate: 8000, container: 'none' });
+      const b = new Uint8Array(await new Response(r).arrayBuffer()); const ini = (b[0] === 0x52 && b[1] === 0x49) ? 44 : 0;
+      partes.push(ajustarVoz(new Int16Array(b.buffer.slice(b.byteOffset + ini, b.byteOffset + ini + Math.floor((b.length - ini) / 2) * 2)), vel));
+    }
+    const todo = new Int16Array(partes.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of partes) { todo.set(p, o); o += p.length; }
+    return new Response(wav8k(todo), { headers: { 'content-type': 'audio/wav', 'cache-control': 'public, max-age=86400' } });
   }
   if (url.pathname.endsWith('/tel2/entrante')) {
     if (req.method !== 'POST') return cxml(decir('AutoAmigo.'));
