@@ -778,7 +778,7 @@ var RevisorEstilo = (function () {
     // Dueño 13-dic-2026: más corto, con todos los datos para que el cliente pueda corregir
     var ex = p.extras || {}, t = 'Confirmo tu carrera: te recogemos en ' + p.recogida;
     if (p.referencia && p.referencia.trim().toLowerCase() !== p.recogida.trim().toLowerCase() && !/^sin referencia$/i.test(p.referencia.trim())) t += ', ' + p.referencia;
-    t += p.destino ? ', hacia ' + p.destino + '.' : ', sin destino, con taxímetro.';
+    t += p.destino ? ', Destino: ' + p.destino + '.' : ', sin destino, con taxímetro.';   // dueño 13-dic-2026: nunca "hacia", siempre "Destino:"
     if (p.pasajero) t += ' Viaja ' + p.pasajero + '.';
     if (p.programada) t += ' Para el ' + p.programada + '.';
     if (ex.grande) t += ' Te enviamos una unidad grande.';
@@ -1274,7 +1274,7 @@ var RevisorEstilo = (function () {
     var n = '\nDATOS: REFERENCIA EN LA LLAMADA: si el cliente dice "sin referencia", "no tengo referencia", "así nomás", "envíala así" o algo parecido, NO la vuelvas a pedir: pon como referencia "Sin referencia" y sigue con el pedido (resumen). Si la recogida es en el aeropuerto o en el terminal terrestre, SÍ pídele la referencia como en cualquier recogida (con tu frase de siempre), pero nunca le preguntes en qué parte, puerta, salida o estacionamiento está ni le des esas opciones; si dice que no tiene referencia, sigue sin ella.' +
       '\nDATOS: EN LA LLAMADA: si ya le diste el precio de esta ruta, no lo vuelvas a decir salvo que el cliente lo pida o cambie la ruta; si después del precio dice "sí", sigue con el pedido (pide solo lo que falta o muestra el resumen). Nunca uses mascotas, equipaje, referencias ni destinos de carreras anteriores (ya enviadas o canceladas) si el cliente no los dice otra vez en esta carrera.' +
       '\nDATOS: EN LA LLAMADA, LA REFERENCIA (dueño 11-dic-2026): pídela corto, en una sola frase y con un solo ejemplo: "¿Me das una referencia, por ejemplo un portón café? Si no tienes, di sin referencia." (texto del dueño 13-dic-2026) No la repitas larga cada vez. Nunca uses la palabra "local" (al dueño no le gusta).' +
-      '\nDATOS: EN LA LLAMADA, CARRERAS ACTIVAS (dueño 11-dic-2026): dilo breve y SIN número ni código de carrera: solo de dónde a dónde (el sector, sin etapa ni manzana) y que está activa. Ej.: "Tienes una carrera activa de Isla Mocolí hacia Terranostra." Si hay varias: "Tienes dos carreras activas: la carrera número uno, de … hacia …, y la carrera número dos, de … hacia …." (di "carrera número uno", "carrera número dos"; nunca "la primera" ni el código). Luego una pregunta corta.' +
+      '\nDATOS: EN LA LLAMADA, CARRERAS ACTIVAS (dueño 11-dic-2026): dilo breve y SIN número ni código de carrera: solo de dónde a dónde (el sector, sin etapa ni manzana) y que está activa. Ej.: "Tienes una carrera activa de Isla Mocolí, Destino: Terranostra." NUNCA digas "hacia": di "Destino:" (dueño 13-dic-2026). Si hay varias: "Tienes dos carreras activas: la carrera número uno, de …, Destino: …, y la carrera número dos, de …, Destino: …." (di "carrera número uno", "carrera número dos"; nunca "la primera" ni el código). Luego una pregunta corta.' +
       '\nDATOS: EN LA LLAMADA: NO digas el precio ni los kilómetros si el cliente no los pregunta (dueño 11-dic-2026). Si da recogida y destino, en la MISMA respuesta pide lo que falta (por ejemplo la referencia) o muestra el resumen con mostrar_resumen. Si dice "sí, envíala" y falta la referencia, pídela; si no falta nada, muestra el resumen.' +
       '\nDATOS: ESTÁS EN UNA LLAMADA DE VOZ. Si lo último que se oyó del cliente claramente NO va dirigido a ti (le habla a otra persona que está con él, se oye la televisión o una conversación de fondo, palabras sueltas sin relación con AutoAmigo ni con su carrera), escribe solo <msg>[NADA]</msg> y no uses herramientas. Si hay duda, sí respóndele.';
     if (LL.noDicho) n += '\nDATOS: EL CLIENTE TE INTERRUMPIÓ y no alcanzó a escuchar esto que ibas a decirle: «' + LL.noDicho.replace(/[«»]/g, '') + '». Responde primero exactamente a lo que acaba de decir; después, si todavía hace falta, retoma con naturalidad lo que no escuchó (sin repetir lo que sí escuchó).';
@@ -1941,7 +1941,7 @@ var MotorLugares = (function () {
     var reciente = S.msgs.slice(desde), yaPregunto = reciente.some(function(m){ return m.de === 'robot' && /para ti o para otra persona|para otra persona/i.test(m.texto); })
       || reciente.some(function(m){ return m.de === 'cliente' && /para (mi|mí)\b|para otra persona|es para/i.test(m.texto); });
     if (act.length && !(i && i.pasajero) && !yaPregunto && !(i && i.carreras)) {
-      var lista = act.slice(0, 3).map(function(c){ return 'de ' + corto(c.origen) + (c.destino ? ' hacia ' + corto(c.destino) : ''); });
+      var lista = act.slice(0, 3).map(function(c){ return 'de ' + corto(c.origen) + (c.destino ? ', Destino: ' + corto(c.destino) : ''); });
       throw new Error('El cliente YA tiene ' + (act.length === 1 ? 'una carrera activa ' + lista[0] : act.length + ' carreras activas') + '. NO muestres el resumen todavía: pregúntale corto, sin número ni código: "' +
         (act.length === 1 ? 'Ya tienes una carrera activa ' + lista[0] + '.' : 'Ya tienes ' + act.length + ' carreras activas.') + ' ¿Esta nueva es para ti o para otra persona?"');
     }
@@ -2230,7 +2230,7 @@ var MotorLugares = (function () {
         if (!MAPA_FUERA[p.estado]) return;
         c = { id: p.id, numero: p.numero, estado: 'buscando', creada: p.creada, cliente: p.cliente, origen: p.origen, destino: p.destino, referencia: p.referencia, deFuera: true };
         S.carreras.unshift(c); cambio = true;
-        auto('Tienes una carrera activa de *' + corto(p.origen) + '*' + (p.destino ? ' hacia *' + corto(p.destino) + '*' : '') + '.' +
+        auto('Tienes una carrera activa de *' + corto(p.origen) + '*' + (p.destino ? ', Destino: *' + corto(p.destino) + '*' : '') + '.' +
           (p.estado === 'pendiente' ? ' Estamos buscando la unidad más cercana a tu ubicación. Te aviso aquí apenas sea asignada.' : ''));
       }
       if (c.deFuera) { var antes = JSON.stringify([c.estado, c.llego]); aplicar(c, p); if (JSON.stringify([c.estado, c.llego]) !== antes) cambio = true; }
