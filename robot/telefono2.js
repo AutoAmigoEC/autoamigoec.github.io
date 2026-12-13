@@ -9,7 +9,7 @@
 // ====================================================================================================
 const TEL2 = {
   voz: 'celeste',              // voz escogida por el dueño (13-dic-2026)
-  velocidad: 1.12,             // un poco más rápida (dueño: 'habla medio lento')
+  velocidad: 1.2,              // 20 % más rápida: la escogida por el dueño (13-dic-2026)
   rellenoMs: 600,              // si el cerebro tarda más que esto desde que el cliente calló, dice el relleno
   silencioFinMs: 700,          // silencio que marca que el cliente terminó de hablar
   minHablaMs: 250,             // menos que esto es un ruido
