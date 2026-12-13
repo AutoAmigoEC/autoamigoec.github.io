@@ -352,6 +352,8 @@ const TEL = {
   proyecto: 'd9bbda80-0ff5-4f47-8c43-54b65f9578cb',   // proyecto de SignalWire de AutoAmigo (solo se atienden llamadas de ese proyecto)
   voz: 'Polly.Lupe-Neural', idioma: 'es-US',          // voz en español latino
   oido: 'es-US',                                       // idioma del reconocimiento de voz
+  velocidad: '110%',                                   // voz un poco más rápida (dueño 12-dic-2026)
+  histMs: 90000,                                       // las carreras del número se vuelven a traer solo si pasó este tiempo o si pregunta por ellas
   esperaMs: 600,                                       // si el cerebro tarda más, dice "Un momento, por favor." y sigue pensando (dueño 12-dic: menos silencio)
   maxSilencios: 2,
 };
@@ -362,7 +364,11 @@ const NOMBRES_OIDO = ['Urdesa', 'Alborada', 'Sauces', 'Samanes', 'Kennedy', 'Gar
 
 const xmlEsc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function cxml(cuerpo) { return new Response('<?xml version="1.0" encoding="UTF-8"?><Response>' + cuerpo + '</Response>', { headers: { 'content-type': 'text/xml; charset=utf-8' } }); }
-function decir(t) { return '<Say voice="' + TEL.voz + '" language="' + TEL.idioma + '">' + xmlEsc(t) + '</Say>'; }
+function decir(t) { return '<Say voice="' + TEL.voz + '" language="' + TEL.idioma + '"><prosody rate="' + TEL.velocidad + '">' + xmlEsc(t) + '</prosody></Say>'; }
+// Dueño 12-dic-2026: "Déjame revisar" solo cuando hay que revisar algo que ya existe (sus carreras, su unidad, cancelar, lo que pagó);
+// para dar datos (dirección, destino, referencia, precio, confirmar) va "Un momento, por favor" o "Dame un momento".
+const ES_REVISAR = /\b(activa|activas|mi (unidad|carrera|conductor|chofer|taxi|carro|pedido)|mis carreras|conductor|chofer|placa|qu[eé] (carro|unidad)|d[oó]nde (viene|est[aá]|va)|ya (viene|lleg)|lleg[oó]|cu[aá]nto (le )?(pagu[eé]|me cobr)|cancel|anul|revis|estado|demora|tarda)/i;
+const rellenoPara = dicho => ES_REVISAR.test(dicho || '') ? 'Déjame revisar.' : (Math.random() < 0.5 ? 'Un momento, por favor.' : 'Dame un momento.');
 function escuchar(base, t, pista) {
   const hints = NOMBRES_OIDO.concat(pista || []).map(x => String(x).replace(/,/g, ' ').slice(0, 90)).join(',');
   return '<Gather input="speech" language="' + TEL.oido + '" speechTimeout="auto" timeout="7" actionOnEmptyResult="true" method="POST" action="' + base + '/tel/turno" hints="' + xmlEsc(hints) + '">' +
@@ -448,9 +454,9 @@ async function esperarRobot(R, ms) {
   const fin = Date.now() + ms;
   let quieto = 0;
   while (Date.now() < fin) {
-    await new Promise(r => setTimeout(r, 120));
+    await new Promise(r => setTimeout(r, 50));
     if (R.S().pensando) { quieto = 0; continue; }
-    if (++quieto >= 3) return true;
+    if (++quieto >= 2) return true;
   }
   return false;
 }
@@ -487,15 +493,16 @@ async function telEntrante(env, ctx, base, sid, f) {
     perfil = { nombre: cta.nombre || '', tel: '0' + k, token: await nuevaLlave(env, k), lugares: cta.lugares || {} };
   }
   const R = crearRobot(entornoRobot(env, ctx, perfil, null));
-  await R.listo();
+  await R.listo(true);
   R.iniciarTel();
   const saludo = vozDe(R, 0);
   await R.antesDeGuardar();
-  await guardarLlamada(env, sid, { S: R.S(), perfil, pista: R.pista(), silencios: 0 });
+  await guardarLlamada(env, sid, { S: R.S(), perfil, pista: R.pista(), silencios: 0, tHist: Date.now() });
   return cxml(escuchar(base, saludo, R.pista()));
 }
 
 async function telTurno(env, ctx, base, sid, f) {
+  const t0 = Date.now();
   const est = await leerLlamada(env, sid);
   if (!est) return cxml(decir('Disculpa, se perdió la llamada. Por favor, vuelve a llamar.') + '<Hangup/>');
   let dicho = String(f.SpeechResult || '').trim();
@@ -506,23 +513,34 @@ async function telTurno(env, ctx, base, sid, f) {
     return cxml(escuchar(base, '¿Sigues ahí? Te escucho.', est.pista));
   }
   est.silencios = 0;
+  const T = { inicio: Date.now() - t0 };   // tiempos de este turno (para ver dónde se va el tiempo)
+  const conHist = ES_REVISAR.test(dicho) || Date.now() - (est.tHist || 0) > TEL.histMs;
   const R = crearRobot(entornoRobot(env, ctx, est.perfil, est.S));
-  await R.listo();
+  await R.listo(conHist);
+  if (conHist) est.tHist = Date.now();
+  T.armar = Date.now() - t0;
   R.seguirTel();
   dicho = R.corregir(dicho);
   const desde = R.S().msgs.length + 1;
+  let decidir, avisarPensado;
+  const decidido = new Promise(r => { decidir = r; }), pensado = new Promise(r => { avisarPensado = r; });
   const trabajo = (async () => {
     R.enviar(dicho);
     await esperarRobot(R, 25000);
+    T.pensar = Date.now() - t0;
     const voz = vozDe(R, desde) || 'Perdón, no te escuché bien. ¿Me repites, por favor?';
+    avisarPensado(voz);
+    const modo = await decidido;   // 'rapido': ya se contestó; 'lento': se dijo el relleno y /tel/espera espera la respuesta guardada
     await R.antesDeGuardar();
-    await guardarLlamada(env, sid, Object.assign(est, { S: R.S(), listo: { voz, fin: despide(voz) } }));
-    return voz;
+    await guardarLlamada(env, sid, Object.assign(est, { S: R.S() }, modo === 'lento' ? { listo: { voz, fin: despide(voz) } } : {}));
+    T.guardar = Date.now() - t0;
+    await db(env, 'PUT', 'llamadasTel/_tiempos/' + sid + '_' + R.S().msgs.length, Object.assign(T, { historial: conHist, relleno: modo === 'lento', dicho: dicho.slice(0, 80) })).catch(() => { });
   })();
-  const rapido = await Promise.race([trabajo, new Promise(r => setTimeout(() => r(null), TEL.esperaMs))]);
-  if (rapido !== null) { delete est.listo; await guardarLlamada(env, sid, est); return responder(base, rapido, est.pista); }
   ctx.waitUntil(trabajo.catch(() => { }));
-  return cxml(decir(R.relleno()) + '<Redirect method="POST">' + base + '/tel/espera?n=1</Redirect>');   // frases aprobadas 10-dic
+  const voz = await Promise.race([pensado, new Promise(r => setTimeout(() => r(null), TEL.esperaMs))]);
+  if (voz !== null) { decidir('rapido'); return responder(base, voz, est.pista); }   // ya pensó: contesta ya y guarda por detrás
+  decidir('lento');
+  return cxml(decir(rellenoPara(dicho)) + '<Redirect method="POST">' + base + '/tel/espera?n=1</Redirect>');
 }
 
 async function telEspera(env, base, sid, n) {
@@ -2741,10 +2759,9 @@ var MotorLugares = (function () {
   hablar = function(){ return Promise.resolve(); }; rellenar = function(){ }; revisarLlamada = function(){ }; escuchar = function(){ };
   pararEscucha = function(){ }; adelantoLlamada = null; pintarChat = function(){ }; pintarPanel = function(){ };
   if (typeof adoptarDeFuera === 'function') adoptarDeFuera = function(){ };   // en el teléfono las carreras de fuera se cargan en iniciarTel, sin mensajes
-  var listoTel = iaLista.then(function(){ return traerHistorial(); }).then(function(){ }, function(){ });
   return {
     S: function(){ return S; },
-    listo: function(){ return listoTel; },
+    listo: function(conHistorial){ return iaLista.then(function(){ return conHistorial ? traerHistorial() : null; }).then(function(){ }, function(){ }); },   // carreras: solo al inicio o si el cliente pregunta por ellas
     enviar: function(t){ enviar(t); },
     paraVoz: paraVoz,
     relleno: function(){ return alAzar(RELLENO.primera); },
