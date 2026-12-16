@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-10 01:13",
- "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf",
+ "fecha": "2026-12-16 20:35",
+ "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261214_190122_pt/{z}/{x}/{y}.pbf",
  "openfreemap_version": "3.16.0",
  "estilo": {
   "lineas": 6076,
@@ -195,7 +195,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -321,7 +321,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -520,7 +520,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -637,13 +637,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -1033,7 +1033,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -1129,7 +1129,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -1290,7 +1290,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -1407,13 +1407,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -1482,11 +1482,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -1838,14 +1838,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "85af50ab13cb4006"
+      "huella": "e2fc61f9e5cff547"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "El Altar",
         "datos_distintos": {
@@ -1856,6 +1866,16 @@
          "name:tr": [
           null,
           "El Altar"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
          ]
         },
         "forma_igual": true
@@ -1886,38 +1906,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -2010,7 +1998,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "b43ee72fdb29f916"
+      "huella": "c5e5510529009d39"
      },
      "nuestro": {
       "n": 78,
@@ -2096,7 +2084,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "14e89816644659e6"
+      "huella": "cba162fc26e0aaf8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -2141,7 +2129,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -2252,11 +2240,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "5a1a8bc9f48de605"
+      "puntos": 89,
+      "huella": "51cd1cb5591ae70d"
      },
      "nuestro": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -2367,14 +2355,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "c64fb6ef1a0102d6"
+      "puntos": 89,
+      "huella": "2b50d3419194ec63"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -2433,25 +2421,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -2915,13 +2971,13 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "1a601120e2bbe329"
+      "huella": "81234de88616e6d3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 2,
-      "solo_nuestro": 2,
+      "solo_ofm": 3,
+      "solo_nuestro": 3,
       "muestra": [
        {
         "nombre": "El Altar",
@@ -2943,6 +2999,16 @@
          "name:tr": [
           null,
           "Carihuairazo"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Tungurahua",
+        "datos_distintos": {
+         "name:en": [
+          "Tungurahua volcano",
+          "Tungurahua"
          ]
         },
         "forma_igual": true
@@ -3033,7 +3099,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "c6d2fc699d444166"
+      "huella": "ab5db7c88dc7ee8b"
      },
      "nuestro": {
       "n": 43,
@@ -3117,7 +3183,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "e1591ea4e8dee09f"
+      "huella": "7b758d4f3f7f7e12"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -3264,7 +3330,7 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "27e1003d7f4627a8"
+      "huella": "bde207268cb596b7"
      },
      "nuestro": {
       "n": 138,
@@ -3379,13 +3445,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "bf8362754a49dd48"
+      "huella": "9e84a5017293dea8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -3434,6 +3500,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ambato",
         "datos_distintos": {
          "name:az": [
@@ -3449,16 +3597,6 @@
          "name:sv": [
           "Babahoyo (provinshuvudstad)",
           "Babahoyo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Jipijapa",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "जिपिजापा"
          ]
         },
         "forma_igual": true
@@ -4087,13 +4225,13 @@
        "rank"
       ],
       "puntos": 268,
-      "huella": "bb295c2c36b7312a"
+      "huella": "d7b5368e51c4545f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 18,
+      "solo_nuestro": 18,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -4109,6 +4247,88 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -4149,16 +4369,6 @@
          "name:hi": [
           null,
           "ज़ारूमिल्ला"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Puerto Pizarro",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "पुएर्टो पिज़ारो"
          ]
         },
         "forma_igual": true
@@ -6298,7 +6508,7 @@
        "subclass"
       ],
       "puntos": 2451,
-      "huella": "e942ff8ec23a7877"
+      "huella": "06ce56630be76af1"
      },
      "nuestro": {
       "n": 2451,
@@ -6517,7 +6727,7 @@
        "subclass"
       ],
       "puntos": 2451,
-      "huella": "cc880fbd4d9045da"
+      "huella": "a582984b3411fe17"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -6760,7 +6970,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -6886,7 +7096,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -7085,7 +7295,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -7202,13 +7412,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -7598,7 +7808,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -7694,7 +7904,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -7855,7 +8065,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -7972,13 +8182,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -8047,11 +8257,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -8403,14 +8613,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "85af50ab13cb4006"
+      "huella": "e2fc61f9e5cff547"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "El Altar",
         "datos_distintos": {
@@ -8421,6 +8641,16 @@
          "name:tr": [
           null,
           "El Altar"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
          ]
         },
         "forma_igual": true
@@ -8451,38 +8681,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -8575,7 +8773,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "b43ee72fdb29f916"
+      "huella": "c5e5510529009d39"
      },
      "nuestro": {
       "n": 78,
@@ -8661,7 +8859,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "14e89816644659e6"
+      "huella": "cba162fc26e0aaf8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -8706,7 +8904,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -8817,11 +9015,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "5a1a8bc9f48de605"
+      "puntos": 89,
+      "huella": "51cd1cb5591ae70d"
      },
      "nuestro": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -8932,14 +9130,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "c64fb6ef1a0102d6"
+      "puntos": 89,
+      "huella": "2b50d3419194ec63"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -8998,25 +9196,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -9480,13 +9746,13 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "1a601120e2bbe329"
+      "huella": "81234de88616e6d3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 2,
-      "solo_nuestro": 2,
+      "solo_ofm": 3,
+      "solo_nuestro": 3,
       "muestra": [
        {
         "nombre": "El Altar",
@@ -9508,6 +9774,16 @@
          "name:tr": [
           null,
           "Carihuairazo"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Tungurahua",
+        "datos_distintos": {
+         "name:en": [
+          "Tungurahua volcano",
+          "Tungurahua"
          ]
         },
         "forma_igual": true
@@ -9598,7 +9874,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "c6d2fc699d444166"
+      "huella": "ab5db7c88dc7ee8b"
      },
      "nuestro": {
       "n": 43,
@@ -9682,7 +9958,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "e1591ea4e8dee09f"
+      "huella": "7b758d4f3f7f7e12"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -9829,7 +10105,7 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "27e1003d7f4627a8"
+      "huella": "bde207268cb596b7"
      },
      "nuestro": {
       "n": 138,
@@ -9944,13 +10220,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "bf8362754a49dd48"
+      "huella": "9e84a5017293dea8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -9999,6 +10275,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ambato",
         "datos_distintos": {
          "name:az": [
@@ -10014,16 +10372,6 @@
          "name:sv": [
           "Babahoyo (provinshuvudstad)",
           "Babahoyo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Jipijapa",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "जिपिजापा"
          ]
         },
         "forma_igual": true
@@ -10646,13 +10994,13 @@
        "rank"
       ],
       "puntos": 278,
-      "huella": "33f3f1ccf1d797c6"
+      "huella": "db42a5a7533d1b86"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 18,
-      "solo_nuestro": 18,
+      "solo_ofm": 19,
+      "solo_nuestro": 19,
       "muestra": [
        {
         "nombre": "Manta",
@@ -10706,6 +11054,10 @@
          "name:ka": [
           "კევედო (ქალაქი)",
           "კევედო"
+         ],
+         "name:ur": [
+          "کیوویدو",
+          "کیویدو، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -11103,7 +11455,7 @@
        "rank"
       ],
       "puntos": 195,
-      "huella": "f746f3fce22ae5d4"
+      "huella": "3e0813c1f734834d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -11157,6 +11509,10 @@
          "name:hi": [
           null,
           "विंसेस"
+         ],
+         "name:ur": [
+          null,
+          "وینسیس"
          ]
         },
         "forma_igual": true
@@ -12129,7 +12485,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -12255,7 +12611,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -12454,7 +12810,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -12571,13 +12927,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -12967,7 +13323,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -13063,7 +13419,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -13224,7 +13580,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -13341,13 +13697,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -13416,11 +13772,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -13772,14 +14128,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "85af50ab13cb4006"
+      "huella": "e2fc61f9e5cff547"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "El Altar",
         "datos_distintos": {
@@ -13790,6 +14156,16 @@
          "name:tr": [
           null,
           "El Altar"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
          ]
         },
         "forma_igual": true
@@ -13820,38 +14196,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -13944,7 +14288,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "b43ee72fdb29f916"
+      "huella": "c5e5510529009d39"
      },
      "nuestro": {
       "n": 78,
@@ -14030,7 +14374,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "14e89816644659e6"
+      "huella": "cba162fc26e0aaf8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -14075,7 +14419,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -14186,11 +14530,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "5a1a8bc9f48de605"
+      "puntos": 89,
+      "huella": "51cd1cb5591ae70d"
      },
      "nuestro": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -14301,14 +14645,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "c64fb6ef1a0102d6"
+      "puntos": 89,
+      "huella": "2b50d3419194ec63"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -14367,25 +14711,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -14849,13 +15261,13 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "1a601120e2bbe329"
+      "huella": "81234de88616e6d3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 2,
-      "solo_nuestro": 2,
+      "solo_ofm": 3,
+      "solo_nuestro": 3,
       "muestra": [
        {
         "nombre": "El Altar",
@@ -14877,6 +15289,16 @@
          "name:tr": [
           null,
           "Carihuairazo"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Tungurahua",
+        "datos_distintos": {
+         "name:en": [
+          "Tungurahua volcano",
+          "Tungurahua"
          ]
         },
         "forma_igual": true
@@ -14967,7 +15389,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "c6d2fc699d444166"
+      "huella": "ab5db7c88dc7ee8b"
      },
      "nuestro": {
       "n": 43,
@@ -15051,7 +15473,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "e1591ea4e8dee09f"
+      "huella": "7b758d4f3f7f7e12"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -15198,7 +15620,7 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "27e1003d7f4627a8"
+      "huella": "bde207268cb596b7"
      },
      "nuestro": {
       "n": 138,
@@ -15313,13 +15735,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "bf8362754a49dd48"
+      "huella": "9e84a5017293dea8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -15368,6 +15790,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ambato",
         "datos_distintos": {
          "name:az": [
@@ -15383,16 +15887,6 @@
          "name:sv": [
           "Babahoyo (provinshuvudstad)",
           "Babahoyo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Jipijapa",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "जिपिजापा"
          ]
         },
         "forma_igual": true
@@ -16021,13 +16515,13 @@
        "rank"
       ],
       "puntos": 268,
-      "huella": "bb295c2c36b7312a"
+      "huella": "d7b5368e51c4545f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 18,
+      "solo_nuestro": 18,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -16043,6 +16537,88 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -16083,16 +16659,6 @@
          "name:hi": [
           null,
           "ज़ारूमिल्ला"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Puerto Pizarro",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "पुएर्टो पिज़ारो"
          ]
         },
         "forma_igual": true
@@ -17790,7 +18356,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 2669,
+      "n": 2674,
       "nombres": [
        "1111",
        "168 TIA",
@@ -17919,6 +18485,7 @@
        "police/police",
        "post/post_box",
        "post/post_office",
+       "recycling/recycling",
        "restaurant/restaurant",
        "running/running",
        "school/kindergarten",
@@ -18001,11 +18568,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 2669,
-      "huella": "9dc51addcbccce4f"
+      "puntos": 2674,
+      "huella": "fd7cd82ac95b36e1"
      },
      "nuestro": {
-      "n": 2669,
+      "n": 2674,
       "nombres": [
        "1111",
        "168 TIA",
@@ -18134,6 +18701,7 @@
        "police/police",
        "post/post_box",
        "post/post_office",
+       "recycling/recycling",
        "restaurant/restaurant",
        "running/running",
        "school/kindergarten",
@@ -18217,8 +18785,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 2669,
-      "huella": "51bd251efb2bd9f1"
+      "puntos": 2674,
+      "huella": "cba8c0aa517cfcfb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -18528,7 +19096,7 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "a1490b5e81a46717"
+      "huella": "7c278338895f4cdb"
      },
      "nuestro": {
       "n": 671,
@@ -18663,13 +19231,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "7366e09a1379c832"
+      "huella": "33f0f7d66cebc4ea"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 24,
-      "solo_nuestro": 24,
+      "solo_ofm": 26,
+      "solo_nuestro": 26,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -18870,7 +19438,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "04f97ecb6e3d7fd5"
+      "huella": "3b9676f3e1f99fec"
      },
      "nuestro": {
       "n": 229,
@@ -18987,14 +19555,36 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "de1f2cd047850543"
+      "huella": "5d189e65ec3d7a38"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 28,
-      "solo_nuestro": 28,
+      "solo_ofm": 38,
+      "solo_nuestro": 38,
       "muestra": [
+       {
+        "nombre": "Caracas",
+        "datos_distintos": {
+         "name:no": [
+          null,
+          "Caracas"
+         ],
+         "name:te": [
+          "కరాకస్",
+          "కారకాస్"
+         ],
+         "name:tok": [
+          null,
+          "Caracas"
+         ],
+         "name:tr": [
+          "Caracas",
+          "Karakas"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ji-Paraná",
         "datos_distintos": {
@@ -19026,6 +19616,20 @@
         "forma_igual": true
        },
        {
+        "nombre": "Riberalta",
+        "datos_distintos": {
+         "name:uk": [
+          null,
+          "Риберальта"
+         ],
+         "name:ur": [
+          null,
+          "ریبیرالتا"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Cuenca",
         "datos_distintos": {
          "name:az": [
@@ -19039,26 +19643,6 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Piura",
-        "datos_distintos": {
-         "name:az": [
-          null,
-          "Piura"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Puerto Ayacucho",
-        "datos_distintos": {
-         "name:id": [
-          null,
-          "Puerto Ayacucho"
          ]
         },
         "forma_igual": true
@@ -19407,7 +19991,7 @@
        "rank"
       ],
       "puntos": 9220,
-      "huella": "fbf835bfab96763d"
+      "huella": "be52f6187bf5ad83"
      },
      "nuestro": {
       "n": 252,
@@ -19506,7 +20090,7 @@
        "rank"
       ],
       "puntos": 9220,
-      "huella": "c24611093a64752b"
+      "huella": "bb7dc0b9adf434f4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -19667,7 +20251,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "ee48a8db0d773964"
+      "huella": "5b4e2997ef35a258"
      },
      "nuestro": {
       "n": 167,
@@ -19784,13 +20368,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "54389087f17a1e9b"
+      "huella": "626a89bc0916f950"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -20481,14 +21065,24 @@
        "rank"
       ],
       "puntos": 45,
-      "huella": "dafe5a6030e8fd7e"
+      "huella": "b4bfcf5c0a17c90d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 10,
-      "solo_nuestro": 10,
+      "solo_ofm": 13,
+      "solo_nuestro": 13,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -20522,6 +21116,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Illiniza Sur",
         "datos_distintos": {
          "name:tr": [
@@ -20537,38 +21141,6 @@
          "name:tr": [
           null,
           "Illiniza"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Carihuairazo",
-        "datos_distintos": {
-         "name:tr": [
-          null,
-          "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
          ]
         },
         "forma_igual": true
@@ -20670,7 +21242,7 @@
        "rank"
       ],
       "puntos": 4475,
-      "huella": "a7a10b5f8eba7d10"
+      "huella": "8eaa171aa2fc2843"
      },
      "nuestro": {
       "n": 100,
@@ -20765,7 +21337,7 @@
        "rank"
       ],
       "puntos": 4475,
-      "huella": "79c0490c94935485"
+      "huella": "6cc616f3169d923f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -20932,7 +21504,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "8bf49c69c132f230"
+      "huella": "790fdb7a9f69142a"
      },
      "nuestro": {
       "n": 117,
@@ -21047,13 +21619,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "ab48a08b898bc114"
+      "huella": "5da2d046fc4675af"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 33,
-      "solo_nuestro": 33,
+      "solo_ofm": 41,
+      "solo_nuestro": 41,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -21112,25 +21684,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -21611,14 +22251,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "6cf204bd6f76c5dd"
+      "huella": "bdae2341ad5be386"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 11,
-      "solo_nuestro": 11,
+      "solo_ofm": 13,
+      "solo_nuestro": 13,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -21677,16 +22327,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -21774,7 +22414,7 @@
        "rank"
       ],
       "puntos": 2964,
-      "huella": "96abefd9a6ccf941"
+      "huella": "aba3c22eca9911e4"
      },
      "nuestro": {
       "n": 43,
@@ -21855,7 +22495,7 @@
        "rank"
       ],
       "puntos": 2964,
-      "huella": "41ad1dd42c0259c5"
+      "huella": "1dada9fee3fafbae"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -22002,7 +22642,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "55afae0ff7774945"
+      "huella": "78f118b5e958f22b"
      },
      "nuestro": {
       "n": 150,
@@ -22117,13 +22757,13 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "82508c56594cbb35"
+      "huella": "303933d5cb442b93"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 27,
-      "solo_nuestro": 27,
+      "solo_ofm": 33,
+      "solo_nuestro": 33,
       "muestra": [
        {
         "nombre": "Ambato",
@@ -22185,6 +22825,10 @@
          "name:hi": [
           null,
           "चोने"
+         ],
+         "name:ur": [
+          null,
+          "چونے، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -22390,14 +23034,24 @@
        "rank"
       ],
       "puntos": 66,
-      "huella": "eca66e8513e22eb6"
+      "huella": "ef2e2cc0d91f3467"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 9,
+      "solo_nuestro": 9,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -22452,16 +23106,6 @@
          "name:tr": [
           null,
           "Corazón"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Chacana",
-        "datos_distintos": {
-         "name:sv": [
-          "Chacana (berg)",
-          "Chacana"
          ]
         },
         "forma_igual": true
@@ -22697,13 +23341,13 @@
        "rank"
       ],
       "puntos": 210,
-      "huella": "64e5f51a3d2fd8de"
+      "huella": "3c659b80d8536605"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 17,
-      "solo_nuestro": 17,
+      "solo_ofm": 19,
+      "solo_nuestro": 19,
       "muestra": [
        {
         "nombre": "Ambato",
@@ -22755,6 +23399,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -23312,13 +23960,13 @@
        "rank"
       ],
       "puntos": 122,
-      "huella": "722c053f8417433d"
+      "huella": "2aaddff153090401"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 3,
-      "solo_nuestro": 3,
+      "solo_ofm": 4,
+      "solo_nuestro": 4,
       "muestra": [
        {
         "nombre": "Cayambe",
@@ -23336,6 +23984,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -23346,6 +23998,20 @@
          "name:hi": [
           null,
           "कोताकाची"
+         ],
+         "name:ur": [
+          null,
+          "کوتاکاچی"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Antonio Ante",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "انتونیو آنٹے کینٹن"
          ]
         },
         "forma_igual": true
@@ -23762,7 +24428,7 @@
        "rank"
       ],
       "puntos": 288,
-      "huella": "857b9a3b8f8f862b"
+      "huella": "f4fafb5f44703d5a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -23776,6 +24442,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -24035,7 +24705,7 @@
        "rank"
       ],
       "puntos": 105,
-      "huella": "8dfe7d8adc4e111c"
+      "huella": "e38fe07895c928c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -24049,6 +24719,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -24153,7 +24827,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 3533,
+      "n": 3536,
       "nombres": [
        "\"Itchimbia Garden\"",
        "( LOSPAT ) Los Patricios",
@@ -24341,11 +25015,14 @@
        "layer",
        "level",
        "name",
+       "name:be",
        "name:bn",
        "name:ca",
+       "name:cs",
        "name:da",
        "name:de",
        "name:en",
+       "name:eo",
        "name:es",
        "name:eu",
        "name:fa",
@@ -24372,11 +25049,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 3533,
-      "huella": "dddc90e9a6167b50"
+      "puntos": 3536,
+      "huella": "e0658de75f42091b"
      },
      "nuestro": {
-      "n": 3533,
+      "n": 3536,
       "nombres": [
        "\"Itchimbia Garden\"",
        "( LOSPAT ) Los Patricios",
@@ -24564,11 +25241,14 @@
        "layer",
        "level",
        "name",
+       "name:be",
        "name:bn",
        "name:ca",
+       "name:cs",
        "name:da",
        "name:de",
        "name:en",
+       "name:eo",
        "name:es",
        "name:eu",
        "name:fa",
@@ -24596,8 +25276,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 3533,
-      "huella": "ba29252a554ef897"
+      "puntos": 3536,
+      "huella": "575d0c617a172db6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -24897,7 +25577,7 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "a1490b5e81a46717"
+      "huella": "7c278338895f4cdb"
      },
      "nuestro": {
       "n": 671,
@@ -25032,13 +25712,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "7366e09a1379c832"
+      "huella": "33f0f7d66cebc4ea"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 24,
-      "solo_nuestro": 24,
+      "solo_ofm": 26,
+      "solo_nuestro": 26,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -25239,7 +25919,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "04f97ecb6e3d7fd5"
+      "huella": "3b9676f3e1f99fec"
      },
      "nuestro": {
       "n": 229,
@@ -25356,14 +26036,36 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "de1f2cd047850543"
+      "huella": "5d189e65ec3d7a38"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 28,
-      "solo_nuestro": 28,
+      "solo_ofm": 38,
+      "solo_nuestro": 38,
       "muestra": [
+       {
+        "nombre": "Caracas",
+        "datos_distintos": {
+         "name:no": [
+          null,
+          "Caracas"
+         ],
+         "name:te": [
+          "కరాకస్",
+          "కారకాస్"
+         ],
+         "name:tok": [
+          null,
+          "Caracas"
+         ],
+         "name:tr": [
+          "Caracas",
+          "Karakas"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ji-Paraná",
         "datos_distintos": {
@@ -25395,6 +26097,20 @@
         "forma_igual": true
        },
        {
+        "nombre": "Riberalta",
+        "datos_distintos": {
+         "name:uk": [
+          null,
+          "Риберальта"
+         ],
+         "name:ur": [
+          null,
+          "ریبیرالتا"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Cuenca",
         "datos_distintos": {
          "name:az": [
@@ -25408,26 +26124,6 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Piura",
-        "datos_distintos": {
-         "name:az": [
-          null,
-          "Piura"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Puerto Ayacucho",
-        "datos_distintos": {
-         "name:id": [
-          null,
-          "Puerto Ayacucho"
          ]
         },
         "forma_igual": true
@@ -25776,7 +26472,7 @@
        "rank"
       ],
       "puntos": 9220,
-      "huella": "fbf835bfab96763d"
+      "huella": "be52f6187bf5ad83"
      },
      "nuestro": {
       "n": 252,
@@ -25875,7 +26571,7 @@
        "rank"
       ],
       "puntos": 9220,
-      "huella": "c24611093a64752b"
+      "huella": "bb7dc0b9adf434f4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -26036,7 +26732,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "ee48a8db0d773964"
+      "huella": "5b4e2997ef35a258"
      },
      "nuestro": {
       "n": 167,
@@ -26153,13 +26849,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "54389087f17a1e9b"
+      "huella": "626a89bc0916f950"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -26850,14 +27546,24 @@
        "rank"
       ],
       "puntos": 45,
-      "huella": "dafe5a6030e8fd7e"
+      "huella": "b4bfcf5c0a17c90d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 10,
-      "solo_nuestro": 10,
+      "solo_ofm": 13,
+      "solo_nuestro": 13,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -26891,6 +27597,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Illiniza Sur",
         "datos_distintos": {
          "name:tr": [
@@ -26906,38 +27622,6 @@
          "name:tr": [
           null,
           "Illiniza"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Carihuairazo",
-        "datos_distintos": {
-         "name:tr": [
-          null,
-          "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
          ]
         },
         "forma_igual": true
@@ -27039,7 +27723,7 @@
        "rank"
       ],
       "puntos": 4475,
-      "huella": "a7a10b5f8eba7d10"
+      "huella": "8eaa171aa2fc2843"
      },
      "nuestro": {
       "n": 100,
@@ -27134,7 +27818,7 @@
        "rank"
       ],
       "puntos": 4475,
-      "huella": "79c0490c94935485"
+      "huella": "6cc616f3169d923f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -27301,7 +27985,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "8bf49c69c132f230"
+      "huella": "790fdb7a9f69142a"
      },
      "nuestro": {
       "n": 117,
@@ -27416,13 +28100,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "ab48a08b898bc114"
+      "huella": "5da2d046fc4675af"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 33,
-      "solo_nuestro": 33,
+      "solo_ofm": 41,
+      "solo_nuestro": 41,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -27481,25 +28165,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -27980,14 +28732,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "6cf204bd6f76c5dd"
+      "huella": "bdae2341ad5be386"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 11,
-      "solo_nuestro": 11,
+      "solo_ofm": 13,
+      "solo_nuestro": 13,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -28046,16 +28808,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -28143,7 +28895,7 @@
        "rank"
       ],
       "puntos": 2964,
-      "huella": "96abefd9a6ccf941"
+      "huella": "aba3c22eca9911e4"
      },
      "nuestro": {
       "n": 43,
@@ -28224,7 +28976,7 @@
        "rank"
       ],
       "puntos": 2964,
-      "huella": "41ad1dd42c0259c5"
+      "huella": "1dada9fee3fafbae"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -28371,7 +29123,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "55afae0ff7774945"
+      "huella": "78f118b5e958f22b"
      },
      "nuestro": {
       "n": 150,
@@ -28486,13 +29238,13 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "82508c56594cbb35"
+      "huella": "303933d5cb442b93"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 27,
-      "solo_nuestro": 27,
+      "solo_ofm": 33,
+      "solo_nuestro": 33,
       "muestra": [
        {
         "nombre": "Ambato",
@@ -28554,6 +29306,10 @@
          "name:hi": [
           null,
           "चोने"
+         ],
+         "name:ur": [
+          null,
+          "چونے، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -28759,14 +29515,24 @@
        "rank"
       ],
       "puntos": 66,
-      "huella": "eca66e8513e22eb6"
+      "huella": "ef2e2cc0d91f3467"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 9,
+      "solo_nuestro": 9,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -28821,16 +29587,6 @@
          "name:tr": [
           null,
           "Corazón"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Chacana",
-        "datos_distintos": {
-         "name:sv": [
-          "Chacana (berg)",
-          "Chacana"
          ]
         },
         "forma_igual": true
@@ -29066,13 +29822,13 @@
        "rank"
       ],
       "puntos": 210,
-      "huella": "64e5f51a3d2fd8de"
+      "huella": "3c659b80d8536605"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 17,
-      "solo_nuestro": 17,
+      "solo_ofm": 19,
+      "solo_nuestro": 19,
       "muestra": [
        {
         "nombre": "Ambato",
@@ -29124,6 +29880,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -29681,13 +30441,13 @@
        "rank"
       ],
       "puntos": 122,
-      "huella": "722c053f8417433d"
+      "huella": "2aaddff153090401"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 3,
-      "solo_nuestro": 3,
+      "solo_ofm": 4,
+      "solo_nuestro": 4,
       "muestra": [
        {
         "nombre": "Cayambe",
@@ -29705,6 +30465,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -29715,6 +30479,20 @@
          "name:hi": [
           null,
           "कोताकाची"
+         ],
+         "name:ur": [
+          null,
+          "کوتاکاچی"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Antonio Ante",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "انتونیو آنٹے کینٹن"
          ]
         },
         "forma_igual": true
@@ -30131,7 +30909,7 @@
        "rank"
       ],
       "puntos": 288,
-      "huella": "857b9a3b8f8f862b"
+      "huella": "f4fafb5f44703d5a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -30145,6 +30923,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -30401,7 +31183,7 @@
        "rank"
       ],
       "puntos": 156,
-      "huella": "1f9a3a1094a4598d"
+      "huella": "6f29fd46aad9679a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -30415,6 +31197,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -30516,7 +31302,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 4353,
+      "n": 4373,
       "nombres": [
        "1 One Sánduche",
        "1 Sánduche - Los mejores y más baratos sánduches",
@@ -30783,11 +31569,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 4353,
-      "huella": "e3778e69e34e99d5"
+      "puntos": 4373,
+      "huella": "ccaafcf111400ef1"
      },
      "nuestro": {
-      "n": 4353,
+      "n": 4373,
       "nombres": [
        "1 One Sánduche",
        "1 Sánduche - Los mejores y más baratos sánduches",
@@ -31055,8 +31841,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 4353,
-      "huella": "d0e8f749504827ac"
+      "puntos": 4373,
+      "huella": "616d1663bc234eec"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -31279,7 +32065,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -31405,7 +32191,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -31604,7 +32390,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -31721,13 +32507,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -32117,7 +32903,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -32213,7 +32999,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -32374,7 +33160,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -32491,13 +33277,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -32566,11 +33352,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -32819,7 +33605,7 @@
        "rank"
       ],
       "puntos": 6160,
-      "huella": "e80e31344fa78b20"
+      "huella": "b5c793c9f9341b8a"
      },
      "nuestro": {
       "n": 110,
@@ -32905,7 +33691,7 @@
        "rank"
       ],
       "puntos": 6160,
-      "huella": "5bb28884a9d7e2c8"
+      "huella": "78129eece0f98028"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -32964,7 +33750,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 93,
+      "n": 94,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -32980,7 +33766,7 @@
        "Cajamarca",
        "Cariamanga",
        "Chachapoyas",
-       "Chiclayo"
+       "Chepén"
       ],
       "clases": [
        "city/",
@@ -33074,11 +33860,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 93,
-      "huella": "c0de6b0af3c912e7"
+      "puntos": 94,
+      "huella": "b6ddf4b2ff53bf7a"
      },
      "nuestro": {
-      "n": 93,
+      "n": 94,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -33094,7 +33880,7 @@
        "Cajamarca",
        "Cariamanga",
        "Chachapoyas",
-       "Chiclayo"
+       "Chepén"
       ],
       "clases": [
        "city/",
@@ -33188,14 +33974,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 93,
-      "huella": "50f28257409a54c7"
+      "puntos": 94,
+      "huella": "19a0dbb900b62bce"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 49,
+      "solo_nuestro": 49,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -33264,11 +34050,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -33512,7 +34298,7 @@
        "rank"
       ],
       "puntos": 2975,
-      "huella": "6fb3edcc0a43cf63"
+      "huella": "728dc02695c5e809"
      },
      "nuestro": {
       "n": 62,
@@ -33596,7 +34382,7 @@
        "rank"
       ],
       "puntos": 2975,
-      "huella": "36991c78dfec10f3"
+      "huella": "0e5b14fe76632c96"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -33641,23 +34427,23 @@
     },
     "place": {
      "openfreemap": {
-      "n": 142,
+      "n": 145,
       "nombres": [
+       "Achu",
+       "Alto Ipacuma",
        "Amaluza",
        "Amazonas",
        "Ancón",
+       "Aramango",
        "Ayabaca",
        "Azogues",
        "Baba",
        "Babahoyo",
        "Balao",
        "Ballenita",
-       "Belén",
+       "Boca Ambuja",
        "Buenos Aires",
-       "Caleta Cruz",
-       "Caluma",
-       "Cancas",
-       "Cariamanga"
+       "Calabozo"
       ],
       "clases": [
        "city/",
@@ -33743,27 +34529,27 @@
        "name_int",
        "rank"
       ],
-      "puntos": 142,
-      "huella": "0c3693cc96ce8d5e"
+      "puntos": 145,
+      "huella": "e855de2b4c6d58b1"
      },
      "nuestro": {
-      "n": 142,
+      "n": 145,
       "nombres": [
+       "Achu",
+       "Alto Ipacuma",
        "Amaluza",
        "Amazonas",
        "Ancón",
+       "Aramango",
        "Ayabaca",
        "Azogues",
        "Baba",
        "Babahoyo",
        "Balao",
        "Ballenita",
-       "Belén",
+       "Boca Ambuja",
        "Buenos Aires",
-       "Caleta Cruz",
-       "Caluma",
-       "Cancas",
-       "Cariamanga"
+       "Calabozo"
       ],
       "clases": [
        "city/",
@@ -33849,14 +34635,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 142,
-      "huella": "5df012a21925b431"
+      "puntos": 145,
+      "huella": "c8182ef95e2d8e52"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 38,
-      "solo_nuestro": 38,
+      "solo_ofm": 49,
+      "solo_nuestro": 49,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -33897,31 +34683,103 @@
         "forma_igual": true
        },
        {
+        "nombre": "Talara",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "تالارا"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
           "Babahoyo (provinshuvudstad)",
           "Babahoyo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Sechura",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "सेचुरा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Macará",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "मकारा"
          ]
         },
         "forma_igual": true
@@ -34288,13 +35146,13 @@
        "rank"
       ],
       "puntos": 272,
-      "huella": "e42d98417359e476"
+      "huella": "7fcd7fe28facfc3d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 13,
-      "solo_nuestro": 13,
+      "solo_ofm": 18,
+      "solo_nuestro": 18,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -34325,6 +35183,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Zamora",
         "datos_distintos": {
          "name:ja": [
@@ -34350,52 +35290,6 @@
          "name:hi": [
           null,
           "यान्त्ज़ाज़ा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Celica",
-        "datos_distintos": {
-         "name:da": [
-          "Celica",
-          null
-         ],
-         "name:de": [
-          "Celica",
-          null
-         ],
-         "name:en": [
-          "Celica",
-          null
-         ],
-         "name:es": [
-          "Celica",
-          null
-         ],
-         "name:fr": [
-          "Celica",
-          null
-         ],
-         "name:ga": [
-          "Celica",
-          null
-         ],
-         "name:is": [
-          "Celica",
-          null
-         ],
-         "name:it": [
-          "Celica (Ecuador)",
-          null
-         ],
-         "name:nl": [
-          "Celica",
-          null
-         ],
-         "name:pl": [
-          "Celica (Ekwador)",
-          null
          ]
         },
         "forma_igual": true
@@ -34459,7 +35353,7 @@
        "name_int"
       ],
       "puntos": 2521,
-      "huella": "451341d878fcb036"
+      "huella": "62497c29f55fbbf5"
      },
      "nuestro": {
       "n": 42,
@@ -34508,7 +35402,7 @@
        "name_int"
       ],
       "puntos": 2521,
-      "huella": "eae829e511ab5866"
+      "huella": "6e64076e6639ea5e"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -34838,13 +35732,13 @@
        "rank"
       ],
       "puntos": 172,
-      "huella": "4b811d58b1b2f4e4"
+      "huella": "b63bd503b2855641"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 2,
-      "solo_nuestro": 2,
+      "solo_ofm": 5,
+      "solo_nuestro": 5,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -34870,6 +35764,36 @@
          "name:hi": [
           null,
           "एल तांबो"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Gualaquiza",
+        "datos_distintos": {
+         "name:ur": [
+          "جوالاقویزا",
+          "گوالاکیسا"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Nulti",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "نولتی، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Llacao",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "یاکاؤ، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -35306,13 +36230,13 @@
        "rank"
       ],
       "puntos": 352,
-      "huella": "8faa8adcc494c1ab"
+      "huella": "76ef21ce4138ea33"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 1,
-      "solo_nuestro": 1,
+      "solo_ofm": 5,
+      "solo_nuestro": 5,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -35328,6 +36252,46 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Nulti",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "نولتی، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Llacao",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "یاکاؤ، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Ricaurte",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "ریکاورتے، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "El Carmen de Sinincay",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "سینسینکے"
          ]
         },
         "forma_igual": true
@@ -35765,13 +36729,13 @@
        "rank"
       ],
       "puntos": 327,
-      "huella": "3747f5dafd993e24"
+      "huella": "dd82d0b97bf99c32"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 1,
-      "solo_nuestro": 1,
+      "solo_ofm": 5,
+      "solo_nuestro": 5,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -35787,6 +36751,46 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Nulti",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "نولتی، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Llacao",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "یاکاؤ، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Ricaurte",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "ریکاورتے، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "El Carmen de Sinincay",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "سینسینکے"
          ]
         },
         "forma_igual": true
@@ -36223,13 +37227,13 @@
        "rank"
       ],
       "puntos": 125,
-      "huella": "08b02c03061691cc"
+      "huella": "529c37e3b2502f3d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 1,
-      "solo_nuestro": 1,
+      "solo_ofm": 4,
+      "solo_nuestro": 4,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -36245,6 +37249,36 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Nulti",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "نولتی، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Ricaurte",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "ریکاورتے، ایکواڈور"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "El Carmen de Sinincay",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "سینسینکے"
          ]
         },
         "forma_igual": true
@@ -36861,7 +37895,7 @@
        "subclass"
       ],
       "puntos": 5141,
-      "huella": "75fa7938a34b627a"
+      "huella": "e46de21ff301dc5a"
      },
      "nuestro": {
       "n": 5141,
@@ -37102,7 +38136,7 @@
        "subclass"
       ],
       "puntos": 5141,
-      "huella": "101d194128958397"
+      "huella": "ba5b29b299faf022"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -37437,7 +38471,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -37563,7 +38597,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -37762,7 +38796,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -37879,13 +38913,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -38275,7 +39309,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -38371,7 +39405,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -38532,7 +39566,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -38649,13 +39683,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -38724,11 +39758,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -39080,14 +40114,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "85af50ab13cb4006"
+      "huella": "e2fc61f9e5cff547"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "El Altar",
         "datos_distintos": {
@@ -39098,6 +40142,16 @@
          "name:tr": [
           null,
           "El Altar"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
          ]
         },
         "forma_igual": true
@@ -39128,38 +40182,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -39252,7 +40274,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "b43ee72fdb29f916"
+      "huella": "c5e5510529009d39"
      },
      "nuestro": {
       "n": 78,
@@ -39338,7 +40360,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "14e89816644659e6"
+      "huella": "cba162fc26e0aaf8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -39383,7 +40405,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -39494,11 +40516,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "5a1a8bc9f48de605"
+      "puntos": 89,
+      "huella": "51cd1cb5591ae70d"
      },
      "nuestro": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -39609,14 +40631,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "c64fb6ef1a0102d6"
+      "puntos": 89,
+      "huella": "2b50d3419194ec63"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -39675,25 +40697,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -40217,13 +41307,13 @@
        "rank"
       ],
       "puntos": 77,
-      "huella": "d49fa4ba66921943"
+      "huella": "43d128cc6fd28b21"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 20,
-      "solo_nuestro": 20,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Manta",
@@ -40279,6 +41369,10 @@
          "name:hi": [
           null,
           "चोने"
+         ],
+         "name:ur": [
+          null,
+          "چونے، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -40289,6 +41383,10 @@
          "name:hi": [
           null,
           "सान लोरेंजो"
+         ],
+         "name:ur": [
+          null,
+          "سان لورینزو، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -40523,7 +41621,7 @@
        "rank"
       ],
       "puntos": 154,
-      "huella": "dbf32ba438732ac6"
+      "huella": "d470eebd221849c0"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -40575,6 +41673,10 @@
          "name:hi": [
           null,
           "चोने"
+         ],
+         "name:ur": [
+          null,
+          "چونے، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -40593,6 +41695,10 @@
          "name:ka": [
           "კევედო (ქალაქი)",
           "კევედო"
+         ],
+         "name:ur": [
+          "کیوویدو",
+          "کیویدو، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -40954,7 +42060,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "90f5fbd1061c8b30"
+      "huella": "5f7ce6f3bfea892d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -40996,6 +42102,10 @@
          "name:hi": [
           null,
           "बाइया दे काराकेस"
+         ],
+         "name:ur": [
+          null,
+          "باہیا دے کاراکیس"
          ]
         },
         "forma_igual": true
@@ -41006,6 +42116,10 @@
          "name:hi": [
           null,
           "तोसागुआ"
+         ],
+         "name:ur": [
+          null,
+          "توساگوا"
          ]
         },
         "forma_igual": true
@@ -41016,6 +42130,10 @@
          "name:hi": [
           null,
           "मोंते क्रिस्ति"
+         ],
+         "name:ur": [
+          null,
+          "مونتے کریستی، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -41243,7 +42361,7 @@
        "rank"
       ],
       "puntos": 67,
-      "huella": "1d526f778e01ffe6"
+      "huella": "ccef57110cc41867"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -41275,6 +42393,10 @@
          "name:hi": [
           null,
           "मोंते क्रिस्ति"
+         ],
+         "name:ur": [
+          null,
+          "مونتے کریستی، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -41486,7 +42608,7 @@
        "rank"
       ],
       "puntos": 37,
-      "huella": "04dad9122725c638"
+      "huella": "43458a8e7e33b9c9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -41518,6 +42640,10 @@
          "name:hi": [
           null,
           "मोंते क्रिस्ति"
+         ],
+         "name:ur": [
+          null,
+          "مونتے کریستی، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -41725,7 +42851,7 @@
        "rank"
       ],
       "puntos": 13,
-      "huella": "6be1ea61e547800c"
+      "huella": "ba109af90a43131f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -41757,6 +42883,10 @@
          "name:hi": [
           null,
           "मोंते क्रिस्ति"
+         ],
+         "name:ur": [
+          null,
+          "مونتے کریستی، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -42190,7 +43320,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -42316,7 +43446,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -42515,7 +43645,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -42632,13 +43762,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -43028,7 +44158,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -43124,7 +44254,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -43285,7 +44415,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -43402,13 +44532,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -43477,11 +44607,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -43833,14 +44963,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "85af50ab13cb4006"
+      "huella": "e2fc61f9e5cff547"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "El Altar",
         "datos_distintos": {
@@ -43851,6 +44991,16 @@
          "name:tr": [
           null,
           "El Altar"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
          ]
         },
         "forma_igual": true
@@ -43881,38 +45031,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -44005,7 +45123,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "b43ee72fdb29f916"
+      "huella": "c5e5510529009d39"
      },
      "nuestro": {
       "n": 78,
@@ -44091,7 +45209,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "14e89816644659e6"
+      "huella": "cba162fc26e0aaf8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -44136,7 +45254,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -44247,11 +45365,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "5a1a8bc9f48de605"
+      "puntos": 89,
+      "huella": "51cd1cb5591ae70d"
      },
      "nuestro": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -44362,14 +45480,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "c64fb6ef1a0102d6"
+      "puntos": 89,
+      "huella": "2b50d3419194ec63"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -44428,25 +45546,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -44910,13 +46096,13 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "1a601120e2bbe329"
+      "huella": "81234de88616e6d3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 2,
-      "solo_nuestro": 2,
+      "solo_ofm": 3,
+      "solo_nuestro": 3,
       "muestra": [
        {
         "nombre": "El Altar",
@@ -44938,6 +46124,16 @@
          "name:tr": [
           null,
           "Carihuairazo"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Tungurahua",
+        "datos_distintos": {
+         "name:en": [
+          "Tungurahua volcano",
+          "Tungurahua"
          ]
         },
         "forma_igual": true
@@ -45028,7 +46224,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "c6d2fc699d444166"
+      "huella": "ab5db7c88dc7ee8b"
      },
      "nuestro": {
       "n": 43,
@@ -45112,7 +46308,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "e1591ea4e8dee09f"
+      "huella": "7b758d4f3f7f7e12"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -45259,7 +46455,7 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "27e1003d7f4627a8"
+      "huella": "bde207268cb596b7"
      },
      "nuestro": {
       "n": 138,
@@ -45374,13 +46570,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "bf8362754a49dd48"
+      "huella": "9e84a5017293dea8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -45429,6 +46625,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ambato",
         "datos_distintos": {
          "name:az": [
@@ -45444,16 +46722,6 @@
          "name:sv": [
           "Babahoyo (provinshuvudstad)",
           "Babahoyo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Jipijapa",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "जिपिजापा"
          ]
         },
         "forma_igual": true
@@ -46082,13 +47350,13 @@
        "rank"
       ],
       "puntos": 268,
-      "huella": "bb295c2c36b7312a"
+      "huella": "d7b5368e51c4545f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 18,
+      "solo_nuestro": 18,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -46104,6 +47372,88 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -46144,16 +47494,6 @@
          "name:hi": [
           null,
           "ज़ारूमिल्ला"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Puerto Pizarro",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "पुएर्टो पिज़ारो"
          ]
         },
         "forma_igual": true
@@ -48280,7 +49620,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -48406,7 +49746,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -48605,7 +49945,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -48722,13 +50062,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -49118,7 +50458,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -49214,7 +50554,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -49375,7 +50715,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -49492,13 +50832,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -49567,11 +50907,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -49923,14 +51263,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "85af50ab13cb4006"
+      "huella": "e2fc61f9e5cff547"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "El Altar",
         "datos_distintos": {
@@ -49941,6 +51291,16 @@
          "name:tr": [
           null,
           "El Altar"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
          ]
         },
         "forma_igual": true
@@ -49971,38 +51331,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -50095,7 +51423,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "b43ee72fdb29f916"
+      "huella": "c5e5510529009d39"
      },
      "nuestro": {
       "n": 78,
@@ -50181,7 +51509,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "14e89816644659e6"
+      "huella": "cba162fc26e0aaf8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -50226,7 +51554,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -50337,11 +51665,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "5a1a8bc9f48de605"
+      "puntos": 89,
+      "huella": "51cd1cb5591ae70d"
      },
      "nuestro": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -50452,14 +51780,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "c64fb6ef1a0102d6"
+      "puntos": 89,
+      "huella": "2b50d3419194ec63"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -50518,25 +51846,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -51000,13 +52396,13 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "1a601120e2bbe329"
+      "huella": "81234de88616e6d3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 2,
-      "solo_nuestro": 2,
+      "solo_ofm": 3,
+      "solo_nuestro": 3,
       "muestra": [
        {
         "nombre": "El Altar",
@@ -51028,6 +52424,16 @@
          "name:tr": [
           null,
           "Carihuairazo"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Tungurahua",
+        "datos_distintos": {
+         "name:en": [
+          "Tungurahua volcano",
+          "Tungurahua"
          ]
         },
         "forma_igual": true
@@ -51118,7 +52524,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "c6d2fc699d444166"
+      "huella": "ab5db7c88dc7ee8b"
      },
      "nuestro": {
       "n": 43,
@@ -51202,7 +52608,7 @@
        "rank"
       ],
       "puntos": 1259,
-      "huella": "e1591ea4e8dee09f"
+      "huella": "7b758d4f3f7f7e12"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -51349,7 +52755,7 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "27e1003d7f4627a8"
+      "huella": "bde207268cb596b7"
      },
      "nuestro": {
       "n": 138,
@@ -51464,13 +52870,13 @@
        "rank"
       ],
       "puntos": 138,
-      "huella": "bf8362754a49dd48"
+      "huella": "9e84a5017293dea8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -51519,6 +52925,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Ambato",
         "datos_distintos": {
          "name:az": [
@@ -51534,16 +53022,6 @@
          "name:sv": [
           "Babahoyo (provinshuvudstad)",
           "Babahoyo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Jipijapa",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "जिपिजापा"
          ]
         },
         "forma_igual": true
@@ -52166,13 +53644,13 @@
        "rank"
       ],
       "puntos": 278,
-      "huella": "33f3f1ccf1d797c6"
+      "huella": "db42a5a7533d1b86"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 18,
-      "solo_nuestro": 18,
+      "solo_ofm": 19,
+      "solo_nuestro": 19,
       "muestra": [
        {
         "nombre": "Manta",
@@ -52226,6 +53704,10 @@
          "name:ka": [
           "კევედო (ქალაქი)",
           "კევედო"
+         ],
+         "name:ur": [
+          "کیوویدو",
+          "کیویدو، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -52623,7 +54105,7 @@
        "rank"
       ],
       "puntos": 195,
-      "huella": "f746f3fce22ae5d4"
+      "huella": "3e0813c1f734834d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -52677,6 +54159,10 @@
          "name:hi": [
           null,
           "विंसेस"
+         ],
+         "name:ur": [
+          null,
+          "وینسیس"
          ]
         },
         "forma_igual": true
@@ -53631,7 +55117,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -53757,7 +55243,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -53956,7 +55442,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -54073,13 +55559,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -54469,7 +55955,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -54565,7 +56051,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -54726,7 +56212,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -54843,13 +56329,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -54918,11 +56404,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -55274,14 +56760,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "85af50ab13cb4006"
+      "huella": "e2fc61f9e5cff547"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 8,
-      "solo_nuestro": 8,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "El Altar",
         "datos_distintos": {
@@ -55292,6 +56788,16 @@
          "name:tr": [
           null,
           "El Altar"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
          ]
         },
         "forma_igual": true
@@ -55322,38 +56828,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -55446,7 +56920,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "b43ee72fdb29f916"
+      "huella": "c5e5510529009d39"
      },
      "nuestro": {
       "n": 78,
@@ -55532,7 +57006,7 @@
        "rank"
       ],
       "puntos": 1987,
-      "huella": "14e89816644659e6"
+      "huella": "cba162fc26e0aaf8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -55577,7 +57051,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -55688,11 +57162,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "5a1a8bc9f48de605"
+      "puntos": 89,
+      "huella": "51cd1cb5591ae70d"
      },
      "nuestro": {
-      "n": 88,
+      "n": 89,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -55803,14 +57277,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 88,
-      "huella": "c64fb6ef1a0102d6"
+      "puntos": 89,
+      "huella": "2b50d3419194ec63"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 31,
-      "solo_nuestro": 31,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -55869,25 +57343,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -56441,7 +57983,7 @@
        "rank"
       ],
       "puntos": 91,
-      "huella": "952b7ad115c12684"
+      "huella": "7100456f1fa34f82"
      },
      "nuestro": {
       "n": 91,
@@ -56556,13 +58098,13 @@
        "rank"
       ],
       "puntos": 91,
-      "huella": "c7788c434445416a"
+      "huella": "78f3080ef8ad3548"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 28,
-      "solo_nuestro": 28,
+      "solo_ofm": 32,
+      "solo_nuestro": 32,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -56611,6 +58153,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
@@ -56626,16 +58250,6 @@
          "name:hi": [
           null,
           "जिपिजापा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Chone",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "चोने"
          ]
         },
         "forma_igual": true
@@ -56961,7 +58575,7 @@
        "rank"
       ],
       "puntos": 77,
-      "huella": "166aeaf361cba0be"
+      "huella": "57d4ebc52d605bd2"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -56975,6 +58589,10 @@
          "name:hi": [
           null,
           "ला लिबर्ताद"
+         ],
+         "name:ur": [
+          null,
+          "لا لیبرتاد، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -57427,7 +59045,7 @@
        "rank"
       ],
       "puntos": 50,
-      "huella": "6b5842906def8cbe"
+      "huella": "3f3c2bf03612d62a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -57441,6 +59059,10 @@
          "name:hi": [
           null,
           "ला लिबर्ताद"
+         ],
+         "name:ur": [
+          null,
+          "لا لیبرتاد، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -57732,7 +59354,7 @@
        "rank"
       ],
       "puntos": 47,
-      "huella": "450d26b6d7ec6993"
+      "huella": "e93a4ea88236cd58"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -57746,6 +59368,10 @@
          "name:hi": [
           null,
           "ला लिबर्ताद"
+         ],
+         "name:ur": [
+          null,
+          "لا لیبرتاد، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -57976,6 +59602,7 @@
        "name:ro",
        "name:sq",
        "name:sv",
+       "name:ur",
        "name:zh",
        "name_de",
        "name_en",
@@ -57983,7 +59610,7 @@
        "rank"
       ],
       "puntos": 12,
-      "huella": "f1cba98cd1ff1481"
+      "huella": "785bdb6b783592c2"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -57997,6 +59624,10 @@
          "name:hi": [
           null,
           "ला लिबर्ताद"
+         ],
+         "name:ur": [
+          null,
+          "لا لیبرتاد، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -58205,6 +59836,7 @@
        "name:ro",
        "name:sq",
        "name:sv",
+       "name:ur",
        "name:zh",
        "name_de",
        "name_en",
@@ -58212,7 +59844,7 @@
        "rank"
       ],
       "puntos": 6,
-      "huella": "fd9b67ef10eaf313"
+      "huella": "9b3a6fa5866ce0ec"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -58226,6 +59858,10 @@
          "name:hi": [
           null,
           "ला लिबर्ताद"
+         ],
+         "name:ur": [
+          null,
+          "لا لیبرتاد، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -58275,7 +59911,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 241,
+      "n": 243,
       "nombres": [
        "AG SALINAS",
        "Acuario",
@@ -58390,11 +60026,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 241,
-      "huella": "c19bba94a7ef5313"
+      "puntos": 243,
+      "huella": "4c2f2507658531d2"
      },
      "nuestro": {
-      "n": 241,
+      "n": 243,
       "nombres": [
        "AG SALINAS",
        "Acuario",
@@ -58510,8 +60146,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 241,
-      "huella": "e8d5dda376c9e7c2"
+      "puntos": 243,
+      "huella": "838fca479706cdd8"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -58805,7 +60441,7 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "a1490b5e81a46717"
+      "huella": "7c278338895f4cdb"
      },
      "nuestro": {
       "n": 671,
@@ -58940,13 +60576,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "7366e09a1379c832"
+      "huella": "33f0f7d66cebc4ea"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 24,
-      "solo_nuestro": 24,
+      "solo_ofm": 26,
+      "solo_nuestro": 26,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -59147,7 +60783,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "04f97ecb6e3d7fd5"
+      "huella": "3b9676f3e1f99fec"
      },
      "nuestro": {
       "n": 229,
@@ -59264,14 +60900,36 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "de1f2cd047850543"
+      "huella": "5d189e65ec3d7a38"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 28,
-      "solo_nuestro": 28,
+      "solo_ofm": 38,
+      "solo_nuestro": 38,
       "muestra": [
+       {
+        "nombre": "Caracas",
+        "datos_distintos": {
+         "name:no": [
+          null,
+          "Caracas"
+         ],
+         "name:te": [
+          "కరాకస్",
+          "కారకాస్"
+         ],
+         "name:tok": [
+          null,
+          "Caracas"
+         ],
+         "name:tr": [
+          "Caracas",
+          "Karakas"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Ji-Paraná",
         "datos_distintos": {
@@ -59303,6 +60961,20 @@
         "forma_igual": true
        },
        {
+        "nombre": "Riberalta",
+        "datos_distintos": {
+         "name:uk": [
+          null,
+          "Риберальта"
+         ],
+         "name:ur": [
+          null,
+          "ریبیرالتا"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Cuenca",
         "datos_distintos": {
          "name:az": [
@@ -59316,26 +60988,6 @@
          "name:sr": [
           "Куенка (Еквадор)",
           "Куенка"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Piura",
-        "datos_distintos": {
-         "name:az": [
-          null,
-          "Piura"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Puerto Ayacucho",
-        "datos_distintos": {
-         "name:id": [
-          null,
-          "Puerto Ayacucho"
          ]
         },
         "forma_igual": true
@@ -59684,7 +61336,7 @@
        "rank"
       ],
       "puntos": 9220,
-      "huella": "fbf835bfab96763d"
+      "huella": "be52f6187bf5ad83"
      },
      "nuestro": {
       "n": 252,
@@ -59783,7 +61435,7 @@
        "rank"
       ],
       "puntos": 9220,
-      "huella": "c24611093a64752b"
+      "huella": "bb7dc0b9adf434f4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -59944,7 +61596,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "ee48a8db0d773964"
+      "huella": "5b4e2997ef35a258"
      },
      "nuestro": {
       "n": 167,
@@ -60061,13 +61713,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "54389087f17a1e9b"
+      "huella": "626a89bc0916f950"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 35,
-      "solo_nuestro": 35,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -60758,14 +62410,24 @@
        "rank"
       ],
       "puntos": 45,
-      "huella": "dafe5a6030e8fd7e"
+      "huella": "b4bfcf5c0a17c90d"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 10,
-      "solo_nuestro": 10,
+      "solo_ofm": 13,
+      "solo_nuestro": 13,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -60799,6 +62461,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Sangay",
+        "datos_distintos": {
+         "name:en": [
+          "Sangay volcano",
+          "Sangay"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Illiniza Sur",
         "datos_distintos": {
          "name:tr": [
@@ -60814,38 +62486,6 @@
          "name:tr": [
           null,
           "Illiniza"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Carihuairazo",
-        "datos_distintos": {
-         "name:tr": [
-          null,
-          "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cotacachi",
-        "datos_distintos": {
-         "name:de": [
-          "Cotacachi (Vulkan)",
-          "Cotacachi"
-         ],
-         "name:eo": [
-          "Kotakaĉi (vulkano)",
-          "Kotakaĉi"
-         ],
-         "name:lt": [
-          "Kotakačis (ugnikalnis)",
-          "Kotakačis"
-         ],
-         "name:tr": [
-          null,
-          "Cotacachi Yanardağı"
          ]
         },
         "forma_igual": true
@@ -60947,7 +62587,7 @@
        "rank"
       ],
       "puntos": 4475,
-      "huella": "a7a10b5f8eba7d10"
+      "huella": "8eaa171aa2fc2843"
      },
      "nuestro": {
       "n": 100,
@@ -61042,7 +62682,7 @@
        "rank"
       ],
       "puntos": 4475,
-      "huella": "79c0490c94935485"
+      "huella": "6cc616f3169d923f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -61209,7 +62849,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "8bf49c69c132f230"
+      "huella": "790fdb7a9f69142a"
      },
      "nuestro": {
       "n": 117,
@@ -61324,13 +62964,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "ab48a08b898bc114"
+      "huella": "5da2d046fc4675af"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 33,
-      "solo_nuestro": 33,
+      "solo_ofm": 41,
+      "solo_nuestro": 41,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -61389,25 +63029,93 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Ibarra",
+        "nombre": "Machala",
         "datos_distintos": {
-         "name:ka": [
-          "იბარა (ეკვადორი)",
-          "იბარა"
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
          ],
          "name:sv": [
-          "Ibarra (kanton)",
-          "Ibarra"
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
          ]
         },
         "forma_igual": true
@@ -61888,14 +63596,24 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "6cf204bd6f76c5dd"
+      "huella": "bdae2341ad5be386"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 11,
-      "solo_nuestro": 11,
+      "solo_ofm": 13,
+      "solo_nuestro": 13,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Cayambe",
         "datos_distintos": {
@@ -61954,16 +63672,6 @@
          "name:tr": [
           null,
           "Carihuairazo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Volcán Pichincha",
-        "datos_distintos": {
-         "name:eu": [
-          "Pichincha (sumendia)",
-          "Pichincha"
          ]
         },
         "forma_igual": true
@@ -62051,7 +63759,7 @@
        "rank"
       ],
       "puntos": 2964,
-      "huella": "96abefd9a6ccf941"
+      "huella": "aba3c22eca9911e4"
      },
      "nuestro": {
       "n": 43,
@@ -62132,7 +63840,7 @@
        "rank"
       ],
       "puntos": 2964,
-      "huella": "41ad1dd42c0259c5"
+      "huella": "1dada9fee3fafbae"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -62279,7 +63987,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "55afae0ff7774945"
+      "huella": "78f118b5e958f22b"
      },
      "nuestro": {
       "n": 150,
@@ -62394,13 +64102,13 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "82508c56594cbb35"
+      "huella": "303933d5cb442b93"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 27,
-      "solo_nuestro": 27,
+      "solo_ofm": 33,
+      "solo_nuestro": 33,
       "muestra": [
        {
         "nombre": "Ambato",
@@ -62462,6 +64170,10 @@
          "name:hi": [
           null,
           "चोने"
+         ],
+         "name:ur": [
+          null,
+          "چونے، ایکواڈور"
          ]
         },
         "forma_igual": true
@@ -62689,14 +64401,24 @@
        "rank"
       ],
       "puntos": 49,
-      "huella": "41bac0dd5a28ad16"
+      "huella": "0a459bf60d73faca"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 5,
-      "solo_nuestro": 5,
+      "solo_ofm": 7,
+      "solo_nuestro": 7,
       "muestra": [
+       {
+        "nombre": "Cotopaxi",
+        "datos_distintos": {
+         "name:en": [
+          "Cotopaxi volcano",
+          "Cotopaxi"
+         ]
+        },
+        "forma_igual": true
+       },
        {
         "nombre": "Illiniza Sur",
         "datos_distintos": {
@@ -62728,21 +64450,21 @@
         "forma_igual": true
        },
        {
-        "nombre": "Corazón",
+        "nombre": "Tungurahua",
         "datos_distintos": {
-         "name:tr": [
-          null,
-          "Corazón"
+         "name:en": [
+          "Tungurahua volcano",
+          "Tungurahua"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Rumiñahui",
+        "nombre": "Corazón",
         "datos_distintos": {
          "name:tr": [
           null,
-          "Rumiñahui"
+          "Corazón"
          ]
         },
         "forma_igual": true
@@ -62820,7 +64542,7 @@
        "rank"
       ],
       "puntos": 1276,
-      "huella": "1cd850bd057937ef"
+      "huella": "9428373fa0ada5e1"
      },
      "nuestro": {
       "n": 18,
@@ -62891,7 +64613,7 @@
        "rank"
       ],
       "puntos": 1276,
-      "huella": "392d60792ed0fd3f"
+      "huella": "9ee2a810526f1915"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -63149,13 +64871,13 @@
        "rank"
       ],
       "puntos": 214,
-      "huella": "2514f75d1d698334"
+      "huella": "9d06472edb8afa8f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 13,
-      "solo_nuestro": 13,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Ambato",
@@ -63183,6 +64905,10 @@
          "name:hi": [
           null,
           "सांगोल्की"
+         ],
+         "name:ur": [
+          null,
+          "سانگولکی"
          ]
         },
         "forma_igual": true
@@ -63202,25 +64928,21 @@
         "forma_igual": true
        },
        {
-        "nombre": "Baños",
+        "nombre": "Chillanes",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "बानोस"
-         ],
-         "name:pl": [
-          "Baños (Ekwador)",
-          "Baños"
+          "چییانس کینٹن"
          ]
         },
         "forma_igual": true
        },
        {
-        "nombre": "Pelileo",
+        "nombre": "Mera",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "पेलिलेओ"
+          "میرا، پاستاسا"
          ]
         },
         "forma_igual": true
@@ -63526,13 +65248,13 @@
        "rank"
       ],
       "puntos": 55,
-      "huella": "4bd89283ef58429d"
+      "huella": "5ec47ab0ced78852"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 1,
-      "solo_nuestro": 1,
+      "solo_ofm": 2,
+      "solo_nuestro": 2,
       "muestra": [
        {
         "nombre": "Carihuairazo",
@@ -63540,6 +65262,16 @@
          "name:tr": [
           null,
           "Carihuairazo"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Tungurahua",
+        "datos_distintos": {
+         "name:en": [
+          "Tungurahua volcano",
+          "Tungurahua"
          ]
         },
         "forma_igual": true
@@ -63839,13 +65571,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "408919da5d04d2dd"
+      "huella": "f83fe388f62118c5"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 7,
-      "solo_nuestro": 7,
+      "solo_ofm": 8,
+      "solo_nuestro": 8,
       "muestra": [
        {
         "nombre": "Ambato",
@@ -63853,6 +65585,16 @@
          "name:az": [
           null,
           "Ambato"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Mera",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "میرا، پاستاسا"
          ]
         },
         "forma_igual": true
@@ -63897,16 +65639,6 @@
          "name:hi": [
           null,
           "साकिसिली"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "San Miguel",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "सान मिगुएल"
          ]
         },
         "forma_igual": true
@@ -65445,7 +67177,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "9b155412f440f007"
+      "huella": "bd3dba91ab207782"
      },
      "nuestro": {
       "n": 267,
@@ -65571,7 +67303,7 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c3d7ed0b1708979d"
+      "huella": "c943505ed8bd210f"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -65770,7 +67502,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "d8819b68a846d7b8"
+      "huella": "1e73f8ada10f93e8"
      },
      "nuestro": {
       "n": 160,
@@ -65887,13 +67619,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "c8d89b1c23d588c6"
+      "huella": "4d229c12cf9973c7"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 16,
-      "solo_nuestro": 16,
+      "solo_ofm": 22,
+      "solo_nuestro": 22,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -66283,7 +68015,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "dfd496245f4a1960"
+      "huella": "b5c4d26a598ea490"
      },
      "nuestro": {
       "n": 156,
@@ -66379,7 +68111,7 @@
        "rank"
       ],
       "puntos": 4717,
-      "huella": "6212dfbf6089c641"
+      "huella": "123f02be13887f43"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -66540,7 +68272,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "eaba3b1e2a15b7cf"
+      "huella": "e60c1d4822d07bfa"
      },
      "nuestro": {
       "n": 117,
@@ -66657,13 +68389,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "4f7fe992c6811bf3"
+      "huella": "0180553f131d1ed4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 32,
-      "solo_nuestro": 32,
+      "solo_ofm": 40,
+      "solo_nuestro": 40,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -66732,11 +68464,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Contamana",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:hi": [
+         "name:ur": [
           null,
-          "कोंटामाना"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -66985,7 +68717,7 @@
        "rank"
       ],
       "puntos": 6160,
-      "huella": "e80e31344fa78b20"
+      "huella": "b5c793c9f9341b8a"
      },
      "nuestro": {
       "n": 110,
@@ -67071,7 +68803,7 @@
        "rank"
       ],
       "puntos": 6160,
-      "huella": "5bb28884a9d7e2c8"
+      "huella": "78129eece0f98028"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -67130,7 +68862,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 93,
+      "n": 94,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -67146,7 +68878,7 @@
        "Cajamarca",
        "Cariamanga",
        "Chachapoyas",
-       "Chiclayo"
+       "Chepén"
       ],
       "clases": [
        "city/",
@@ -67240,11 +68972,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 93,
-      "huella": "c0de6b0af3c912e7"
+      "puntos": 94,
+      "huella": "b6ddf4b2ff53bf7a"
      },
      "nuestro": {
-      "n": 93,
+      "n": 94,
       "nombres": [
        "Amazonas",
        "Ambato",
@@ -67260,7 +68992,7 @@
        "Cajamarca",
        "Cariamanga",
        "Chachapoyas",
-       "Chiclayo"
+       "Chepén"
       ],
       "clases": [
        "city/",
@@ -67354,14 +69086,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 93,
-      "huella": "50f28257409a54c7"
+      "puntos": 94,
+      "huella": "19a0dbb900b62bce"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 49,
+      "solo_nuestro": 49,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -67430,11 +69162,11 @@
         "forma_igual": true
        },
        {
-        "nombre": "Ambato",
+        "nombre": "Talara",
         "datos_distintos": {
-         "name:az": [
+         "name:ur": [
           null,
-          "Ambato"
+          "تالارا"
          ]
         },
         "forma_igual": true
@@ -67678,7 +69410,7 @@
        "rank"
       ],
       "puntos": 2975,
-      "huella": "6fb3edcc0a43cf63"
+      "huella": "728dc02695c5e809"
      },
      "nuestro": {
       "n": 62,
@@ -67762,7 +69494,7 @@
        "rank"
       ],
       "puntos": 2975,
-      "huella": "36991c78dfec10f3"
+      "huella": "0e5b14fe76632c96"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -67807,23 +69539,23 @@
     },
     "place": {
      "openfreemap": {
-      "n": 142,
+      "n": 145,
       "nombres": [
+       "Achu",
+       "Alto Ipacuma",
        "Amaluza",
        "Amazonas",
        "Ancón",
+       "Aramango",
        "Ayabaca",
        "Azogues",
        "Baba",
        "Babahoyo",
        "Balao",
        "Ballenita",
-       "Belén",
+       "Boca Ambuja",
        "Buenos Aires",
-       "Caleta Cruz",
-       "Caluma",
-       "Cancas",
-       "Cariamanga"
+       "Calabozo"
       ],
       "clases": [
        "city/",
@@ -67909,27 +69641,27 @@
        "name_int",
        "rank"
       ],
-      "puntos": 142,
-      "huella": "0c3693cc96ce8d5e"
+      "puntos": 145,
+      "huella": "e855de2b4c6d58b1"
      },
      "nuestro": {
-      "n": 142,
+      "n": 145,
       "nombres": [
+       "Achu",
+       "Alto Ipacuma",
        "Amaluza",
        "Amazonas",
        "Ancón",
+       "Aramango",
        "Ayabaca",
        "Azogues",
        "Baba",
        "Babahoyo",
        "Balao",
        "Ballenita",
-       "Belén",
+       "Boca Ambuja",
        "Buenos Aires",
-       "Caleta Cruz",
-       "Caluma",
-       "Cancas",
-       "Cariamanga"
+       "Calabozo"
       ],
       "clases": [
        "city/",
@@ -68015,14 +69747,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 142,
-      "huella": "5df012a21925b431"
+      "puntos": 145,
+      "huella": "c8182ef95e2d8e52"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 38,
-      "solo_nuestro": 38,
+      "solo_ofm": 49,
+      "solo_nuestro": 49,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -68063,31 +69795,103 @@
         "forma_igual": true
        },
        {
+        "nombre": "Talara",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "تالارا"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Babahoyo",
         "datos_distintos": {
          "name:sv": [
           "Babahoyo (provinshuvudstad)",
           "Babahoyo"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Sechura",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "सेचुरा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Macará",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "मकारा"
          ]
         },
         "forma_igual": true
@@ -68253,17 +70057,17 @@
     },
     "place": {
      "openfreemap": {
-      "n": 234,
+      "n": 243,
       "nombres": [
        "28 de Mayo (Yacuambi)",
        "Abañín",
+       "Achu",
        "Alamor",
        "Alusaca",
        "Amaluza",
        "Arenillas",
        "Asao",
        "Ayabaca",
-       "Badeal",
        "Bajaña",
        "Bajo Alto",
        "Balao",
@@ -68343,21 +70147,21 @@
        "name_int",
        "rank"
       ],
-      "puntos": 234,
-      "huella": "427f8cee21ab944c"
+      "puntos": 243,
+      "huella": "4652203846024def"
      },
      "nuestro": {
-      "n": 234,
+      "n": 243,
       "nombres": [
        "28 de Mayo (Yacuambi)",
        "Abañín",
+       "Achu",
        "Alamor",
        "Alusaca",
        "Amaluza",
        "Arenillas",
        "Asao",
        "Ayabaca",
-       "Badeal",
        "Bajaña",
        "Bajo Alto",
        "Balao",
@@ -68436,14 +70240,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 234,
-      "huella": "0c361e1625a227a6"
+      "puntos": 243,
+      "huella": "53fd0c8bc46fbc18"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 14,
-      "solo_nuestro": 14,
+      "solo_ofm": 18,
+      "solo_nuestro": 18,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -68474,6 +70278,88 @@
         "forma_igual": true
        },
        {
+        "nombre": "Machala",
+        "datos_distintos": {
+         "name:ca": [
+          "Machala",
+          null
+         ],
+         "name:cs": [
+          "Machala",
+          null
+         ],
+         "name:da": [
+          "Machala",
+          null
+         ],
+         "name:de": [
+          "Machala",
+          null
+         ],
+         "name:es": [
+          "Machala",
+          null
+         ],
+         "name:fi": [
+          "Machala",
+          null
+         ],
+         "name:fr": [
+          "Machala",
+          null
+         ],
+         "name:hr": [
+          "Machala",
+          null
+         ],
+         "name:id": [
+          "Machala",
+          null
+         ],
+         "name:it": [
+          "Machala",
+          null
+         ],
+         "name:nl": [
+          "Machala",
+          null
+         ],
+         "name:pl": [
+          "Machala",
+          null
+         ],
+         "name:pt": [
+          "Machala",
+          null
+         ],
+         "name:ro": [
+          "Machala",
+          null
+         ],
+         "name:sk": [
+          "Machala",
+          null
+         ],
+         "name:sl": [
+          "Machala",
+          null
+         ],
+         "name:sv": [
+          "Machala",
+          null
+         ],
+         "name:tr": [
+          "Machala",
+          null
+         ],
+         "name:vi": [
+          "Machala",
+          null
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Macará",
         "datos_distintos": {
          "name:hi": [
@@ -68499,16 +70385,6 @@
          "name:hi": [
           null,
           "यान्त्ज़ाज़ा"
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Cariamanga",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "कारियामंगा"
          ]
         },
         "forma_igual": true
@@ -68647,7 +70523,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 176,
+      "n": 175,
       "nombres": [
        "27 de Abril",
        "28 de Mayo (Yacuambi)",
@@ -68730,11 +70606,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 176,
-      "huella": "d88b953c4db75f1c"
+      "puntos": 175,
+      "huella": "5397ea83ee080d66"
      },
      "nuestro": {
-      "n": 176,
+      "n": 175,
       "nombres": [
        "27 de Abril",
        "28 de Mayo (Yacuambi)",
@@ -68817,14 +70693,14 @@
        "name_int",
        "rank"
       ],
-      "puntos": 176,
-      "huella": "ca6185a6bc75db79"
+      "puntos": 175,
+      "huella": "eea02c8fc9acf690"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 9,
-      "solo_nuestro": 9,
+      "solo_ofm": 11,
+      "solo_nuestro": 11,
       "muestra": [
        {
         "nombre": "Loja",
@@ -68867,6 +70743,16 @@
         "forma_igual": true
        },
        {
+        "nombre": "Portovelo",
+        "datos_distintos": {
+         "name:ur": [
+          null,
+          "پورٹوویلو کینٹن"
+         ]
+        },
+        "forma_igual": true
+       },
+       {
         "nombre": "Gonzanamá",
         "datos_distintos": {
          "name:de": [
@@ -68900,16 +70786,6 @@
          "name:pl": [
           "Gonzanamá",
           null
-         ]
-        },
-        "forma_igual": true
-       },
-       {
-        "nombre": "Catamayo",
-        "datos_distintos": {
-         "name:hi": [
-          null,
-          "कातामायो"
          ]
         },
         "forma_igual": true
@@ -69910,7 +71786,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 1778,
+      "n": 1779,
       "nombres": [
        "200 Millas Loja",
        "360",
@@ -70136,11 +72012,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 1778,
-      "huella": "2188218db0b464db"
+      "puntos": 1779,
+      "huella": "bfff8c2d74c38f17"
      },
      "nuestro": {
-      "n": 1778,
+      "n": 1779,
       "nombres": [
        "200 Millas Loja",
        "360",
@@ -70366,8 +72242,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 1778,
-      "huella": "acbda0b3c59a4ea9"
+      "puntos": 1779,
+      "huella": "5e502d83b18168a9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
