@@ -58,6 +58,16 @@
   body.solo-mapa #vista-mapa .kpi[data-off]{opacity:1}   /* los demás no se oscurecen: ya se nota por el puntito que brilla */
   body.solo-mapa #vista-mapa .kpi .eti{font-size:11.5px;font-weight:600;color:#9AA4B8;white-space:nowrap}
   body.solo-mapa #vista-mapa .kpi .num{font-size:24px;margin-top:0;color:#fff}
+  /* Tarjetas de afuera (panel normal): el puntito también se enciende, más suave sobre blanco (pedido del dueño 17-dic-2026) */
+  body:not(.solo-mapa) .kpi[data-filtro-mapa="libre"]{--c:var(--libre);--ct:var(--libre-tx)}
+  body:not(.solo-mapa) .kpi[data-filtro-mapa="aceptada"]{--c:var(--aceptada);--ct:var(--aceptada-tx)}
+  body:not(.solo-mapa) .kpi[data-filtro-mapa="ejecucion"]{--c:var(--ejecucion);--ct:var(--ejecucion-tx)}
+  body:not(.solo-mapa) .kpi[data-filtro-mapa="sinsaldo"]{--c:var(--sinsaldo);--ct:var(--sinsaldo)}
+  body:not(.solo-mapa) .kpi[data-filtro-mapa="fuera"]{--c:var(--fuera);--ct:var(--fuera-tx)}
+  body:not(.solo-mapa) .kpi[data-filtro-mapa="pendiente"]{--c:var(--pendiente);--ct:var(--pendiente-tx)}
+  body:not(.solo-mapa) .kpi[data-filtro-mapa] .punto{transition:box-shadow .2s,transform .2s}
+  body:not(.solo-mapa) .kpi[data-filtro-mapa]:hover .punto,body:not(.solo-mapa) .kpi[data-on] .punto{transform:scale(1.08);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent),0 0 5px color-mix(in srgb,var(--c) 45%,transparent)}
+  body:not(.solo-mapa) .kpi[data-on] .num{color:var(--ct)}
   /* Puntos que laten */
   body.solo-mapa .pin-carrera{animation:esperando 1.8s ease-in-out infinite}
   @keyframes esperando{50%{box-shadow:0 0 0 14px rgba(127,86,217,.08)}}
