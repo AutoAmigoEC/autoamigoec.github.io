@@ -603,7 +603,7 @@
     var n = contar();
     var total = conductoresActivos().length;
     $('#mapa-sub').textContent = total + ' conductores activos · ' + (total - n.fuera) + ' conectados';
-    setHTML('#kpis', (
+    setHTML('#kpis', (S.soloMapa ? '' :
       '<div class="kpi kpi-solo-mapa" data-solo-mapa="" role="button" tabindex="0" style="cursor:pointer" title="' + (S.soloMapa ? 'Salir de pantalla completa (Esc)' : 'Ver solo el mapa en toda la pantalla') + '">' +
         '<div class="eti">' + (S.soloMapa ? 'Salir' : 'Ver solo mapa') + '</div><div class="num" style="display:flex;align-items:center;height:34px">' +
         (S.soloMapa
