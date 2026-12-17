@@ -404,7 +404,7 @@
   }
 
   // "Ver solo mapa": quedan las tarjetas de arriba y el mapa en toda la pantalla (pedido del dueño 17-dic-2026)
-  // Sala de control (pedido del dueño 17-dic-2026): mapa de noche a pantalla completa, barra EN VIVO arriba,
+  // Sala de control (pedido del dueño 17-dic-2026): mapa a pantalla completa, barra EN VIVO arriba,
   // tarjetas abajo como barra de estado, puntos que laten y avisos de lo que va pasando.
   function ponerSoloMapa(si) {
     S.soloMapa = !!si;
@@ -418,7 +418,7 @@
       document.body.appendChild(barra);
       var feed = document.createElement('div'); feed.id = 'sala-feed'; document.body.appendChild(feed);
     }
-    if (window.MapaAA && MapaAA.forzarModo) MapaAA.forzarModo(S.soloMapa ? 'noche' : null);
+    // El mapa sigue la hora como siempre: de noche de 6 p. m. a 6 a. m., de día el resto (pedido del dueño 17-dic-2026)
     if (!S.soloMapa) $('#sala-feed').innerHTML = '';
     renderKpis();
     if (mapa) setTimeout(function () { mapa.resize(); }, 60);
