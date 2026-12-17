@@ -42,9 +42,11 @@
     max-width:calc(100% - 32px);overflow-x:auto;padding:8px;border-radius:18px;background:#05002B;
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
   body.solo-mapa #vista-mapa .kpi{--c:#fff;flex:0 0 auto;min-width:112px;padding:8px 14px 10px;border:0;border-radius:12px;background:transparent;color:#E6EAF2;position:relative}
-  /* Al pasar el mouse: una rayita abajo del color de ese estado (sin aclarar el fondo) */
-  body.solo-mapa #vista-mapa .kpi::after{content:'';position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:3px;background:var(--c);transform:scaleX(0);transition:transform .18s ease-out}
-  body.solo-mapa #vista-mapa .kpi:hover::after,body.solo-mapa #vista-mapa .kpi[data-on]::after{transform:scaleX(1)}
+  /* Al pasar el mouse: el puntito brilla con su color y el nombre se pone blanco (sin rayas ni fondo claro) */
+  body.solo-mapa #vista-mapa .kpi .eti{transition:color .15s}
+  body.solo-mapa #vista-mapa .kpi .punto{transition:box-shadow .2s,transform .2s}
+  body.solo-mapa #vista-mapa .kpi:hover .eti,body.solo-mapa #vista-mapa .kpi[data-on] .eti{color:#fff}
+  body.solo-mapa #vista-mapa .kpi:hover .punto,body.solo-mapa #vista-mapa .kpi[data-on] .punto{transform:scale(1.25);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent),0 0 12px var(--c)}
   body.solo-mapa #vista-mapa .kpi[data-on] .num{color:var(--c)}
   body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="libre"]{--c:var(--libre)}
   body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="aceptada"]{--c:var(--aceptada)}
