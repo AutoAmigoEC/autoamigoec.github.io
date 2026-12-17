@@ -802,7 +802,7 @@
     var L = 2 * Math.PI * 18;
     var km = o.km != null ? o.km : distKm(D.yo, o.o);
     var h = '<button class="tirador" aria-label="Deslizar"></button>' +
-      '<span class="etiqueta">Nueva carrera</span>' + (o.programada ? '<span class="prog">Programada · recoger ' + esc(o.programada) + '</span>' : '') +
+      '<span class="etiqueta">' + (o.dirigida ? 'La central te asignó esta carrera' : 'Nueva carrera') + '</span>' + (o.programada ? '<span class="prog">Programada · recoger ' + esc(o.programada) + '</span>' : '') +
       '<div class="datos"><div><div class="km">' + (km != null ? km.toFixed(1) + ' km' : '—') + '</div><div class="min">' + (km != null ? minutos(km) + ' min para recoger' : 'Sin GPS') + '</div></div>' +
       '<div class="valor"><b>' + (o.fijoC ? dineroC(o.fijoC) : (o.estC ? dineroC(o.estC + (o.mascota ? 200 : 0)) : '$—')) + '</b><small>' + (o.fijoC ? 'Pactada' : 'Taxímetro') + (o.mascota ? ' + $2 mascota' : '') + '</small></div></div>' +
       puntosHTML(o) +
