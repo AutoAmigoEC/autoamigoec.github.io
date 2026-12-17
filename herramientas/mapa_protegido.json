@@ -342,7 +342,7 @@
   "logo.png": "c506df39e7cc9fd6",
   "mapas.html": "97f25809e605519b",
   "mapas.js": "a77b38b289152758",
-  "mapas/propio/comparacion.json": "b79af589315ac93a",
+  "mapas/propio/comparacion.json": "079487ea70341ae8",
   "mapas/propio/estilo-liberty.json": "c371412b28aa5c42",
   "mapas2.html": "488a893f9e8b3870",
   "mapas3.html": "cf8db176224ae3d3",
@@ -416,6 +416,7 @@
   "simulador/sim.js": "6a84e70ac7998b16",
   "solicitudes.js": "e602ca77b243560d",
   "turnos.js": "7a5a349b2672e4d0",
+  "ver/conductor.html": "7aabc6a9905858a1",
   "verificar.js": "17851457eab2ab3d"
  }
 }
