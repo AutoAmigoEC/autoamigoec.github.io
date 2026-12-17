@@ -44,10 +44,7 @@
   .sala-salir:hover{background:#05002B}
   /* Tarjetas abajo: iguales a las de afuera (blancas, separadas y del mismo alto), solo que abajo (opción A del dueño 17-dic-2026) */
   body.solo-mapa #vista-mapa .kpis{order:2;flex:none;padding:14px;margin:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-  /* Puntos que laten */
-  body.solo-mapa .pin-carrera{animation:esperando 1.8s ease-in-out infinite}
-  @keyframes esperando{50%{box-shadow:0 0 0 14px rgba(127,86,217,.08)}}
-  body.solo-mapa .pin-carrera.tarde{animation:latido 1.1s ease-in-out infinite}
+  /* Carreras esperando: punto morado quieto, igual que en el mapa normal (pedido del dueño 17-dic-2026) */
   body.solo-mapa .marcador-gps svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.25)) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
   body.solo-mapa .maplibregl-ctrl-top-left{margin-top:64px}
   body.solo-mapa .maplibregl-ctrl-group{background:#000;box-shadow:0 4px 14px rgba(0,0,0,.35)}
