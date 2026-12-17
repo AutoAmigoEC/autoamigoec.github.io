@@ -406,30 +406,22 @@
   // "Ver solo mapa": quedan las tarjetas de arriba y el mapa en toda la pantalla (pedido del dueño 17-dic-2026)
   // Sala de control (pedido del dueño 17-dic-2026): mapa de noche a pantalla completa, barra EN VIVO arriba,
   // tarjetas abajo como barra de estado, puntos que laten y avisos de lo que va pasando.
-  var relojSala = null;
   function ponerSoloMapa(si) {
     S.soloMapa = !!si;
     document.body.classList.toggle('solo-mapa', S.soloMapa);
     var barra = $('#sala-barra');
     if (!barra) {
       barra = document.createElement('div'); barra.id = 'sala-barra';
-      barra.innerHTML = '<div class="sala-marca"><img src="logo.png" alt=""><b>AutoAmigo</b><span class="sala-vivo"><i></i>EN VIVO</span></div>' +
-        '<div class="sala-reloj"><b id="sala-hora"></b><span id="sala-fecha"></span></div>' +
-        '<button type="button" class="sala-salir" data-solo-mapa="">Salir <kbd>Esc</kbd></button>';
+      // Sin reloj, sin fecha y sin "EN VIVO" (pedido del dueño 17-dic-2026)
+      barra.innerHTML = '<div class="sala-marca"><img src="logo.png" alt=""><b>AutoAmigo</b></div>' +
+        '<button type="button" class="sala-salir" data-solo-mapa="">Salir</button>';
       document.body.appendChild(barra);
       var feed = document.createElement('div'); feed.id = 'sala-feed'; document.body.appendChild(feed);
     }
     if (window.MapaAA && MapaAA.forzarModo) MapaAA.forzarModo(S.soloMapa ? 'noche' : null);
-    clearInterval(relojSala);
-    if (S.soloMapa) { pintarReloj(); relojSala = setInterval(pintarReloj, 1000); } else $('#sala-feed').innerHTML = '';
+    if (!S.soloMapa) $('#sala-feed').innerHTML = '';
     renderKpis();
     if (mapa) setTimeout(function () { mapa.resize(); }, 60);
-  }
-  function pintarReloj() {
-    var d = new Date(ahora());
-    $('#sala-hora').textContent = d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    var f = d.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('#sala-fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
   }
   // Avisos que aparecen y se van solos (solo en la sala de control)
   function avisoSala(texto, color) {
