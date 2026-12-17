@@ -252,6 +252,15 @@
           setTimeout(function () { x.estado = 'aprobado'; S.saldoC += x.montoC; S.recargas.push({ montoC: x.montoC, codigo: 'Transferencia', t: Date.now() }); aviso('¡Recarga aprobada! Se sumaron ' + dineroC(x.montoC) + ' a tu saldo.'); enviar(); historial(); }, 5000);
         }, 900);
         break;
+      case 'tarjeta':
+        // Simula la ventana de pago de Plux: el conductor paga y a los 3 s Plux confirma; el saldo se suma solo
+        if (S.sinRed) { js(function () { AA.tarjeta(false, 'Sin internet: no se pudo abrir el pago. Intenta cuando vuelva la señal.'); }); return; }
+        aviso('En la app se abre la ventana segura de Plux para poner la tarjeta (simulado).');
+        setTimeout(function () {
+          var m = d.montoC || 0; S.saldoC += m; S.recargas.push({ montoC: m, codigo: 'Tarjeta', t: Date.now() });
+          js(function () { AA.tarjeta(true, '¡Pago aprobado! Se sumaron ' + dineroC(m) + ' a tu saldo.'); }); enviar(); historial();
+        }, 3000);
+        break;
       case 'copiar': break;
       case 'recargar':
         setTimeout(function () {

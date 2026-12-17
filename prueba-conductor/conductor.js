@@ -22,7 +22,7 @@
 
   // Estado que llega de la app (D) y estado propio de la pantalla (U)
   var D = null;
-  var U = { periodo: 'hoy', persDesde: '', persHasta: '', menuPeriodo: false, errRango: '', periodoMov: 'hoy', movDesde: '', movHasta: '', menuPeriodoMov: false, errRangoMov: '', pantalla: 'inicio', antesBandeja: 'inicio', menu: false, mini: false, codigo: '', msgRec: null, recargando: false, montoTr: 1000, subiendoComp: false, msgComp: null, copiado: '', fin: null, confirmar: null, ocupadoBtn: false };
+  var U = { periodo: 'hoy', persDesde: '', persHasta: '', menuPeriodo: false, errRango: '', periodoMov: 'hoy', movDesde: '', movHasta: '', menuPeriodoMov: false, errRangoMov: '', pantalla: 'inicio', antesBandeja: 'inicio', menu: false, mini: false, codigo: '', msgRec: null, recargando: false, montoTr: 1000, montoTj: 1000, pagandoTj: false, msgTj: null, subiendoComp: false, msgComp: null, copiado: '', fin: null, confirmar: null, ocupadoBtn: false };
 
   function dineroC(c) { return '$' + ((c || 0) / 100).toFixed(2); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1038,6 +1038,7 @@
       return '<h2>Mis recargas</h2>' +
         '<div class="saldo-card"><small>Disponible</small><div class="monto">' + dineroC(D.saldoC) + '</div>' +
         '<div class="sub"><div><b>' + dineroC(D.consumidoHoyC) + '</b><span>Comisión pagada</span></div><div><b>' + D.carrerasHoy + '</b><span>Carreras hoy</span></div></div></div>' + bajo +
+        tarjetaHTML() +
         transferenciaHTML() +
         '<div class="recargar"><h3>Recargar con números</h3><p>Escribe los 10 números de recarga que te dio la central de AutoAmigo.</p>' +
         '<input class="codigo" id="codigo" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="Números" value="' + esc(U.codigo) + '">' +
@@ -1056,6 +1057,22 @@
       return '<h2>Ayuda y soporte</h2><div class="vacio">Si tienes un problema con una carrera o con tu saldo, comunícate con la central de AutoAmigo.</div>';
     }
     return '';
+  }
+
+  // ---------- Recargar con tarjeta de débito o crédito (pedido del dueño 17-dic-2026: con Plux) ----------
+  // El conductor elige el monto y paga en la ventana segura de Plux. Cuando Plux confirma el pago, el saldo se suma solo.
+  // AutoAmigo asume la comisión (regla del dueño: sin recargo por tarjeta).
+  function tarjetaHTML() {
+    var msg = U.msgTj ? '<div class="msg-rec ' + U.msgTj.c + '">' + esc(U.msgTj.t) + '</div>' : '';
+    return '<div class="recargar"><h3>Recargar con tarjeta</h3>' +
+      '<p>Débito o crédito, de cualquier banco. El saldo se suma al instante.</p>' +
+      '<div class="tr-montos">' + MONTOS_TR.map(function (m) { return '<button data-montotj="' + m + '" class="' + (U.montoTj === m ? 'sel' : '') + '">' + dineroC(m) + '</button>'; }).join('') + '</div>' +
+      '<button class="btn-azul tr-subir' + (U.pagandoTj ? ' des' : '') + '" id="b-tarjeta">' + (U.pagandoTj ? 'Esperando el pago…' : 'Pagar ' + dineroC(U.montoTj) + ' con tarjeta') + '</button>' + msg + '</div>';
+  }
+  function pagarTarjeta() {
+    if (U.pagandoTj) return;
+    U.pagandoTj = true; U.msgTj = null; render();
+    accion('tarjeta', { montoC: U.montoTj });
   }
 
   // ---------- Recargar por transferencia (pedido del dueño 17-dic-2026) ----------
@@ -1345,6 +1362,9 @@
     if (e.target.closest('#b-whatsapp')) { accion('whatsapp'); return; }
     if (e.target.closest('#b-llamar')) { accion('llamar'); return; }
     if (e.target.closest('#b-recargar')) { recargar(); return; }
+    var mtj = e.target.closest('[data-montotj]');
+    if (mtj) { U.montoTj = +mtj.getAttribute('data-montotj'); render(); return; }
+    if (e.target.closest('#b-tarjeta')) { pagarTarjeta(); return; }
     var mtr = e.target.closest('[data-montotr]');
     if (mtr) { U.montoTr = +mtr.getAttribute('data-montotr'); render(); return; }
     var cop = e.target.closest('[data-copiar]');
@@ -1525,6 +1545,7 @@
     },
     aviso: function (t) { aviso(t); },
     recarga: function (ok, msg) { U.recargando = false; U.msgRec = { c: ok ? 'ok' : 'mal', t: msg }; if (ok) U.codigo = ''; render(); },
+    tarjeta: function (ok, msg) { U.pagandoTj = false; U.msgTj = { c: ok ? 'ok' : 'mal', t: msg }; render(); },
     comprobante: function (ok, msg) { U.subiendoComp = false; U.msgComp = { c: ok ? 'ok' : 'mal', t: msg }; render(); },
     fin: function (json) {
       try { U.fin = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
