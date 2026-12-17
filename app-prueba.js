@@ -359,6 +359,7 @@
       if (r && !activa) todas[id] = r;
     });
     S.carreras = todas;
+    eventosSala(todas);
     contarCompletadas();
     renderTodo();
   }
@@ -403,11 +404,68 @@
   }
 
   // "Ver solo mapa": quedan las tarjetas de arriba y el mapa en toda la pantalla (pedido del dueño 17-dic-2026)
+  // Sala de control (pedido del dueño 17-dic-2026): mapa de noche a pantalla completa, barra EN VIVO arriba,
+  // tarjetas abajo como barra de estado, puntos que laten y avisos de lo que va pasando.
+  var relojSala = null;
   function ponerSoloMapa(si) {
     S.soloMapa = !!si;
     document.body.classList.toggle('solo-mapa', S.soloMapa);
+    var barra = $('#sala-barra');
+    if (!barra) {
+      barra = document.createElement('div'); barra.id = 'sala-barra';
+      barra.innerHTML = '<div class="sala-marca"><img src="logo.png" alt=""><b>AutoAmigo</b><span class="sala-vivo"><i></i>EN VIVO</span></div>' +
+        '<div class="sala-reloj"><b id="sala-hora"></b><span id="sala-fecha"></span></div>' +
+        '<button type="button" class="sala-salir" data-solo-mapa="">Salir <kbd>Esc</kbd></button>';
+      document.body.appendChild(barra);
+      var feed = document.createElement('div'); feed.id = 'sala-feed'; document.body.appendChild(feed);
+    }
+    if (window.MapaAA && MapaAA.forzarModo) MapaAA.forzarModo(S.soloMapa ? 'noche' : null);
+    clearInterval(relojSala);
+    if (S.soloMapa) { pintarReloj(); relojSala = setInterval(pintarReloj, 1000); } else $('#sala-feed').innerHTML = '';
     renderKpis();
     if (mapa) setTimeout(function () { mapa.resize(); }, 60);
+  }
+  function pintarReloj() {
+    var d = new Date(ahora());
+    $('#sala-hora').textContent = d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var f = d.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('#sala-fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+  }
+  // Avisos que aparecen y se van solos (solo en la sala de control)
+  function avisoSala(texto, color) {
+    if (!S.soloMapa) return;
+    var f = $('#sala-feed'); if (!f) return;
+    var el = document.createElement('div'); el.className = 'sala-aviso';
+    el.innerHTML = '<i style="background:' + (color || '#7F56D9') + '"></i><span>' + esc(texto) + '</span><small>' + hora(ahora()) + '</small>';
+    f.insertBefore(el, f.firstChild);
+    while (f.children.length > 4) f.removeChild(f.lastChild);
+    setTimeout(function () { el.classList.add('sale'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600); }, 9000);
+  }
+  var estAntes = null;
+  function eventosSala(nuevas) {
+    var antes = estAntes; estAntes = {};
+    Object.keys(nuevas).forEach(function (id) { estAntes[id] = nuevas[id].estado; });
+    if (!antes) return;   // la primera carga no avisa nada
+    Object.keys(nuevas).forEach(function (id) {
+      var c = nuevas[id], e0 = antes[id], u = c.unidad ? 'U' + c.unidad : (c.conductorNombre || '').split(' ')[0];
+      if (e0 === c.estado) return;
+      if (!e0 && c.estado === 'pendiente') avisoSala('Nueva carrera #' + c.numero + ' · ' + ((c.origen || {}).dir || ''), MapaAA.colores.pendiente);
+      else if (c.estado === 'aceptada') avisoSala(u + ' aceptó la #' + c.numero, MapaAA.colores.aceptada);
+      else if (c.estado === 'ejecucion') avisoSala(u + ' recogió al cliente de la #' + c.numero, MapaAA.colores.ejecucion);
+      else if (c.estado === 'finalizada') avisoSala(u + ' terminó la #' + c.numero + (c.tarifa ? ' · ' + dinero(c.tarifa) : ''), MapaAA.colores.libre);
+      else if (c.estado === 'cancelada') avisoSala('Se canceló la #' + c.numero, '#F04438');
+    });
+  }
+  // Los carros se mueven suave de un punto al otro (sin saltos)
+  function moverSuave(m, lng, lat) {
+    var a = m.getLngLat(), t0 = performance.now(), dur = 1200;
+    if (m.__anim) cancelAnimationFrame(m.__anim);
+    if (Math.abs(a.lat - lat) > 0.05 || Math.abs(a.lng - lng) > 0.05) { m.setLngLat([lng, lat]); return; }   // salto muy grande: directo
+    (function paso(now) {
+      var k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      m.setLngLat([a.lng + (lng - a.lng) * e, a.lat + (lat - a.lat) * e]);
+      if (k < 1) m.__anim = requestAnimationFrame(paso); else m.__anim = null;
+    })(t0);
   }
 
   // ------------------------------------------------------------------
@@ -453,7 +511,7 @@
           .addTo(mapa);
       }
       var ll = m.getLngLat();
-      if (ll.lat !== e.lat || ll.lng !== e.lng) m.setLngLat([e.lng, e.lat]);
+      if (ll.lat !== e.lat || ll.lng !== e.lng) moverSuave(m, e.lng, e.lat);
       if (m.__html !== html) {
         m.getElement().innerHTML = html;
         m.getElement().style.zIndex = est === 'fuera' ? 1 : 2;
@@ -540,26 +598,27 @@
   }
   // Filtro del mapa: al tocar una tarjeta de arriba solo se ven esos en el mapa; tocarla otra vez (o "Ver todos") lo quita
   var FILTRABLES = { libre: 'Libres', aceptada: 'Aceptada · yendo a recoger', ejecucion: 'En ejecución', sinsaldo: 'Conectados sin recarga', fuera: 'Fuera de servicio', pendiente: 'Carreras esperando' };
+  var CORTO = { 'Aceptada · yendo a recoger': 'Yendo a recoger', 'Conectados sin recarga': 'Sin recarga', 'Carreras esperando': 'Esperando', 'Carreras programadas': 'Programadas', 'Fuera de servicio': 'Fuera de servicio' };
   function kpi(clase, texto, valor, extra) {
     if (!extra && FILTRABLES[clase] && $('#kpis') && texto === FILTRABLES[clase]) {
       var on = S.filtroMapa === clase;
       extra = ' data-filtro-mapa="' + clase + '" role="button" tabindex="0" aria-pressed="' + on + '" title="' + (on ? 'Ver todos en el mapa' : 'Ver solo estos en el mapa') + '" style="cursor:pointer"' +
         (S.filtroMapa ? (on ? ' data-on="1"' : ' data-off="1"') : '');
     }
-    return '<div class="kpi"' + (extra || '') + '><div class="eti"><i class="punto ' + clase + '"></i>' + esc(texto) +
+    return '<div class="kpi"' + (extra || '') + '><div class="eti"><i class="punto ' + clase + '"></i>' + esc(S.soloMapa && CORTO[texto] && $('#kpis') ? CORTO[texto] : texto) +
       '</div><div class="num">' + valor + '</div></div>';
   }
   function renderKpis() {
     var n = contar();
     var total = conductoresActivos().length;
     $('#mapa-sub').textContent = total + ' conductores activos · ' + (total - n.fuera) + ' conectados';
-    setHTML('#kpis',
+    setHTML('#kpis', (S.soloMapa ? '' :
       '<div class="kpi kpi-solo-mapa" data-solo-mapa="" role="button" tabindex="0" style="cursor:pointer" title="' + (S.soloMapa ? 'Salir de pantalla completa (Esc)' : 'Ver solo el mapa en toda la pantalla') + '">' +
         '<div class="eti">' + (S.soloMapa ? 'Salir' : 'Ver solo mapa') + '</div><div class="num" style="display:flex;align-items:center;height:34px">' +
         (S.soloMapa
           ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
           : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>') +
-        '</div></div>' +
+        '</div></div>') +
       kpi('libre', 'Libres', n.libre) +
       kpi('aceptada', 'Aceptada · yendo a recoger', n.aceptada) +
       kpi('ejecucion', 'En ejecución', n.ejecucion) +
