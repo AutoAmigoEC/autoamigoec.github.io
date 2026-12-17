@@ -12,17 +12,24 @@
 <style>
   /* PRUEBA del panel (17-dic-2026): usa los datos reales de Firebase */
   .marca::after{content:'PRUEBA';margin-left:8px;background:#F79009;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}
-  /* Ver solo mapa: quedan las tarjetas y el mapa en toda la pantalla */
-  .kpi-solo-mapa{background:var(--navy,#090145);color:#fff}
-  .kpi-solo-mapa .eti{color:#fff}
-  .kpi-solo-mapa .num{color:#fff}
-  body.solo-mapa .menu, body.solo-mapa #alertas, body.solo-mapa #aviso-turnos, body.solo-mapa #vista-mapa .cabecera, body.solo-mapa #vista-mapa .activas{display:none!important}
-  body.solo-mapa .app{display:block}
-  body.solo-mapa .contenido{padding:10px 12px;max-width:none;margin:0;height:100vh;display:flex;flex-direction:column;box-sizing:border-box}
-  body.solo-mapa #vista-mapa{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-  body.solo-mapa .mapa-layout{flex:1;min-height:0;display:flex}
-  body.solo-mapa .mapa-caja{flex:1;height:100%}
-  body.solo-mapa #mapa{height:100%}
+  /* Ver solo mapa (17-dic-2026, v2): el mapa ocupa TODA la pantalla y las tarjetas flotan encima */
+  .kpi-solo-mapa{background:var(--navy,#090145);border-color:var(--navy,#090145);color:#fff}
+  .kpi-solo-mapa .eti,.kpi-solo-mapa .num{color:#fff}
+  body.solo-mapa{overflow:hidden}
+  body.solo-mapa .menu, body.solo-mapa #alertas, body.solo-mapa #aviso-turnos,
+  body.solo-mapa #vista-mapa .cabecera, body.solo-mapa #vista-mapa .activas{display:none!important}
+  body.solo-mapa #vista-mapa .mapa-caja{position:fixed;inset:0;z-index:40;border:0;border-radius:0}
+  body.solo-mapa #mapa{height:100vh;height:100dvh}
+  body.solo-mapa #vista-mapa .kpis{position:fixed;top:14px;left:14px;right:14px;z-index:60;
+    grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;pointer-events:none}
+  body.solo-mapa #vista-mapa .kpi{pointer-events:auto;padding:9px 12px;border:0;border-radius:14px;
+    background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 6px 20px rgba(16,24,40,.18)}
+  body.solo-mapa #vista-mapa .kpi .eti{font-size:12px}
+  body.solo-mapa #vista-mapa .kpi .num{font-size:22px;margin-top:2px}
+  body.solo-mapa #vista-mapa .kpi.kpi-solo-mapa{background:var(--navy,#090145)}
+  body.solo-mapa #vista-mapa .leyenda{left:14px;bottom:14px}
+  body.solo-mapa .maplibregl-ctrl-top-right,body.solo-mapa .maplibregl-ctrl-top-left{margin-top:96px}
 </style>
 </head>
 <body>
@@ -542,7 +549,7 @@
 <script src="despacho-prueba.js?v=1"></script>
 <script src="motor-lugares.js?v=4"></script>
 <script src="buscador-propio.js?v=2"></script>
-<script src="app-prueba.js?v=1"></script>
+<script src="app-prueba.js?v=2"></script>
 <script src="turnos.js?v=20261123180000"></script>
 <script src="solicitudes.js?v=20261123180000"></script>
 <script src="verificar.js?v=20261123200000"></script>

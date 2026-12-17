@@ -554,8 +554,12 @@
     var total = conductoresActivos().length;
     $('#mapa-sub').textContent = total + ' conductores activos · ' + (total - n.fuera) + ' conectados';
     setHTML('#kpis',
-      '<div class="kpi kpi-solo-mapa" data-solo-mapa="" role="button" tabindex="0" style="cursor:pointer" title="' + (S.soloMapa ? 'Volver a la vista normal' : 'Ver solo el mapa en toda la pantalla') + '">' +
-        '<div class="eti">' + (S.soloMapa ? 'Volver' : 'Ver solo mapa') + '</div><div class="num">' + (S.soloMapa ? '✕' : '⛶') + '</div></div>' +
+      '<div class="kpi kpi-solo-mapa" data-solo-mapa="" role="button" tabindex="0" style="cursor:pointer" title="' + (S.soloMapa ? 'Salir de pantalla completa (Esc)' : 'Ver solo el mapa en toda la pantalla') + '">' +
+        '<div class="eti">' + (S.soloMapa ? 'Salir' : 'Ver solo mapa') + '</div><div class="num" style="display:flex;align-items:center;height:34px">' +
+        (S.soloMapa
+          ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+          : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>') +
+        '</div></div>' +
       kpi('libre', 'Libres', n.libre) +
       kpi('aceptada', 'Aceptada · yendo a recoger', n.aceptada) +
       kpi('ejecucion', 'En ejecución', n.ejecucion) +
