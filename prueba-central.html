@@ -24,7 +24,7 @@
   body.solo-mapa #mapa{height:100vh;height:100dvh;background:#242F3E}
   /* Barra de arriba */
   body.solo-mapa #sala-barra{display:flex;align-items:center;justify-content:space-between;gap:16px;position:fixed;top:0;left:0;right:0;z-index:70;
-    padding:12px 18px;background:linear-gradient(180deg,rgba(6,1,46,.95),rgba(6,1,46,.6) 70%,rgba(6,1,46,0));color:#fff;pointer-events:none}
+    padding:12px 18px;background:linear-gradient(180deg,#090145,rgba(9,1,69,.65) 70%,rgba(9,1,69,0));color:#fff;pointer-events:none}
   #sala-barra>*{pointer-events:auto}
   .sala-marca{display:flex;align-items:center;gap:10px}
   .sala-marca img{width:30px;height:30px;border-radius:8px;background:#fff;padding:2px}
@@ -39,7 +39,7 @@
   .sala-salir:hover{background:#1B1563}
   /* Barra de estado de abajo */
   body.solo-mapa #vista-mapa .kpis{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;display:flex;gap:6px;flex-wrap:nowrap;
-    max-width:calc(100% - 32px);overflow-x:auto;padding:8px;border-radius:18px;background:#06012E;
+    max-width:calc(100% - 32px);overflow-x:auto;padding:8px;border-radius:18px;background:#090145;
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
   body.solo-mapa #vista-mapa .kpi{flex:0 0 auto;min-width:112px;padding:8px 14px;border:0;border-radius:12px;background:transparent;color:#E6EAF2;transition:background .15s}
   body.solo-mapa #vista-mapa .kpi:hover{background:rgba(255,255,255,.07)}
