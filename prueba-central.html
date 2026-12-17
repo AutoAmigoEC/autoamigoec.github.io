@@ -37,27 +37,9 @@
   .sala-reloj span{font-size:12px;color:#9AA4B8}
   .sala-salir{border:1px solid rgba(255,255,255,.14);background:#05002B;color:#fff;border-radius:10px;padding:9px 18px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
   .sala-salir:hover{background:#05002B}
-  /* Barra de estado de abajo */
-  body.solo-mapa #vista-mapa .kpis{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;display:flex;gap:6px;flex-wrap:nowrap;
-    max-width:calc(100% - 32px);overflow-x:auto;padding:8px;border-radius:18px;background:#05002B;
-    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
-  body.solo-mapa #vista-mapa .kpi{--c:#fff;flex:0 0 auto;min-width:112px;padding:8px 14px 10px;border:0;border-radius:12px;background:transparent;color:#E6EAF2;position:relative}
-  /* Al pasar el mouse: el puntito brilla con su color y el nombre se pone blanco (sin rayas ni fondo claro) */
-  body.solo-mapa #vista-mapa .kpi .eti{transition:color .15s}
-  body.solo-mapa #vista-mapa .kpi .punto{transition:box-shadow .2s,transform .2s}
-  body.solo-mapa #vista-mapa .kpi:hover .eti,body.solo-mapa #vista-mapa .kpi[data-on] .eti{color:#fff}
-  body.solo-mapa #vista-mapa .kpi:hover .punto,body.solo-mapa #vista-mapa .kpi[data-on] .punto{transform:scale(1.1);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent),0 0 6px color-mix(in srgb,var(--c) 60%,transparent)}
-  body.solo-mapa #vista-mapa .kpi[data-on] .num{color:var(--c)}
-  body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="libre"]{--c:var(--libre)}
-  body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="aceptada"]{--c:var(--aceptada)}
-  body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="ejecucion"]{--c:#9B6DFF}
-  body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="sinsaldo"]{--c:#E0485C}
-  body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="fuera"]{--c:var(--fuera)}
-  body.solo-mapa #vista-mapa .kpi[data-filtro-mapa="pendiente"]{--c:var(--pendiente)}
-  body.solo-mapa #vista-mapa .kpi[data-ir-programadas]{--c:#2EB0F0}
-  body.solo-mapa #vista-mapa .kpi[data-off]{opacity:1}   /* los demás no se oscurecen: ya se nota por el puntito que brilla */
-  body.solo-mapa #vista-mapa .kpi .eti{font-size:11.5px;font-weight:600;color:#9AA4B8;white-space:nowrap}
-  body.solo-mapa #vista-mapa .kpi .num{font-size:24px;margin-top:0;color:#fff}
+  /* Tarjetas abajo: iguales a las de afuera (blancas y separadas), solo que abajo (pedido del dueño 17-dic-2026) */
+  body.solo-mapa #vista-mapa .kpis{position:fixed;left:14px;right:14px;bottom:14px;z-index:60}
+  body.solo-mapa #vista-mapa .kpi{box-shadow:0 6px 18px rgba(16,24,40,.22)}
   /* Puntos que laten */
   body.solo-mapa .pin-carrera{animation:esperando 1.8s ease-in-out infinite}
   @keyframes esperando{50%{box-shadow:0 0 0 14px rgba(127,86,217,.08)}}
@@ -596,7 +578,7 @@
 <script src="despacho-prueba.js?v=1"></script>
 <script src="motor-lugares.js?v=4"></script>
 <script src="buscador-propio.js?v=2"></script>
-<script src="app-prueba.js?v=5"></script>
+<script src="app-prueba.js?v=6"></script>
 <script src="turnos.js?v=20261123180000"></script>
 <script src="solicitudes.js?v=20261123180000"></script>
 <script src="verificar.js?v=20261123200000"></script>
