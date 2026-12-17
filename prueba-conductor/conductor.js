@@ -22,7 +22,7 @@
 
   // Estado que llega de la app (D) y estado propio de la pantalla (U)
   var D = null;
-  var U = { periodo: 'hoy', persDesde: '', persHasta: '', menuPeriodo: false, errRango: '', periodoMov: 'hoy', movDesde: '', movHasta: '', menuPeriodoMov: false, errRangoMov: '', pantalla: 'inicio', antesBandeja: 'inicio', menu: false, mini: false, codigo: '', msgRec: null, recargando: false, fin: null, confirmar: null, ocupadoBtn: false };
+  var U = { periodo: 'hoy', persDesde: '', persHasta: '', menuPeriodo: false, errRango: '', periodoMov: 'hoy', movDesde: '', movHasta: '', menuPeriodoMov: false, errRangoMov: '', pantalla: 'inicio', antesBandeja: 'inicio', menu: false, mini: false, codigo: '', msgRec: null, recargando: false, montoTr: 1000, subiendoComp: false, msgComp: null, copiado: '', fin: null, confirmar: null, ocupadoBtn: false };
 
   function dineroC(c) { return '$' + ((c || 0) / 100).toFixed(2); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1038,7 +1038,8 @@
       return '<h2>Mis recargas</h2>' +
         '<div class="saldo-card"><small>Disponible</small><div class="monto">' + dineroC(D.saldoC) + '</div>' +
         '<div class="sub"><div><b>' + dineroC(D.consumidoHoyC) + '</b><span>Comisión pagada</span></div><div><b>' + D.carrerasHoy + '</b><span>Carreras hoy</span></div></div></div>' + bajo +
-        '<div class="recargar"><h3>Recargar</h3><p>Escribe los 10 números de recarga que te dio la central de AutoAmigo.</p>' +
+        transferenciaHTML() +
+        '<div class="recargar"><h3>Recargar con números</h3><p>Escribe los 10 números de recarga que te dio la central de AutoAmigo.</p>' +
         '<input class="codigo" id="codigo" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="Números" value="' + esc(U.codigo) + '">' +
         '<button class="btn-azul" id="b-recargar"' + (U.recargando ? ' disabled' : '') + '>' + (U.recargando ? 'Verificando…' : 'Recargar') + '</button>' + msg + '</div>' +
         movimientosHTML();
@@ -1055,6 +1056,59 @@
       return '<h2>Ayuda y soporte</h2><div class="vacio">Si tienes un problema con una carrera o con tu saldo, comunícate con la central de AutoAmigo.</div>';
     }
     return '';
+  }
+
+  // ---------- Recargar por transferencia (pedido del dueño 17-dic-2026) ----------
+  // El conductor ve los datos de la cuenta de AutoAmigo (cada uno con "Copiar"), transfiere desde su banco
+  // y sube la foto del comprobante. La central lo revisa (lectura automática + correo del banco) y suma el saldo.
+  var MONTOS_TR = [500, 1000, 2000, 5000];
+  function transferenciaHTML() {
+    var c = D.cuentaRecarga;
+    if (!c || !c.numero) return '';
+    var fila = function (k, et, v) {
+      return '<div class="tr-fila"><div><small>' + esc(et) + '</small><b>' + esc(v) + '</b></div>' +
+        '<button class="tr-copiar' + (U.copiado === k ? ' ok' : '') + '" data-copiar="' + esc(k) + '">' + (U.copiado === k ? 'Copiado' : 'Copiar') + '</button></div>';
+    };
+    var lista = (D.comprobantes || []).slice(0, 5).map(function (x) {
+      var et = x.estado === 'aprobado' ? ['ok', 'Aprobada'] : x.estado === 'rechazado' ? ['mal', 'Rechazada'] : ['pend', 'En revisión'];
+      return '<div class="tr-comp"><div><b>' + dineroC(x.montoC) + '</b><small>' + esc(x.hora || '') + (x.motivo ? ' · ' + esc(x.motivo) : '') + '</small></div><span class="tr-est ' + et[0] + '">' + et[1] + '</span></div>';
+    }).join('');
+    var msg = U.msgComp ? '<div class="msg-rec ' + U.msgComp.c + '">' + esc(U.msgComp.t) + '</div>' : '';
+    return '<div class="recargar"><h3>Recargar por transferencia</h3>' +
+      '<p>1. Elige el monto. 2. Transfiere desde tu banco a esta cuenta. 3. Sube la foto del comprobante.</p>' +
+      '<div class="tr-montos">' + MONTOS_TR.map(function (m) { return '<button data-montotr="' + m + '" class="' + (U.montoTr === m ? 'sel' : '') + '">' + dineroC(m) + '</button>'; }).join('') + '</div>' +
+      '<div class="tr-datos">' + fila('banco', 'Banco', c.banco) + fila('tipo', 'Tipo de cuenta', c.tipo) + fila('numero', 'Número de cuenta', c.numero) +
+      fila('titular', 'A nombre de', c.titular) + fila('id', c.idTipo || 'Cédula / RUC', c.id) + fila('monto', 'Monto a transferir', dineroC(U.montoTr)) + '</div>' +
+      '<label class="btn-azul tr-subir' + (U.subiendoComp ? ' des' : '') + '">' + (U.subiendoComp ? 'Enviando comprobante…' : 'Subir foto del comprobante') +
+      '<input type="file" id="tr-archivo" accept="image/*"' + (U.subiendoComp ? ' disabled' : '') + ' hidden></label>' + msg +
+      (lista ? '<div class="tr-lista"><small>Tus transferencias</small>' + lista + '</div>' : '') + '</div>';
+  }
+  function copiarTexto(k) {
+    var c = D.cuentaRecarga || {}, v = k === 'monto' ? (U.montoTr / 100).toFixed(2) : String(c[k] || '');
+    if (!v) return;
+    var hecho = function () { U.copiado = k; render(); setTimeout(function () { if (U.copiado === k) { U.copiado = ''; render(); } }, 1800); };
+    accion('copiar', { texto: v });   // en la app de Android copia la parte nativa
+    try { navigator.clipboard.writeText(v).then(hecho, function () { copiaVieja(v); hecho(); }); } catch (e) { copiaVieja(v); hecho(); }
+  }
+  function copiaVieja(v) { try { var t = document.createElement('textarea'); t.value = v; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } catch (e) { } }
+  // Achica la foto (máx. 1400 px, JPEG) para que suba rápido aun con poca señal
+  function subirComprobante(archivo) {
+    if (!archivo || U.subiendoComp) return;
+    U.subiendoComp = true; U.msgComp = null; render();
+    var lector = new FileReader();
+    lector.onerror = function () { U.subiendoComp = false; U.msgComp = { c: 'mal', t: 'No se pudo leer la foto. Intenta otra vez.' }; render(); };
+    lector.onload = function () {
+      var img = new Image();
+      img.onerror = lector.onerror;
+      img.onload = function () {
+        var f = Math.min(1, 1400 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * f); cv.height = Math.round(img.height * f);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        accion('comprobante', { montoC: U.montoTr, imagen: cv.toDataURL('image/jpeg', 0.8) });
+      };
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(archivo);
   }
 
   // ---------- Render general ----------
@@ -1291,6 +1345,10 @@
     if (e.target.closest('#b-whatsapp')) { accion('whatsapp'); return; }
     if (e.target.closest('#b-llamar')) { accion('llamar'); return; }
     if (e.target.closest('#b-recargar')) { recargar(); return; }
+    var mtr = e.target.closest('[data-montotr]');
+    if (mtr) { U.montoTr = +mtr.getAttribute('data-montotr'); render(); return; }
+    var cop = e.target.closest('[data-copiar]');
+    if (cop) { copiarTexto(cop.getAttribute('data-copiar')); return; }
     // Período de Mi billetera
     if (e.target.closest('#b-periodo')) { U.menuPeriodo = !U.menuPeriodo; render(); return; }
     var per = e.target.closest('[data-periodo]');
@@ -1344,6 +1402,7 @@
     if (e.target.id === 'codigo') { U.codigo = e.target.value.replace(/\D/g, '').slice(0, 10); e.target.value = U.codigo; e.target.classList.remove('error'); }
   });
   document.addEventListener('keydown', function (e) { if (e.target.id === 'codigo' && e.key === 'Enter') recargar(); });
+  document.addEventListener('change', function (e) { if (e.target.id === 'tr-archivo') { subirComprobante(e.target.files && e.target.files[0]); e.target.value = ''; } });
 
   // Hoja: la rayita gris la achica o la agranda (tocar o deslizar)
   // Flechita, brújula y tarjeta Iniciar/Salir pegadas al borde del cuadro
@@ -1466,6 +1525,7 @@
     },
     aviso: function (t) { aviso(t); },
     recarga: function (ok, msg) { U.recargando = false; U.msgRec = { c: ok ? 'ok' : 'mal', t: msg }; if (ok) U.codigo = ''; render(); },
+    comprobante: function (ok, msg) { U.subiendoComp = false; U.msgComp = { c: ok ? 'ok' : 'mal', t: msg }; render(); },
     fin: function (json) {
       try { U.fin = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
       U.fin.estrellas = 0; U.fin.razon = ''; U.mini = false; pintarFin();

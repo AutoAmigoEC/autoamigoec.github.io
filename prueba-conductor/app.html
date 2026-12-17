@@ -244,6 +244,23 @@
   .recargar .btn-azul:disabled{opacity:.45}
   .msg-rec{margin-top:10px;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;text-align:center}
   .msg-rec.ok{background:#E7F8EF;color:#067647}.msg-rec.mal{background:#FDECEC;color:#B42318}
+  /* Recargar por transferencia (17-dic-2026) */
+  .tr-montos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .tr-montos button{height:44px;border-radius:14px;border:2px solid #D9DFEC;background:#F8FAFF;font:inherit;font-weight:800;font-size:15px;color:var(--navy)}
+  .tr-montos button.sel{border-color:var(--navy);background:var(--navy);color:#fff}
+  .tr-datos{border:1px solid #E4E7EC;border-radius:16px;overflow:hidden}
+  .tr-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid #EEF0F4}
+  .tr-fila:first-child{border-top:0}
+  .tr-fila div{min-width:0}.tr-fila small{display:block;color:var(--gris);font-size:12px}.tr-fila b{display:block;font-size:15px;color:var(--tinta);overflow-wrap:anywhere}
+  .tr-copiar{flex:none;height:34px;padding:0 14px;border-radius:12px;border:0;background:#EEF1FB;color:var(--navy);font:inherit;font-weight:700;font-size:13.5px}
+  .tr-copiar.ok{background:#E7F8EF;color:#067647}
+  .recargar .tr-subir{display:flex;align-items:center;justify-content:center;margin-top:12px;height:54px;font-size:16.5px;cursor:pointer}
+  .recargar .tr-subir.des{opacity:.5;pointer-events:none}
+  .tr-lista{margin-top:12px}.tr-lista>small{color:var(--gris);font-size:12.5px;font-weight:600}
+  .tr-comp{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #EEF0F4}
+  .tr-comp b{display:block;font-size:15px}.tr-comp small{color:var(--gris);font-size:12px}
+  .tr-est{font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px}
+  .tr-est.ok{background:#E7F8EF;color:#067647}.tr-est.mal{background:#FDECEC;color:#B42318}.tr-est.pend{background:#FFF6E0;color:#9A6700}
   .movs h3{margin:18px 0 8px;font-size:17px;font-weight:800;color:var(--navy)}
   .mov{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 2px 8px rgba(16,24,40,.04)}
   .mov .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}

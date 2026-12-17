@@ -31,7 +31,7 @@
       docs: { licencia: { vence: venceEn(200) }, matricula: { vence: venceEn(8) }, cedula: { vence: venceEn(900) } } },
     fotoPerfil: {}, docsP: {},
     oferta: null, carrera: null, num: 1040, n: 0, proxima: 0,
-    hechas: [], recargas: [{ montoC: 1000, codigo: '1111111111', t: (function () { var d = new Date(); d.setHours(7, 52, 0, 0); return d.getTime(); })() }],
+    comprobantes: [], hechas: [], recargas: [{ montoC: 1000, codigo: '1111111111', t: (function () { var d = new Date(); d.setHours(7, 52, 0, 0); return d.getTime(); })() }],
     antiguas: [
       { t: hace(1, 18, 20), numero: 1031, cliente: 'Gabriela Ruiz', o: 'Plaza Lagos', d: 'Mall del Sol', cobradoC: 520, comC: 52, metros: 9800 },
       { t: hace(1, 9, 5), numero: 1027, cliente: 'Andrés León', o: 'Ciudad Celeste', d: 'Aeropuerto J.J. Olmedo', cobradoC: 780, comC: 78, metros: 15600 },
@@ -64,6 +64,9 @@
     o.carrerasTotal = 214 + S.hechas.length; o.calif = 4.8; o.califN = 96;
     o.ubicacionApagada = false; o.sinInternet = S.sinRed; o.porSubir = S.porSubir; o.error = null;
     o.saldoC = S.saldoC; o.minimoC = K.comisionMinC; o.cfg = { minimaC: K.minimaC };
+    // Recargar por transferencia (EJEMPLO: en la app real estos datos los pone el dueño en el panel)
+    o.cuentaRecarga = { banco: 'Banco de EJEMPLO', tipo: 'Ahorros', numero: '2200000000', titular: 'AutoAmigo (ejemplo)', idTipo: 'RUC', id: '0990000000001' };
+    o.comprobantes = S.comprobantes;
     o.yo = { lat: S.yo.lat, lng: S.yo.lng };
     var hoy = S.hechas.filter(function (x) { return x.t >= desde; });
     o.carrerasHoy = hoy.length; o.consumidoHoyC = hoy.reduce(function (s, x) { return s + x.comC; }, 0);
@@ -239,6 +242,17 @@
         if (S.sinRed) { aviso('Sin internet: WhatsApp no funciona. Usa el botón de llamar.'); return; }
         aviso('En la app se abre WhatsApp con el cliente.'); break;
       case 'llamar': aviso('En la app se llama al cliente.'); break;
+      case 'comprobante':
+        // Simula: se recibe el comprobante, queda "En revisión" y a los 5 s se aprueba (como cuando llega el correo del banco)
+        if (S.sinRed) { js(function () { AA.comprobante(false, 'Sin internet: no se pudo enviar el comprobante. Intenta cuando vuelva la señal.'); }); return; }
+        setTimeout(function () {
+          var x = { montoC: d.montoC || 0, estado: 'pendiente', hora: hora(Date.now()), t: Date.now() };
+          S.comprobantes.unshift(x);
+          js(function () { AA.comprobante(true, 'Comprobante recibido. Lo estamos revisando; tu saldo se sumará en unos minutos.'); }); enviar();
+          setTimeout(function () { x.estado = 'aprobado'; S.saldoC += x.montoC; S.recargas.push({ montoC: x.montoC, codigo: 'Transferencia', t: Date.now() }); aviso('¡Recarga aprobada! Se sumaron ' + dineroC(x.montoC) + ' a tu saldo.'); enviar(); historial(); }, 5000);
+        }, 900);
+        break;
+      case 'copiar': break;
       case 'recargar':
         setTimeout(function () {
           var k = String(d.codigo || '').replace(/\D/g, ''), cod = CODIGOS[k];
