@@ -590,13 +590,14 @@
   }
   // Filtro del mapa: al tocar una tarjeta de arriba solo se ven esos en el mapa; tocarla otra vez (o "Ver todos") lo quita
   var FILTRABLES = { libre: 'Libres', aceptada: 'Aceptada · yendo a recoger', ejecucion: 'En ejecución', sinsaldo: 'Conectados sin recarga', fuera: 'Fuera de servicio', pendiente: 'Carreras esperando' };
+  var CORTO = { 'Aceptada · yendo a recoger': 'Yendo a recoger', 'Conectados sin recarga': 'Sin recarga', 'Carreras esperando': 'Esperando', 'Carreras programadas': 'Programadas', 'Fuera de servicio': 'Fuera de servicio' };
   function kpi(clase, texto, valor, extra) {
     if (!extra && FILTRABLES[clase] && $('#kpis') && texto === FILTRABLES[clase]) {
       var on = S.filtroMapa === clase;
       extra = ' data-filtro-mapa="' + clase + '" role="button" tabindex="0" aria-pressed="' + on + '" title="' + (on ? 'Ver todos en el mapa' : 'Ver solo estos en el mapa') + '" style="cursor:pointer"' +
         (S.filtroMapa ? (on ? ' data-on="1"' : ' data-off="1"') : '');
     }
-    return '<div class="kpi"' + (extra || '') + '><div class="eti"><i class="punto ' + clase + '"></i>' + esc(texto) +
+    return '<div class="kpi"' + (extra || '') + '><div class="eti"><i class="punto ' + clase + '"></i>' + esc(S.soloMapa && CORTO[texto] && $('#kpis') ? CORTO[texto] : texto) +
       '</div><div class="num">' + valor + '</div></div>';
   }
   function renderKpis() {
