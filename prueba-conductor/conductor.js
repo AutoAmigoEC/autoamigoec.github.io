@@ -1262,7 +1262,7 @@
       '<i style="right:6px;top:10px;background:#8DB4FF;border-radius:50%"></i><i style="right:18px;top:40px;background:#5B8CFF;border-radius:50%"></i><i style="right:2px;top:70px;background:var(--rojo)"></i>' +
       '<div class="c"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div></div>' +
       '<h2>¡Carrera completada!</h2>' +
-      '<div class="total">' + dineroC(f.totalC) + '</div><div class="total-t">' + (f.pago === 'tarjeta' && f.pagoEstado !== 'efectivo' ? 'Paga con tarjeta' : 'Total a cobrar') + (f.fijo ? ' · Pactada' : ' · Taxímetro') + '</div>' + nota + pagoTarjetaHTML(f) +
+      '<div class="total">' + dineroC(f.totalC) + '</div><div class="total-t">' + (f.pago === 'tarjeta' && f.pagoEstado === 'pagado' ? 'Pagado con tarjeta' : 'Total a cobrar') + (f.fijo ? ' · Pactada' : ' · Taxímetro') + '</div>' + nota + pagoTarjetaHTML(f) +
       (f.sinInternet ? '<div class="nota-min" style="background:#FEF3F2;color:#B42318">Sin internet: la carrera quedó guardada en tu teléfono y se enviará sola al volver la señal.</div>' : '') +
       '<div class="filas">' + filas.map(function (r) { return '<div class="fila"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
       '<div class="calif">Califica al cliente</div><div class="estrellas">' + est + '</div>' +
@@ -1276,10 +1276,8 @@
   // y se queda con su comisión (5.75 %), que pone el conductor. La comisión de AutoAmigo se calcula sobre el taxímetro, como siempre.
   function pagoTarjetaHTML(f) {
     if (f.pago !== 'tarjeta') return '';
-    if (f.pagoEstado === 'efectivo') return '<div class="pago-tj mal">El cliente no pudo pagar con tarjeta. Cóbrale en efectivo.</div>';
     if (f.pagoEstado !== 'pagado')
-      return '<div class="pago-tj esp"><b>💳 Esperando que el cliente pague…</b><small>El cliente paga desde su app. No le cobres en efectivo.</small>' +
-        '<button id="b-pago-efectivo">El cliente no pudo pagar · cobrar en efectivo</button></div>';
+      return '<div class="pago-tj esp"><b>💳 El cliente puede pagar con tarjeta desde su app</b><small>Si te paga en efectivo, recíbelo y continúa como siempre.</small></div>';
     return '<div class="pago-tj ok"><b>✅ Pagado con tarjeta</b><small>No le cobres nada al cliente.</small></div>' +
       '<div class="filas"><div class="fila"><span>Pagó el cliente</span><b>' + dineroC(f.totalC) + '</b></div>' +
       '<div class="fila"><span>Comisión de Payphone (tarjeta)</span><b>−' + dineroC(f.payphoneC) + '</b></div>' +
@@ -1295,7 +1293,6 @@
       if (U.fin.estrellas <= 3) setTimeout(function () { var r = $('#razon'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 320);
       return;
     }
-    if (e.target.closest('#b-pago-efectivo')) { U.fin.pagoEstado = 'efectivo'; accion('pagoEfectivo', { id: U.fin.id }); pintarFin(); return; }
     if (e.target.closest('#b-continuar')) {
       var f = U.fin, n = f.estrellas || 0;
       if (n && n <= 3 && (f.razon || '').trim().length < 5) {
@@ -1565,8 +1562,10 @@
     // El servidor avisa cómo quedó el pago con tarjeta de la carrera que acaba de terminar
     pagoTarjeta: function (json) {
       var p; try { p = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
-      if (!U.fin || U.fin.id !== p.id || U.fin.pagoEstado === 'efectivo') return;
-      U.fin.pagoEstado = p.estado; if (p.payphoneC != null) U.fin.payphoneC = p.payphoneC; pintarFin();
+      if (p.estado !== 'pagado') return;
+      if (U.fin && U.fin.id === p.id) { U.fin.pagoEstado = 'pagado'; if (p.payphoneC != null) U.fin.payphoneC = p.payphoneC; pintarFin(); return; }
+      // Ya siguió con su día: solo se le avisa
+      if (p.totalC) aviso('El cliente pagó ' + dineroC(p.totalC) + ' con tarjeta. Te llegan ' + dineroC(p.totalC - (p.payphoneC || 0)) + ' a tu Payphone.');
     },
     fin: function (json) {
       try { U.fin = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }

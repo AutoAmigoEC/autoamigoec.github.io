@@ -141,7 +141,7 @@
     // Pago con tarjeta: el cliente paga desde su app; Payphone (5.75 %) lo pone el conductor
     if (c.pago === 'tarjeta') {
       fin.pago = 'tarjeta'; fin.pagoEstado = 'esperando'; fin.payphoneC = Math.round(total * 0.0575);
-      S.pagoPend = setTimeout(function () { S.pagoPend = null; js(function () { AA.pagoTarjeta(JSON.stringify({ id: c.id, estado: 'pagado', payphoneC: fin.payphoneC })); }); aviso('El cliente pagó con tarjeta (simulado).'); }, 6000);
+      S.pagoPend = setTimeout(function () { S.pagoPend = null; js(function () { AA.pagoTarjeta(JSON.stringify({ id: c.id, estado: 'pagado', totalC: total, payphoneC: fin.payphoneC })); }); }, 6000);
     }
     S.saldoC -= cobrado;
     S.hechas.push({ t: Date.now(), numero: c.numero, cliente: c.cliente, o: c.o.dir, d: c.d.dir, cobradoC: total, comC: cobrado, metros: fin.metros });
@@ -239,7 +239,6 @@
       case 'rechazar': if (S.oferta && S.oferta.id === d.id) cerrarOferta(S.oferta.dirigida ? 'Rechazaste la carrera. La central ya lo sabe y pasa a otro conductor.' : null); break;
       case 'iniciar': iniciar(); break;
       case 'finalizar': finalizar(); break;
-      case 'pagoEfectivo': if (S.pagoPend) { clearTimeout(S.pagoPend); S.pagoPend = null; } break;
       case 'cancelar':
         if (!c || c.estado !== 'aceptada') return;
         if (S.sinRed) { aviso('Sin internet no se puede cancelar la carrera. Llama a la central.'); return; }
