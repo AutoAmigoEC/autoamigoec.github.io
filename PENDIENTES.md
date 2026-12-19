@@ -81,3 +81,8 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
   con esos dos puntos ya puestos (si es la primera vez, crea su cuenta con cédula, foto de cédula, selfie y todas las revisiones).
   Requiere publicar la app del cliente (solo cuando el dueño diga "publica"). Primero en prueba.
 - Mientras tanto la portada muestra información (se quitó el cuadro de recogida/destino) para el formulario de Payphone.
+  - La opción B usa **el MISMO cuadro blanco** que se quitó (fila "¿Dónde te recogemos?" con punto negro y "¿A dónde vas?" con punto rojo),
+    pero ahora sí escribible. Para volver a verlo: `git show c28fda9:web/index.html` (bloque `<div class="pide">`).
+- [ ] **Cuando Payphone apruebe: volver a poner "Descargar app (Android)"** como estaba (botón en "Conduce con AutoAmigo" y
+  "App del conductor" en el pie, apuntando a ../app/descargas/AutoAmigo-Conductor.apk). Ver `git show c28fda9:web/index.html`.
+  Se quitó para que Payphone no vea un APK suelto. Cuando haya Play Store, poner el enlace de Play Store en vez del APK.
