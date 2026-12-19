@@ -1278,7 +1278,7 @@
     if (f.pago !== 'tarjeta') return '';
     if (f.pagoEstado !== 'pagado')
       return '<div class="pago-tj esp"><b>💳 El cliente puede pagar con tarjeta desde su app</b><small>Si te paga en efectivo, recíbelo y continúa como siempre.</small></div>';
-    return '<div class="pago-tj ok"><b>✅ El cliente pagó ' + dineroC(f.totalC) + ' con tarjeta exitosamente</b><small>No le cobres nada al cliente.</small></div>';
+    return '<div class="pago-tj ok"><b>✅ El cliente pagó ' + dineroC(f.totalC) + ' con tarjeta exitosamente</b></div>';
   }
   $('#fin').addEventListener('input', function (e) {
     if (e.target.id === 'razon') { U.fin.razon = e.target.value; e.target.parentNode.classList.remove('error'); }
