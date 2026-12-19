@@ -74,3 +74,10 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [ ] Textos nuevos por aprobar: "Tu carrera #N fue cancelada…", "La unidad asignada no pudo continuar…", la ficha de nombre y celular, el error "En este momento no podemos responderte…".
 - [ ] La llamada por internet: probar en el iPhone y en Android dentro del navegador de WhatsApp.
 - [ ] Cobro real de los adicionales (mascota, silla) en el taxímetro del conductor (app protegida: pedir aprobación).
+
+## Página web pública (autoamigoec.github.io/web/) — 19-dic-2026
+- [ ] **Cuando Payphone apruebe el split: hacer la OPCIÓN B** (pedido del dueño, "espero no lo olvides").
+  En la portada se escribe recogida y destino → "Ver precio" muestra el valor aproximado → "Pedir" abre la app del cliente
+  con esos dos puntos ya puestos (si es la primera vez, crea su cuenta con cédula, foto de cédula, selfie y todas las revisiones).
+  Requiere publicar la app del cliente (solo cuando el dueño diga "publica"). Primero en prueba.
+- Mientras tanto la portada muestra información (se quitó el cuadro de recogida/destino) para el formulario de Payphone.
