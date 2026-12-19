@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pago con tarjeta · AutoAmigo · Prueba</title>
+<!-- Cajita de pagos de Payphone: el recuadro de la tarjeta aparece DENTRO de esta página (pedido del dueño 19-dic-2026) -->
+<link rel="stylesheet" href="https://cdn.payphonetodoesposible.com/box/v2.0/payphone-payment-box.css">
+<script type="module" src="https://cdn.payphonetodoesposible.com/box/v2.0/payphone-payment-box.js"></script>
 <style>
   body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F2F4F7;color:#101828;display:flex;justify-content:center;padding:24px 16px}
-  .caja{background:#fff;border-radius:20px;padding:24px;max-width:380px;width:100%;box-shadow:0 8px 24px rgba(16,24,40,.08);text-align:center}
+  .caja{background:#fff;border-radius:20px;padding:24px;max-width:400px;width:100%;box-shadow:0 8px 24px rgba(16,24,40,.08);text-align:center}
   h1{font-size:20px;margin:0 0 6px}p{color:#475467;font-size:14px;margin:6px 0 16px}
   .monto{font-size:42px;font-weight:800;margin:8px 0}
   .montos{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
@@ -11,46 +14,67 @@
   .montos button.sel{background:#05002B;color:#fff;border-color:#05002B}
   .btn{width:100%;border:0;border-radius:14px;padding:15px;background:#05002B;color:#fff;font:700 16px inherit;cursor:pointer}
   .btn:disabled{opacity:.5}
+  .link{background:none;border:0;color:#475467;font:600 14px inherit;text-decoration:underline;cursor:pointer;margin-top:10px}
   .msg{margin-top:14px;border-radius:12px;padding:12px;font-weight:600;font-size:14.5px}
   .ok{background:#ECFDF3;color:#05603A}.mal{background:#FEF3F2;color:#B42318}.info{background:#E6EEFF;color:#090145}
   .cond{display:block;text-align:left;font-size:13px;font-weight:600;color:#344054;margin-bottom:14px}
   .cond input{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1.5px solid #D0D5DD;border-radius:12px;padding:11px;font:500 15px inherit}
+  #pp-button{margin-top:6px;text-align:left}
   small{display:block;color:#667085;margin-top:14px;font-size:12.5px}
 </style></head>
 <body><div class="caja" id="caja">
   <h1>Pagar con tarjeta</h1>
   <p>Prueba del pago de AutoAmigo con Payphone.</p>
   <div class="monto" id="monto">$1.00</div>
-  <div class="montos"><button data-m="100" class="sel">$1</button><button data-m="250">$2.50</button><button data-m="500">$5</button></div>
-  <label class="cond">Payphone del conductor (prueba del split)<input id="cond" inputmode="numeric" maxlength="10" placeholder="09… (vacío = sin split)"></label>
-  <button class="btn" id="pagar">Pagar con tarjeta</button>
+  <div id="elegir">
+    <div class="montos"><button data-m="100" class="sel">$1</button><button data-m="250">$2.50</button><button data-m="500">$5</button></div>
+    <label class="cond">Payphone del conductor (prueba del split)<input id="cond" inputmode="numeric" maxlength="10" placeholder="09… (vacío = sin split)"></label>
+    <button class="btn" id="pagar">Pagar con tarjeta</button>
+  </div>
+  <div id="pp-button"></div>
+  <button class="link" id="otro" hidden>Cambiar el monto</button>
   <div id="msg"></div>
-  <small>Se abre la pantalla segura de Payphone. AutoAmigo nunca ve ni guarda los datos de tu tarjeta.</small>
+  <small>Pones tu tarjeta aquí mismo, en el recuadro seguro de Payphone. AutoAmigo nunca ve ni guarda los datos de tu tarjeta.</small>
 </div>
 <script>
   var SERVIDOR = 'https://autoamigo-revision.isaacfierro957.workers.dev';
   var montoC = 100;
   function $(s) { return document.querySelector(s); }
-  function msg(c, t) { $('#msg').innerHTML = '<div class="msg ' + c + '"></div>'; $('#msg .msg').textContent = t; }
+  function msg(c, t) { if (!c) { $('#msg').innerHTML = ''; return; } $('#msg').innerHTML = '<div class="msg ' + c + '"></div>'; $('#msg .msg').textContent = t; }
   function post(ruta, d) { return fetch(SERVIDOR + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); }); }
+  function dinero(c) { return '$' + (c / 100).toFixed(2); }
   document.querySelectorAll('[data-m]').forEach(function (b) {
-    b.onclick = function () { montoC = +b.getAttribute('data-m'); document.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('sel', x === b); }); $('#monto').textContent = '$' + (montoC / 100).toFixed(2); };
+    b.onclick = function () { montoC = +b.getAttribute('data-m'); document.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('sel', x === b); }); $('#monto').textContent = dinero(montoC); };
   });
+  function esperarCajita(n) {   // el programa de Payphone carga como módulo: puede tardar un poco
+    return new Promise(function (ok, mal) {
+      (function mirar(i) { if (window.PPaymentButtonBox) ok(); else if (i > n) mal(); else setTimeout(function () { mirar(i + 1); }, 150); })(0);
+    });
+  }
   $('#pagar').onclick = function () {
-    var b = this; b.disabled = true; msg('info', 'Abriendo Payphone…');
-    post('/pago/preparar', { montoC: montoC, ref: 'Prueba AutoAmigo', conductorTel: $('#cond').value.trim() }).then(function (d) {
-      if (!d.ok) { b.disabled = false; msg('mal', d.error || 'No se pudo abrir el pago.'); return; }
-      location.href = d.url;
+    var b = this; b.disabled = true; msg('info', 'Preparando el pago…');
+    post('/pago/cajita', { montoC: montoC, ref: 'Prueba AutoAmigo', conductorTel: $('#cond').value.trim() }).then(function (d) {
+      if (!d.ok) { b.disabled = false; msg('mal', d.error || 'No se pudo preparar el pago.'); return; }
+      return esperarCajita(60).then(function () {
+        var conf = { token: d.token, clientTransactionId: d.tx, amount: d.montoC, amountWithoutTax: d.montoC, currency: 'USD',
+          storeId: d.storeId, reference: d.ref, lang: 'es', defaultMethod: 'card', timeZone: -5 };
+        if (d.transferTo) conf.transferTo = d.transferTo;
+        $('#pp-button').innerHTML = '';
+        new PPaymentButtonBox(conf).render('pp-button');
+        $('#elegir').hidden = true; $('#otro').hidden = false; b.disabled = false; msg('');
+      }, function () { b.disabled = false; msg('mal', 'No cargó el recuadro de Payphone. Revisa tu conexión e intenta otra vez.'); });
     }).catch(function () { b.disabled = false; msg('mal', 'Sin conexión con el servidor.'); });
   };
-  // Vuelta desde Payphone: ?id=…&clientTransactionId=…
+  $('#otro').onclick = function () { $('#pp-button').innerHTML = ''; $('#elegir').hidden = false; this.hidden = true; msg(''); };
+  // Después de pagar, Payphone vuelve a esta misma página con ?id=…&clientTransactionId=…
+  // El pago vale solo cuando NUESTRO servidor lo confirma con Payphone.
   var q = new URLSearchParams(location.search);
   if (q.get('cancelado')) msg('mal', 'Cancelaste el pago.');
   else if (q.get('id') && q.get('clientTransactionId')) {
     $('#pagar').disabled = true; msg('info', 'Confirmando tu pago…');
     post('/pago/confirmar', { id: q.get('id'), tx: q.get('clientTransactionId') }).then(function (d) {
       $('#pagar').disabled = false;
-      if (d.ok) { $('#monto').textContent = '$' + (d.montoC / 100).toFixed(2); msg('ok', '✅ Pagaste $' + (d.montoC / 100).toFixed(2) + ' con tarjeta exitosamente.'); }
+      if (d.ok) { $('#monto').textContent = dinero(d.montoC); msg('ok', '✅ Pagaste ' + dinero(d.montoC) + ' con tarjeta exitosamente.'); }
       else msg('mal', d.mensaje || d.error || 'El pago no se aprobó.');
       history.replaceState(null, '', location.pathname);
     }).catch(function () { msg('mal', 'No se pudo confirmar el pago. Revisa tu conexión.'); });
