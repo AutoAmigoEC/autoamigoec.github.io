@@ -27,7 +27,7 @@
   }
   function alertas() { if (!D || !D.ficha) return []; return DOCS.filter(function (x) { var e = estadoDoc(x[0])[0]; return e === 'mal' || e === 'pronto'; }); }
   function fila(et, v, k) {
-    if (k && P.editar === k) return '<div class="pf-fila edit"><span>' + et + '</span><input id="pf-edit" value="' + esc(v) + '" type="' + (k === 'correo' ? 'email' : 'tel') + '"' + (k === 'telefono' ? ' inputmode="numeric" maxlength="10"' : '') + '><button data-p="guardar" data-k="' + k + '">Guardar</button></div>';
+    if (k && P.editar === k) return '<div class="pf-fila edit"><span>' + et + '</span><input id="pf-edit" value="' + esc(v) + '" type="' + (k === 'correo' ? 'email' : 'tel') + '"' + (k === 'telefono' || k === 'payphone' ? ' inputmode="numeric" maxlength="10"' : '') + '><button data-p="guardar" data-k="' + k + '">Guardar</button></div>';
     return '<div class="pf-fila"><span>' + et + '</span><b>' + esc(v || '—') + '</b>' + (k ? '<button data-p="editar" data-k="' + k + '">Editar</button>' : '') + '</div>';
   }
   function html(d) {
@@ -50,6 +50,8 @@
     var ff = FOTOS || {};
     h += '<h3 class="pf-h">Datos personales</h3><div class="pf-caja">' + fila('Nombre', f.nombre) + fila('Cédula', f.cedula) + fila('Nacimiento', fecha(f.nacimiento)) + fila('Sector', f.sector) +
       fila('Teléfono', f.telefono, 'telefono') + fila('Correo', f.correo, 'correo') + '</div>' +
+      '<h3 class="pf-h">Cobros con tarjeta</h3><div class="pf-caja">' + fila('Celular de tu Payphone', f.payphone, 'payphone') + '</div>' +
+      '<p class="pf-nota">Cuando un cliente paga con tarjeta, la plata te llega directo a tu cuenta Payphone. Payphone se queda con el 5.75 %. Si no tienes Payphone, bájalo gratis y regístrate con tu cédula.</p>' +
       '<h3 class="pf-h">Tu vehículo</h3><div class="pf-caja">' + fila('Placa', f.placa) + fila('Marca', f.marca) + fila('Color', f.color) + fila('Año', f.anio) +
       (ff.carro ? '<div class="pf-docfoto"><img src="' + ff.carro + '"><small>Foto del carro</small></div>' : '') + '</div>' +
       '<h3 class="pf-h">Documentos</h3><div class="pf-caja">' + DOCS.map(function (x) {
@@ -57,7 +59,7 @@
         return '<div class="pf-doc">' + (ff[x[0]] ? '<img src="' + ff[x[0]] + '">' : '<span class="pf-doc-ic">📄</span>') + '<div><b>' + x[1] + '</b>' + (e[0] === 'ok' ? '' : '<small>Caduca: ' + fecha(dd.vence) + '</small>') + '<span class="pf-chip ' + e[0] + '">' + e[1] + '</span></div>' +
           (e[0] === 'mal' || e[0] === 'pronto' ? '<button data-p="doc" data-k="' + x[0] + '">Actualizar</button>' : '') + '</div>';
       }).join('') + '</div>' +
-      '<p class="pf-nota">Tus datos y fotos no se pueden cambiar. Solo puedes cambiar tu teléfono y tu correo. Si un documento vence, actualízalo aquí.</p>';
+      '<p class="pf-nota">Tus datos y fotos no se pueden cambiar. Solo puedes cambiar tu teléfono, tu correo y tu Payphone. Si un documento vence, actualízalo aquí.</p>';
     return h;
   }
 
@@ -133,6 +135,7 @@
       if (a === 'guardar') {
         var v = ($('#pf-edit').value || '').trim();
         if (k === 'telefono' && !/^09\d{8}$/.test(v)) { aviso('El teléfono debe tener 10 números y empezar con 09.'); return; }
+        if (k === 'payphone' && !/^09\d{8}$/.test(v)) { aviso('El celular de Payphone debe tener 10 números y empezar con 09.'); return; }
         if (k === 'correo' && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) { aviso('Ese correo no es válido.'); return; }
         var o = {}; o[k] = v; accion('guardarContacto', o); P.editar = null; render(); return;
       }

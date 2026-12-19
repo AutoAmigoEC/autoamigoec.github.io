@@ -804,7 +804,7 @@
     var h = '<button class="tirador" aria-label="Deslizar"></button>' +
       '<span class="etiqueta">' + (o.dirigida ? 'La central te asignó esta carrera' : 'Nueva carrera') + '</span>' + (o.programada ? '<span class="prog">Programada · recoger ' + esc(o.programada) + '</span>' : '') +
       '<div class="datos"><div><div class="km">' + (km != null ? km.toFixed(1) + ' km' : '—') + '</div><div class="min">' + (km != null ? minutos(km) + ' min para recoger' : 'Sin GPS') + '</div></div>' +
-      '<div class="valor"><b>' + (o.fijoC ? dineroC(o.fijoC) : (o.estC ? dineroC(o.estC + (o.mascota ? 200 : 0)) : '$—')) + '</b><small>' + (o.fijoC ? 'Pactada' : 'Taxímetro') + (o.mascota ? ' + $2 mascota' : '') + '</small></div></div>' +
+      '<div class="valor"><b>' + (o.fijoC ? dineroC(o.fijoC) : (o.estC ? dineroC(o.estC + (o.mascota ? 200 : 0)) : '$—')) + '</b><small>' + (o.fijoC ? 'Pactada' : 'Taxímetro') + (o.mascota ? ' + $2 mascota' : '') + (o.pago === 'tarjeta' ? ' · 💳 Paga con tarjeta' : '') + '</small></div></div>' +
       puntosHTML(o) +
       '<div class="chips" style="grid-template-columns:repeat(4,1fr)"><div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>' + califTxt(o) + '</b><small>Calificación</small></div>' +
       '<div class="chip"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z"/></svg>' + viajesTxt(o) + '</b><small>Viajes realizados</small></div>' +
@@ -1262,7 +1262,7 @@
       '<i style="right:6px;top:10px;background:#8DB4FF;border-radius:50%"></i><i style="right:18px;top:40px;background:#5B8CFF;border-radius:50%"></i><i style="right:2px;top:70px;background:var(--rojo)"></i>' +
       '<div class="c"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div></div>' +
       '<h2>¡Carrera completada!</h2>' +
-      '<div class="total">' + dineroC(f.totalC) + '</div><div class="total-t">Total a cobrar' + (f.fijo ? ' · Pactada' : ' · Taxímetro') + '</div>' + nota +
+      '<div class="total">' + dineroC(f.totalC) + '</div><div class="total-t">' + (f.pago === 'tarjeta' && f.pagoEstado !== 'efectivo' ? 'Paga con tarjeta' : 'Total a cobrar') + (f.fijo ? ' · Pactada' : ' · Taxímetro') + '</div>' + nota + pagoTarjetaHTML(f) +
       (f.sinInternet ? '<div class="nota-min" style="background:#FEF3F2;color:#B42318">Sin internet: la carrera quedó guardada en tu teléfono y se enviará sola al volver la señal.</div>' : '') +
       '<div class="filas">' + filas.map(function (r) { return '<div class="fila"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
       '<div class="calif">Califica al cliente</div><div class="estrellas">' + est + '</div>' +
@@ -1270,6 +1270,20 @@
       '<textarea id="razon" maxlength="300" placeholder="Explica por qué le das ' + (f.estrellas || 0) + ' estrella' + (f.estrellas === 1 ? '' : 's') + '">' + esc(f.razon || '') + '</textarea></div>' +
       '<div class="espacio"></div><div class="pie"><button class="btn-final" id="b-continuar">Continuar</button></div>';
     el.hidden = false;
+  }
+  // ---------- Carrera pagada con tarjeta (pedido del dueño 19-dic-2026) ----------
+  // El cliente paga desde su app lo que marcó el taxímetro. Payphone manda la plata directo al Payphone del conductor
+  // y se queda con su comisión (5.75 %), que pone el conductor. La comisión de AutoAmigo se calcula sobre el taxímetro, como siempre.
+  function pagoTarjetaHTML(f) {
+    if (f.pago !== 'tarjeta') return '';
+    if (f.pagoEstado === 'efectivo') return '<div class="pago-tj mal">El cliente no pudo pagar con tarjeta. Cóbrale en efectivo.</div>';
+    if (f.pagoEstado !== 'pagado')
+      return '<div class="pago-tj esp"><b>💳 Esperando que el cliente pague…</b><small>El cliente paga desde su app. No le cobres en efectivo.</small>' +
+        '<button id="b-pago-efectivo">El cliente no pudo pagar · cobrar en efectivo</button></div>';
+    return '<div class="pago-tj ok"><b>✅ Pagado con tarjeta</b><small>No le cobres nada al cliente.</small></div>' +
+      '<div class="filas"><div class="fila"><span>Pagó el cliente</span><b>' + dineroC(f.totalC) + '</b></div>' +
+      '<div class="fila"><span>Comisión de Payphone (tarjeta)</span><b>−' + dineroC(f.payphoneC) + '</b></div>' +
+      '<div class="fila"><span>Te llega a tu Payphone</span><b>' + dineroC(f.totalC - f.payphoneC) + '</b></div></div>';
   }
   $('#fin').addEventListener('input', function (e) {
     if (e.target.id === 'razon') { U.fin.razon = e.target.value; e.target.parentNode.classList.remove('error'); }
@@ -1281,6 +1295,7 @@
       if (U.fin.estrellas <= 3) setTimeout(function () { var r = $('#razon'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 320);
       return;
     }
+    if (e.target.closest('#b-pago-efectivo')) { U.fin.pagoEstado = 'efectivo'; accion('pagoEfectivo', { id: U.fin.id }); pintarFin(); return; }
     if (e.target.closest('#b-continuar')) {
       var f = U.fin, n = f.estrellas || 0;
       if (n && n <= 3 && (f.razon || '').trim().length < 5) {
@@ -1547,6 +1562,12 @@
     recarga: function (ok, msg) { U.recargando = false; U.msgRec = { c: ok ? 'ok' : 'mal', t: msg }; if (ok) U.codigo = ''; render(); },
     tarjeta: function (ok, msg) { U.pagandoTj = false; U.msgTj = { c: ok ? 'ok' : 'mal', t: msg }; render(); },
     comprobante: function (ok, msg) { U.subiendoComp = false; U.msgComp = { c: ok ? 'ok' : 'mal', t: msg }; render(); },
+    // El servidor avisa cómo quedó el pago con tarjeta de la carrera que acaba de terminar
+    pagoTarjeta: function (json) {
+      var p; try { p = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
+      if (!U.fin || U.fin.id !== p.id || U.fin.pagoEstado === 'efectivo') return;
+      U.fin.pagoEstado = p.estado; if (p.payphoneC != null) U.fin.payphoneC = p.payphoneC; pintarFin();
+    },
     fin: function (json) {
       try { U.fin = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
       U.fin.estrellas = 0; U.fin.razon = ''; U.mini = false; pintarFin();

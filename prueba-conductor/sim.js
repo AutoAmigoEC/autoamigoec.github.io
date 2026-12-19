@@ -91,7 +91,7 @@
   }
   function datos(c) {
     return { id: c.id, numero: c.numero, estado: c.estado || 'pendiente', cliente: c.cliente, tel: c.tel, o: c.o, d: c.d, exacta: c.exacta || '', notas: '', fijoC: c.fijoC || 0, estC: c.estC,
-      calif: c.calif == null ? null : c.calif, viajes: c.viajes == null ? null : c.viajes, equipaje: !!c.equipaje, mascota: !!c.mascota, manual: false, dirigida: !!c.dirigida, ocupado: false };
+      calif: c.calif == null ? null : c.calif, viajes: c.viajes == null ? null : c.viajes, equipaje: !!c.equipaje, mascota: !!c.mascota, manual: false, dirigida: !!c.dirigida, pago: c.pago || 'efectivo', ocupado: false };
   }
   var claveHist = '';
   function historial() {
@@ -103,13 +103,13 @@
   function cobrarC(c) { return c.fijoC ? c.fijoC : D_.aCobrarC(D_.taximetroC(c.metros || 0, c.espera || 0, K), K); }
 
   // ---------- Carreras ----------
-  function nuevaOferta(fijoC, auto, dirigida) {
+  function nuevaOferta(fijoC, auto, dirigida, pago) {
     if (S.carrera) { aviso('Ya tienes una carrera en curso.'); return; }
     if (S.estado === 'desconectado') { aviso('Primero conéctate: desliza "Conectarme".'); return; }
     var o = null;
     if (auto) { var b = S.bandeja.filter(function (x) { return !x.rechazada; }).sort(function (a, z) { return metros(S.yo, a.o) - metros(S.yo, z.o); })[0]; if (b) o = { cliente: b.cliente, tel: '0990000000', o: b.o, d: b.d, calif: 4.8, viajes: 9, fijoC: b.fijoC, estC: b.estC, deBandeja: b }; }
     if (!o) { o = JSON.parse(JSON.stringify(DEMO[S.n++ % DEMO.length])); o.fijoC = fijoC || 0; o.estC = D_.tarifaEstimadaC ? D_.tarifaEstimadaC(kmCalle(o.o, o.d), K) : 400; }
-    o.id = 'sim' + Date.now(); o.numero = ++S.num; o.vence = Date.now() + OFERTA_SEG * 1000; o.dirigida = !!dirigida;
+    o.id = 'sim' + Date.now(); o.numero = ++S.num; o.vence = Date.now() + OFERTA_SEG * 1000; o.dirigida = !!dirigida; o.pago = pago || 'efectivo';
     S.oferta = o; sonar(); enviar();
   }
   function sonar() {
@@ -138,6 +138,11 @@
     var porCien = Math.round(K.kmC / 10), recorrido = Math.floor((c.metros || 0) / 100) * porCien, espera = Math.floor((c.espera || 0) / K.esperaCadaSeg) * K.esperaC;
     var fin = { id: c.id, totalC: total, fijo: !!c.fijoC, o: c.o.dir, d: c.d.dir, metros: Math.round(c.fijoC && !c.recorrido ? kmCalle(c.o, c.d) * 1000 : c.recorrido || 0), seg: c.seg || 0,
       arranqueC: K.arranqueC, recorridoC: recorrido, esperaC: espera, esperaSeg: c.espera || 0, marcadoC: K.arranqueC + recorrido + espera, minimaC: K.minimaC, sinInternet: S.sinRed };
+    // Pago con tarjeta: el cliente paga desde su app; Payphone (5.75 %) lo pone el conductor
+    if (c.pago === 'tarjeta') {
+      fin.pago = 'tarjeta'; fin.pagoEstado = 'esperando'; fin.payphoneC = Math.round(total * 0.0575);
+      S.pagoPend = setTimeout(function () { S.pagoPend = null; js(function () { AA.pagoTarjeta(JSON.stringify({ id: c.id, estado: 'pagado', payphoneC: fin.payphoneC })); }); aviso('El cliente pagó con tarjeta (simulado).'); }, 6000);
+    }
     S.saldoC -= cobrado;
     S.hechas.push({ t: Date.now(), numero: c.numero, cliente: c.cliente, o: c.o.dir, d: c.d.dir, cobradoC: total, comC: cobrado, metros: fin.metros });
     S.carrera = null; S.proxima = Date.now() + 20000; ruta.meta = null;
@@ -234,6 +239,7 @@
       case 'rechazar': if (S.oferta && S.oferta.id === d.id) cerrarOferta(S.oferta.dirigida ? 'Rechazaste la carrera. La central ya lo sabe y pasa a otro conductor.' : null); break;
       case 'iniciar': iniciar(); break;
       case 'finalizar': finalizar(); break;
+      case 'pagoEfectivo': if (S.pagoPend) { clearTimeout(S.pagoPend); S.pagoPend = null; } break;
       case 'cancelar':
         if (!c || c.estado !== 'aceptada') return;
         if (S.sinRed) { aviso('Sin internet no se puede cancelar la carrera. Llama a la central.'); return; }
@@ -287,6 +293,7 @@
       case 'guardarContacto':
         if (/^09\d{8}$/.test(d.telefono || '')) { S.ficha.telefono = d.telefono; aviso('Teléfono actualizado.'); }
         else if (/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(d.correo || '')) { S.ficha.correo = d.correo; aviso('Correo actualizado.'); }
+        else if (/^09\d{8}$/.test(d.payphone || '')) { S.ficha.payphone = d.payphone; aviso('Payphone guardado. Ya puedes recibir carreras pagadas con tarjeta.'); }
         enviar(); break;
       case 'perfilEnviar':
         setTimeout(function () { S.fotoPerfil = { estado: 'aprobada' }; S.fotoUrl = d.foto; js(function () { AA.perfilRespuesta('perfil', JSON.stringify({ ok: true, estado: 'aprobada' })); }); enviar(); }, 1500); break;
@@ -357,6 +364,7 @@
     $('sim-pactada').onclick = function () { nuevaOferta(400); cerrarPanel(); };
     // La central asigna a mano: el conductor decide si la acepta (pedido del dueño 17-dic-2026)
     $('sim-asignada').onclick = function () { nuevaOferta(0, false, true); cerrarPanel(); };
+    $('sim-tarjeta').onclick = function () { nuevaOferta(0, false, false, 'tarjeta'); cerrarPanel(); };
     $('sim-llegue').onclick = function () { var c = S.carrera; if (!c || c.estado !== 'aceptada') { aviso('Primero acepta una carrera.'); return; } c.llegue = true; S.yo = { lat: c.o.lat, lng: c.o.lng }; ruta.meta = null; gps(); enviar(); cerrarPanel(); };
     $('sim-desvio').onclick = function () { if (!S.carrera) { aviso('Primero acepta una carrera.'); return; } desvio = 4; rumboDesvio = rumbo + (Math.random() < 0.5 ? 90 : -90); cerrarPanel(); aviso('El carro dobló por otra calle…'); };
     $('sim-color').onchange = function () { S.perfil.colorCarro = this.value; enviar(); };
