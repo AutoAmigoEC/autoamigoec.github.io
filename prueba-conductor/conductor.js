@@ -1278,10 +1278,7 @@
     if (f.pago !== 'tarjeta') return '';
     if (f.pagoEstado !== 'pagado')
       return '<div class="pago-tj esp"><b>💳 El cliente puede pagar con tarjeta desde su app</b><small>Si te paga en efectivo, recíbelo y continúa como siempre.</small></div>';
-    return '<div class="pago-tj ok"><b>✅ Pagado con tarjeta</b><small>No le cobres nada al cliente.</small></div>' +
-      '<div class="filas"><div class="fila"><span>Pagó el cliente</span><b>' + dineroC(f.totalC) + '</b></div>' +
-      '<div class="fila"><span>Comisión de Payphone (tarjeta)</span><b>−' + dineroC(f.payphoneC) + '</b></div>' +
-      '<div class="fila"><span>Te llega a tu Payphone</span><b>' + dineroC(f.totalC - f.payphoneC) + '</b></div></div>';
+    return '<div class="pago-tj ok"><b>✅ El cliente pagó ' + dineroC(f.totalC) + ' con tarjeta exitosamente</b><small>No le cobres nada al cliente.</small></div>';
   }
   $('#fin').addEventListener('input', function (e) {
     if (e.target.id === 'razon') { U.fin.razon = e.target.value; e.target.parentNode.classList.remove('error'); }
@@ -1565,7 +1562,7 @@
       if (p.estado !== 'pagado') return;
       if (U.fin && U.fin.id === p.id) { U.fin.pagoEstado = 'pagado'; if (p.payphoneC != null) U.fin.payphoneC = p.payphoneC; pintarFin(); return; }
       // Ya siguió con su día: solo se le avisa
-      if (p.totalC) aviso('El cliente pagó ' + dineroC(p.totalC) + ' con tarjeta. Te llegan ' + dineroC(p.totalC - (p.payphoneC || 0)) + ' a tu Payphone.');
+      if (p.totalC) aviso('El cliente pagó ' + dineroC(p.totalC) + ' con tarjeta exitosamente.');
     },
     fin: function (json) {
       try { U.fin = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }

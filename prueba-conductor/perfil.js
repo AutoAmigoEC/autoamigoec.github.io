@@ -51,7 +51,7 @@
     h += '<h3 class="pf-h">Datos personales</h3><div class="pf-caja">' + fila('Nombre', f.nombre) + fila('Cédula', f.cedula) + fila('Nacimiento', fecha(f.nacimiento)) + fila('Sector', f.sector) +
       fila('Teléfono', f.telefono, 'telefono') + fila('Correo', f.correo, 'correo') + '</div>' +
       '<h3 class="pf-h">Cobros con tarjeta</h3><div class="pf-caja">' + fila('Celular de tu Payphone', f.payphone, 'payphone') + '</div>' +
-      '<p class="pf-nota">Cuando un cliente paga con tarjeta, la plata te llega directo a tu cuenta Payphone. Payphone se queda con el 5.75 %. Si no tienes Payphone, bájalo gratis y regístrate con tu cédula.</p>' +
+      '<p class="pf-nota">Cuando un cliente paga con tarjeta, la plata te llega directo a tu cuenta Payphone. Si no tienes Payphone, bájalo gratis y regístrate con tu cédula.</p>' +
       '<h3 class="pf-h">Tu vehículo</h3><div class="pf-caja">' + fila('Placa', f.placa) + fila('Marca', f.marca) + fila('Color', f.color) + fila('Año', f.anio) +
       (ff.carro ? '<div class="pf-docfoto"><img src="' + ff.carro + '"><small>Foto del carro</small></div>' : '') + '</div>' +
       '<h3 class="pf-h">Documentos</h3><div class="pf-caja">' + DOCS.map(function (x) {
