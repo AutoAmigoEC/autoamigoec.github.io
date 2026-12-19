@@ -13,6 +13,8 @@
   .btn:disabled{opacity:.5}
   .msg{margin-top:14px;border-radius:12px;padding:12px;font-weight:600;font-size:14.5px}
   .ok{background:#ECFDF3;color:#05603A}.mal{background:#FEF3F2;color:#B42318}.info{background:#E6EEFF;color:#090145}
+  .cond{display:block;text-align:left;font-size:13px;font-weight:600;color:#344054;margin-bottom:14px}
+  .cond input{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1.5px solid #D0D5DD;border-radius:12px;padding:11px;font:500 15px inherit}
   small{display:block;color:#667085;margin-top:14px;font-size:12.5px}
 </style></head>
 <body><div class="caja" id="caja">
@@ -20,6 +22,7 @@
   <p>Prueba del pago de AutoAmigo con Payphone.</p>
   <div class="monto" id="monto">$1.00</div>
   <div class="montos"><button data-m="100" class="sel">$1</button><button data-m="250">$2.50</button><button data-m="500">$5</button></div>
+  <label class="cond">Payphone del conductor (prueba del split)<input id="cond" inputmode="numeric" maxlength="10" placeholder="09… (vacío = sin split)"></label>
   <button class="btn" id="pagar">Pagar con tarjeta</button>
   <div id="msg"></div>
   <small>Se abre la pantalla segura de Payphone. AutoAmigo nunca ve ni guarda los datos de tu tarjeta.</small>
@@ -35,7 +38,7 @@
   });
   $('#pagar').onclick = function () {
     var b = this; b.disabled = true; msg('info', 'Abriendo Payphone…');
-    post('/pago/preparar', { montoC: montoC, ref: 'Prueba AutoAmigo' }).then(function (d) {
+    post('/pago/preparar', { montoC: montoC, ref: 'Prueba AutoAmigo', conductorTel: $('#cond').value.trim() }).then(function (d) {
       if (!d.ok) { b.disabled = false; msg('mal', d.error || 'No se pudo abrir el pago.'); return; }
       location.href = d.url;
     }).catch(function () { b.disabled = false; msg('mal', 'Sin conexión con el servidor.'); });
