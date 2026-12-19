@@ -359,6 +359,7 @@
   .fin .pago-tj .btn-final,.fin .pago-sim .btn-final{width:100%}
   .pago-link{border:0;background:none;color:var(--navy);font:600 13.5px inherit;text-decoration:underline;cursor:pointer;padding:4px;margin-top:2px}
   .fin .pago-sim{margin:14px 0 0;border:1.5px solid #C7D3F5;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left}
+  .fin #pp-fin{text-align:left;margin-top:4px}
   .fin .pago-sim b{font-size:16px}.fin .pago-sim small{font-size:13px;color:var(--gris)}.fin .pago-sim label{font-size:14px;display:flex;gap:8px;align-items:center}
   .fin .nota-min{margin:10px auto 0;background:#E6EEFF;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;color:#090145;text-align:center}
   .fin .filas{margin-top:16px;border-top:1px solid var(--linea)}
@@ -810,6 +811,8 @@
   .x-q2{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border:0;background:none;font:inherit;text-align:left;padding:0;color:#000}
   .x-q2 b{font-size:19px;font-weight:800;color:#000}
 </style>
+<link rel="stylesheet" href="https://cdn.payphonetodoesposible.com/box/v2.0/payphone-payment-box.css">
+<script type="module" src="https://cdn.payphonetodoesposible.com/box/v2.0/payphone-payment-box.js"></script>
 </head>
 <body>
 <div class="escena">
@@ -2560,37 +2563,59 @@
     el.hidden = false;
   }
   // ---------- Pagar con tarjeta al terminar (pedido del dueño 19-dic-2026) ----------
-  // El cliente paga lo que marcó el taxímetro en la pantalla segura de Payphone; la plata le llega al conductor.
-  // En esta prueba el pago es simulado: no se pide ni se guarda ninguna tarjeta real.
+  // El cliente paga lo que marcó el taxímetro con la cajita de Payphone, DENTRO de esta pantalla (pago real; en modo
+  // PRUEBAS de Payphone no se cobra). El pago vale solo cuando nuestro servidor lo confirma con Payphone.
+  // Payphone vuelve a prueba-cliente/pago.html, que confirma y regresa aquí con ?pagado=<tx>.
+  var SERVIDOR_PAGO = 'https://autoamigo-revision.isaacfierro957.workers.dev';
   function pagoHTML(f) {
     if (!f.pago) f.pago = (f.v && f.v.pago) || 'efectivo';
     if (f.pago !== 'tarjeta') return '';
-    if (f.pagado) return '<div class="pago-tj ok"><b>✅ Pagaste ' + dineroC(f.total) + ' con tarjeta</b>' + (S.tarjeta ? '<small>' + esc(S.tarjeta.marca) + ' •••• ' + esc(S.tarjeta.ult) + '</small>' : '') + '</div>';
-    if (f.pagando) return '<div class="pago-tj esp"><b>Procesando tu pago…</b></div>';
-    if (f.formulario) return '<div class="pago-sim"><b>Pago seguro · Payphone</b><small>Prueba: aquí se abre la pantalla de Payphone para poner tu tarjeta. No pongas tu tarjeta real.</small>' +
-      '<label><input type="checkbox" id="pg-guardar" checked> Guardar mi tarjeta para la próxima</label>' +
-      '<button class="btn-final" id="b-pagar-ok">Pagar ' + dineroC(f.total) + '</button><button class="pago-link" id="b-pagar-cerrar">Cancelar</button></div>';
+    if (f.pagado) return '<div class="pago-tj ok"><b>✅ Pagaste ' + dineroC(f.total) + ' con tarjeta exitosamente</b></div>';
+    if (f.pagando) return '<div class="pago-tj esp"><b>Preparando el pago seguro…</b></div>';
+    if (f.formulario) return '<div class="pago-sim"><b>Pago seguro · Payphone</b><small>Pon tu tarjeta aquí. AutoAmigo nunca ve ni guarda los datos de tu tarjeta.</small>' +
+      '<div id="pp-fin"></div><button class="pago-link" id="b-pagar-cerrar">Cancelar</button></div>';
     return '<div class="pago-tj"><button class="btn-final" id="b-pagar">Pagar ' + dineroC(f.total) + ' con tarjeta</button>' +
-      (S.tarjeta ? '<small>Con tu ' + esc(S.tarjeta.marca) + ' •••• ' + esc(S.tarjeta.ult) + '</small>' : '') +
       '<button class="pago-link" id="b-pagar-efectivo">Prefiero pagar en efectivo</button></div>';
   }
-  function pagarTarjeta(guardarla) {
-    var f = S.fin; if (!f || f.pagando || f.pagado) return;
-    f.formulario = false; f.pagando = true; pintarFin();
-    setTimeout(function () {
-      if (S.fin !== f) return;
-      if (guardarla && !S.tarjeta) { S.tarjeta = { marca: 'Visa', ult: '4242' }; guardar('aac2_tarjeta', S.tarjeta); }
-      f.pagando = false; f.pagado = true;
-      if (S.viajes[0] && S.viajes[0].t >= f.fin) { S.viajes[0].pago = 'tarjeta'; guardar('aac2_viajes', S.viajes.slice(0, 50)); }
-      pintarFin(); aviso('Pago aprobado. ¡Gracias!');
-    }, 2000);
+  function esperarCajita(n) {
+    return new Promise(function (ok, mal) { (function mirar(i) { if (window.PPaymentButtonBox) ok(); else if (i > n) mal(); else setTimeout(function () { mirar(i + 1); }, 150); })(0); });
   }
+  function pagarTarjeta() {
+    var f = S.fin; if (!f || f.pagando || f.pagado) return;
+    f.pagando = true; pintarFin();
+    fetch(SERVIDOR_PAGO + '/pago/cajita', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ montoC: f.total, ref: 'Carrera AutoAmigo' }) }).then(function (r) { return r.json(); }).then(function (d) {
+      if (S.fin !== f) return;
+      if (!d.ok) throw new Error(d.error || 'No se pudo preparar el pago.');
+      return esperarCajita(60).then(function () {
+        // Para volver a esta pantalla después de pagar (Payphone regresa a pago.html)
+        try { var copia = JSON.parse(JSON.stringify(f, function (k, x) { return k === 'ruta' || k === 'pos' ? undefined : x; })); localStorage.setItem('aac2_pago_vuelta', JSON.stringify({ tx: d.tx, fin: copia, t: Date.now() })); } catch (e) { }
+        f.pagando = false; f.formulario = true; pintarFin();
+        new PPaymentButtonBox({ token: d.token, clientTransactionId: d.tx, amount: d.montoC, amountWithoutTax: d.montoC, currency: 'USD',
+          storeId: d.storeId, reference: d.ref, lang: 'es', defaultMethod: 'card', timeZone: -5 }).render('pp-fin');
+      });
+    }).catch(function (e) {
+      if (S.fin !== f) return;
+      f.pagando = false; f.formulario = false; pintarFin();
+      aviso(e && e.message && !/fetch|Failed/i.test(e.message) ? e.message : 'No se pudo abrir el pago. Revisa tu conexión.');
+    });
+  }
+  // Vuelta del pago: pago.html ya confirmó con nuestro servidor y regresa con ?pagado=<tx>
+  (function () {
+    var q = new URLSearchParams(location.search), tx = q.get('pagado');
+    if (!tx) return;
+    var vuelta = leer('aac2_pago_vuelta', null);
+    try { localStorage.removeItem('aac2_pago_vuelta'); history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+    if (!vuelta || vuelta.tx !== tx || !vuelta.fin) return;
+    var f = vuelta.fin; f.pagado = true; f.formulario = false; f.pagando = false; S.fin = f;
+    if (S.viajes[0] && S.viajes[0].t >= f.fin) { S.viajes[0].pago = 'tarjeta'; guardar('aac2_viajes', S.viajes.slice(0, 50)); }
+    setTimeout(function () { pintarFin(); aviso('Pago aprobado. ¡Gracias!'); }, 300);
+  })();
   $('#fin').addEventListener('input', function (e) { if (e.target.id === 'razon') { S.fin.razon = e.target.value; e.target.parentNode.classList.remove('error'); } });
   $('#fin').addEventListener('click', function (e) {
     var b = e.target.closest('[data-estrella]');
     if (b) { S.fin.estrellas = Number(b.getAttribute('data-estrella')); pintarFin(); if (S.fin.estrellas <= 3) setTimeout(function () { $('#razon').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 320); return; }
-    if (e.target.closest('#b-pagar')) { if (S.tarjeta) pagarTarjeta(false); else { S.fin.formulario = true; pintarFin(); } return; }
-    if (e.target.closest('#b-pagar-ok')) { pagarTarjeta($('#pg-guardar') && $('#pg-guardar').checked); return; }
+    if (e.target.closest('#b-pagar')) { pagarTarjeta(); return; }
     if (e.target.closest('#b-pagar-cerrar')) { S.fin.formulario = false; pintarFin(); return; }
     if (e.target.closest('#b-pagar-efectivo')) { S.fin.pago = 'efectivo'; pintarFin(); aviso('Listo, le pagas en efectivo al conductor.'); return; }
     if (e.target.closest('#b-continuar')) {

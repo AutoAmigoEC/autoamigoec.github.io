@@ -69,13 +69,21 @@
   // Después de pagar, Payphone vuelve a esta misma página con ?id=…&clientTransactionId=…
   // El pago vale solo cuando NUESTRO servidor lo confirma con Payphone.
   var q = new URLSearchParams(location.search);
-  if (q.get('cancelado')) msg('mal', 'Cancelaste el pago.');
+  function linkVolver() {   // si el pago no salió y vino de la app del cliente: botón para regresar
+    var v = null; try { v = JSON.parse(localStorage.getItem('aac2_pago_vuelta') || 'null'); } catch (e) { }
+    if (!v) return;
+    var a = document.createElement('a'); a.href = 'inicio-nuevo.html'; a.className = 'btn'; a.style.cssText = 'display:block;margin-top:12px;text-decoration:none';
+    a.textContent = 'Volver a AutoAmigo'; $('#msg').appendChild(a);
+  }
+  if (q.get('cancelado')) { msg('mal', 'Cancelaste el pago.'); linkVolver(); }
   else if (q.get('id') && q.get('clientTransactionId')) {
     $('#pagar').disabled = true; msg('info', 'Confirmando tu pago…');
     post('/pago/confirmar', { id: q.get('id'), tx: q.get('clientTransactionId') }).then(function (d) {
       $('#pagar').disabled = false;
+      var vuelta = null; try { vuelta = JSON.parse(localStorage.getItem('aac2_pago_vuelta') || 'null'); } catch (e) { }
+      if (d.ok && vuelta && vuelta.tx === q.get('clientTransactionId')) { msg('ok', '✅ Pago aprobado. Volviendo a AutoAmigo…'); location.replace('inicio-nuevo.html?pagado=' + encodeURIComponent(vuelta.tx)); return; }   // vino de la app del cliente
       if (d.ok) { $('#monto').textContent = dinero(d.montoC); msg('ok', '✅ Pagaste ' + dinero(d.montoC) + ' con tarjeta exitosamente.'); }
-      else msg('mal', d.mensaje || d.error || 'El pago no se aprobó.');
+      else { msg('mal', d.mensaje || d.error || 'El pago no se aprobó.'); linkVolver(); }
       history.replaceState(null, '', location.pathname);
     }).catch(function () { msg('mal', 'No se pudo confirmar el pago. Revisa tu conexión.'); });
   }
