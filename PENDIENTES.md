@@ -3,6 +3,15 @@
 Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con [x] y la fecha.
 
 
+## Robot telefónico — DECISIÓN VIGENTE del dueño (repasada el 21-dic-2026) — manda sobre lo de Twilio de abajo
+- **Solo empresas y números de Ecuador. Nada de Twilio ni números de otros países.** Número **096 de Claro** (por la experiencia del dueño).
+- Plan: **8 líneas Claro 096** a nombre de la empresa; el 096 principal es el de la publicidad (y su WhatsApp).
+  **Desvío entre líneas Claro** si está ocupado (chip 1 → 2 → 3 …), gratis Claro a Claro (confirmar "uso justo").
+- **Gateway 4G de 8 chips** (Yeastar o Dinstar) + **UPS**; el dueño manda el modelo antes de comprar.
+- **Central en la nube gratis (Oracle Cloud)** + Cloudflare Workers Paid ($5/mes) + robot (Celeste, Claude, Whisper).
+- Costo aproximado (1.000 carreras/día): líneas $120–265/mes (experiencia del dueño: ~$100 entre 3 líneas), robot ~$440, Cloudflare+Firebase ~$10, central $0–6 → **~$570–725/mes**; una sola vez gateway + UPS ~$360–560.
+- Pasos: 1) dueño pregunta a Claro (desvío seguido entre chips, plan empresarial para 8 líneas que solo reciben, precio con IVA); 2) contrata las líneas; 3) compra el gateway; 4) activa Cloudflare $5; 5) crea cuenta gratis de Oracle Cloud; 6) Claude arma la central, el gateway, el robot, las pruebas y el WhatsApp del 096.
+
 ## Robot telefónico — recordarle al dueño (13-dic-2026)
 - **Pegar en Cloudflare la versión con Celeste al 20 %** (lo subido todavía tiene 12 %). Ya queda copiada al pedirlo; verificar después con el contenido del worker.
 - Activar el plan Workers Paid de Cloudflare ($5/mes) para la opción 2 (audio en vivo).
