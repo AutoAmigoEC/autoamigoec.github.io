@@ -232,7 +232,9 @@
     var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     return '<div class="fid fallo sincam"><div class="fid-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.5-2h6.4l1.5 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></div>' +
       '<div class="fid-fallo-txt"><b>Tienes la cámara desactivada</b><span>Actívala en los ajustes de tu ' + (ios ? 'iPhone' : 'Android') + '. Por tu seguridad, necesitamos la cámara ' + (/^(cedula|cara)$/.test(G.paso) ? 'para tomar la foto de tu cédula y de tu cara.' : 'para confirmar que eres tú.') + '</span></div>' +
-      '<button class="sbtn fid-re" data-s="camReintentar">Ya la activé</button><button class="sbtn fid-cancel" data-s="cancelarPedido">Cancelar</button></div>';
+      '<p class="sincam-nota" hidden>En la app publicada, este botón abre directo los ajustes de la cámara.</p>' +
+      '<button class="sbtn fid-re" data-s="abrirAjustes">Abrir ajustes</button><button class="sbtn fid-cancel" data-s="camReintentar">Ya la activé</button>' +
+      '<button class="fid-link" data-s="cancelarPedido">Cancelar</button></div>';
   }
 
   // ---------- Verificación tipo Face ID (antes de pedir) ----------
@@ -321,6 +323,12 @@
     if (perfil && perfil.celular !== idCelular()) m.push('celular');
     return m;
   }
+
+  // Al volver de los ajustes del celular: si ya activó la cámara, sigue solo
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !G.sinCam || !G.paso) return;
+    G.sinCam = false; G.error = ''; if (G.fid) { G.fid.t0 = Date.now(); G.fid.ocupado = false; } pintar(); if (G.paso === 'selfie' && !G.primera) vigilar();
+  });
 
   // ---------- Clics ----------
   document.addEventListener('click', function (e) {
@@ -442,6 +450,14 @@
     }
     if (a === 'seguirPedido') { var ok2 = G.al; cerrar(); if (ok2) ok2(G.perfil); return; }
     if (a === 'cancelarPedido') { cerrar(); return; }
+    if (a === 'abrirAjustes') {
+      // En la app publicada (App Store / Play Store) el puente nativo abre directo los ajustes de AutoAmigo (permisos).
+      // En la página web de prueba no se puede: se avisa.
+      var nat = window.AutoAmigoNativo;
+      if (nat && typeof nat.abrirAjustes === 'function') { try { nat.abrirAjustes(); } catch (er) { } }
+      else { var n = $('#seg .sincam-nota'); if (n) n.hidden = false; }
+      return;
+    }
     if (a === 'camReintentar') { G.sinCam = false; G.error = ''; if (G.fid) { G.fid.t0 = Date.now(); G.fid.ocupado = false; } pintar(); if (G.paso === 'selfie' && !G.primera) vigilar(); return; }
     if (a === 'fidReintentar') {   // se reintenta ahí mismo, sin volver al cuadrito
       if (G.fid.re) return;
