@@ -205,14 +205,16 @@
       // Un cuadro pequeño encima de la app (el mapa se ve borroso detrás), como Apple Pay
       el.className = 'seg fidvelo';
       cam = true;
-      h = '<div class="fid" id="scam"><button class="fid-x" data-s="cancelarPedido" aria-label="Cerrar">✕</button>' +
-        '<div class="fid-icono ' + G.fid.estado + '" id="fidico">' + ICONO_FID + '</div><b class="fid-txt" id="fidtxt">' + esc(G.fid.txt) + '</b>' +
-        (G.error ? '<p class="fid-error">' + esc(G.error) + '</p>' : '') + '</div>';
+      // Pedido del dueño 23-dic-2026: igual que el Face ID del banco: un cuadrito con el ícono, sin textos; aprueba rápido y sigue solo.
+      // Si no se reconoce la cara: el cuadro crece y dice "Cara no reconocida" con Reintentar y Cancelar (colores de AutoAmigo).
+      h = G.fid.fallo
+        ? '<div class="fid fallo"><div class="fid-icono falla">' + ICONO_FID + '</div><div class="fid-fallo-txt"><b>Cara no reconocida</b><span>Reintentar</span></div>' +
+          '<button class="sbtn fid-re" data-s="fidReintentar">Reintentar</button><button class="sbtn fid-cancel" data-s="cancelarPedido">Cancelar</button></div>'
+        : '<div class="fid mini" id="scam"><div class="fid-icono ' + G.fid.estado + '" id="fidico">' + ICONO_FID + '</div><b class="fid-nombre">Tu cara</b>' +
+          (G.error ? '<p class="fid-error">' + esc(G.error) + '</p>' : '') + '</div>';
     } else if (p === 'selfieOk') {
       el.className = 'seg fidvelo';
-      h = '<div class="fid"><button class="fid-x" data-s="cancelarPedido" aria-label="Cerrar">✕</button>' +
-        '<div class="fid-icono ok">' + ICONO_OK + '</div><b class="fid-txt">Eres cliente</b>' +
-        '<button class="sbtn verde" data-s="seguirPedido">Pedir AutoAmigo</button></div>';
+      h = '<div class="fid mini"><div class="fid-icono ok">' + ICONO_OK + '</div><b class="fid-nombre">Tu cara</b></div>';
     } else if (p === 'selfieMal') {
       el.className = 'seg';
       h = tarjeta('<div class="sgrande mal">✕</div><h2 class="c">Solo el dueño de la cuenta puede pedir el viaje.</h2>' +
@@ -240,9 +242,10 @@
   // Mira la cámara (sin mostrarla) varias veces por segundo; cuando la cara está bien, toma la foto sola
   function vigilar() {
     if (G.paso !== 'selfie' || G.primera) return;
-    if (Date.now() - G.fid.t0 > 12000 && G.fid.estado !== 'revisando') { G.camNormal = true; ir('selfie'); G.error = 'Toma tu foto con el botón.'; pintar(); return; }   // no se pudo solo: cámara normal
+    if (G.fid.fallo) return;
+    if (Date.now() - G.fid.t0 > 5000 && G.fid.estado !== 'revisando') { fidFallo(); return; }   // como el banco: si no la reconoce rápido, "Cara no reconocida"
     var v = C.video;
-    if (G.fid.ocupado || !window.faceapi || !faceapi.nets.tinyFaceDetector.isLoaded || !v || !v.videoWidth) { setTimeout(vigilar, 250); return; }
+    if (G.fid.ocupado || !window.faceapi || !faceapi.nets.tinyFaceDetector.isLoaded || !v || !v.videoWidth) { if (!G.fid.ocupado) G.fid.t0 = Date.now(); setTimeout(vigilar, 250); return; }   // los 5 s cuentan desde que la cámara y el reconocimiento están listos
     G.fid.ocupado = true;
     faceapi.detectSingleFace(v, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).then(function (r) {
       G.fid.ocupado = false;
@@ -256,25 +259,33 @@
         else if (Math.abs(cx) > 0.18 || Math.abs(cy) > 0.2) txt = 'Pon tu cara en el centro';
         else if (luzDe(v, bx) < 60) txt = 'Busca más luz';
       }
-      if (txt) { G.fid.buenos = 0; fidPoner('buscar', txt); setTimeout(vigilar, 200); return; }
-      if (++G.fid.buenos < 2) { setTimeout(vigilar, 120); return; }
+      if (txt) { G.fid.buenos = 0; fidPoner('buscar', txt); setTimeout(vigilar, 150); return; }
       revisarFid(cuadro(960, 0.85));
     }, function () { G.fid.ocupado = false; setTimeout(vigilar, 400); });
   }
   // Los anillos se ven girando al menos 1,3 s (como Apple), aunque la revisión sea más rápida
-  function aprobado(t0, paso) { setTimeout(function () { if (G.paso !== paso) return; G.primera = false; ir('selfieOk'); }, Math.max(0, 1300 - (Date.now() - t0))); }
+  function aprobado(t0, paso) {
+    setTimeout(function () {
+      if (G.paso !== paso) return; G.primera = false; ir('selfieOk');
+      if (paso === 'selfie') setTimeout(function () { if (G.paso !== 'selfieOk') return; var ok2 = G.al; cerrar(); if (ok2) ok2(G.perfil); }, 900);   // como el banco: con el ✓ sigue solo
+    }, Math.max(0, (paso === 'selfie' ? 700 : 1300) - (Date.now() - t0)));
+  }
+  function fidFallo() {   // "Cara no reconocida" (la cámara se apaga; Reintentar la vuelve a abrir)
+    G.fid.fallo = true; G.fid.ocupado = false;
+    try { navigator.vibrate && navigator.vibrate([60, 80, 60]); } catch (e) { }
+    pintar(); cerrarCam();
+  }
   function revisarFid(f) {
     fidPoner('revisando', 'Revisando…'); var t0 = Date.now();
     new Promise(function (ok) { setTimeout(ok, 80); }).then(function () { return leerCara(f.c); }).then(function (r) {
       if (G.paso !== 'selfie') return;
-      if (!r) { G.fid.buenos = 0; fidPoner('buscar', 'Mira a la pantalla'); setTimeout(vigilar, 200); return; }
+      if (!r) { G.fid.buenos = 0; fidPoner('buscar', ''); setTimeout(vigilar, 150); return; }
       var desc = Array.prototype.slice.call(r.descriptor), pf = G.perfil;
       if (!pf.descriptor) { pf.descriptor = desc; guardar('aac_cuenta', pf); }   // cuenta de prueba aprobada sin cara: esta queda como su cara
       var ok = distancia(desc, pf.descriptor) <= UMBRAL && (!pf.descCedula || distancia(desc, pf.descCedula) <= UMBRAL_CEDULA);
       if (!ok) {
         if (pf.srv) llamar('cliente/intento', { id: pf.srv.id, token: pf.srv.token, foto: cuadro(640, 0.8, f.c).url() }).catch(function () { });
-        try { navigator.vibrate && navigator.vibrate([60, 80, 60]); } catch (e) { }
-        ir('selfieMal'); return;
+        fidFallo(); return;
       }
       if (pf.celular !== idCelular()) { pf.celular = idCelular(); guardar('aac_cuenta', pf); }   // celular nuevo: ya quedó verificado
       try { navigator.vibrate && navigator.vibrate(40); } catch (e) { }
@@ -415,6 +426,7 @@
     }
     if (a === 'seguirPedido') { var ok2 = G.al; cerrar(); if (ok2) ok2(G.perfil); return; }
     if (a === 'cancelarPedido') { cerrar(); return; }
+    if (a === 'fidReintentar') { G.error = ''; ir('selfie'); return; }
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 's-cedula' || e.target.id === 's-tel' || e.target.id === 's-ecedula' || e.target.id === 's-etel') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);

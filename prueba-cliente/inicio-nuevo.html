@@ -536,6 +536,20 @@
   @media (prefers-reduced-motion:reduce){.seg .fid-icono *{animation:none!important}}
   .seg .fid-icono.ok{color:#32D74B}
   .seg .fid-txt{font-size:17px;font-weight:700;letter-spacing:-.01em;min-height:22px}
+  /* Pedido del dueño 23-dic-2026: cuadrito como el Face ID del banco (ícono + nombre), y si falla, "Cara no reconocida" con nuestros colores */
+  .seg .fid.mini{width:128px;padding:20px 0 14px;gap:8px;border-radius:24px}
+  .seg .fid.mini .fid-icono{width:64px;height:64px}
+  .seg .fid-nombre{font-size:13.5px;font-weight:700;opacity:.92}
+  .seg .fid.mini .fid-error{margin:0 8px;font-size:11.5px}
+  .seg .fid.fallo{width:min(300px,100%);padding:24px 18px 18px;gap:14px;animation:fidCrece .32s cubic-bezier(.2,.9,.3,1.15)}
+  .seg .fid.fallo .fid-icono{width:56px;height:56px;color:rgba(255,255,255,.75)}
+  .seg .fid-icono.falla .fc{animation:fidNo .45s ease 2}
+  .seg .fid-fallo-txt{display:flex;flex-direction:column;gap:2px;align-self:stretch;text-align:left}
+  .seg .fid-fallo-txt b{font-size:17px}.seg .fid-fallo-txt span{font-size:14px;color:rgba(255,255,255,.7)}
+  .seg .fid .sbtn.fid-re{height:50px;margin:0;border-radius:16px;background:var(--rojo);font-size:16px}
+  .seg .fid .sbtn.fid-cancel{height:50px;margin:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:16px}
+  @keyframes fidCrece{0%{transform:scale(.55);opacity:.4}100%{transform:scale(1);opacity:1}}
+  @keyframes fidNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
   .seg .fid-error{margin:-8px 0 0;font-size:13px;color:#FDA29B}
   .seg .fid .sbtn{width:100%;margin:4px 0 0}
   @keyframes fidEntra{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -978,7 +992,7 @@
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="../mapas.js?v=202610301400"></script>
 <script src="../app/encuadre.js?v=5"></script>
-<script src="seguridad.js?v=23"></script>
+<script src="seguridad.js?v=24"></script>
 <script src="motor-lugares.js?v=3"></script>
 <script src="buscador-propio.js?v=1"></script>
 <script>
