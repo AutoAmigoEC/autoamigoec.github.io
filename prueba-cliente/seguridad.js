@@ -210,11 +210,11 @@
       h = G.fid.fallo
         ? '<div class="fid fallo"><div class="fid-icono falla">' + ICONO_FID + '</div><div class="fid-fallo-txt"><b>Cara no reconocida</b><span>Reintentar</span></div>' +
           '<button class="sbtn fid-re" data-s="fidReintentar">Reintentar</button><button class="sbtn fid-cancel" data-s="cancelarPedido">Cancelar</button></div>'
-        : '<div class="fid mini" id="scam"><div class="fid-icono ' + G.fid.estado + '" id="fidico">' + ICONO_FID + '</div><b class="fid-nombre">Tu cara</b>' +
+        : '<div class="fid mini" id="scam"><div class="fid-icono ' + G.fid.estado + '" id="fidico">' + ICONO_FID + '</div><b class="fid-nombre">Face ID</b>' +
           (G.error ? '<p class="fid-error">' + esc(G.error) + '</p>' : '') + '</div>';
     } else if (p === 'selfieOk') {
       el.className = 'seg fidvelo';
-      h = '<div class="fid mini"><div class="fid-icono ok">' + ICONO_OK + '</div><b class="fid-nombre">Tu cara</b></div>';
+      h = '<div class="fid mini"><div class="fid-icono ok">' + ICONO_OK + '</div><b class="fid-nombre">Face ID</b></div>';
     } else if (p === 'selfieMal') {
       el.className = 'seg';
       h = tarjeta('<div class="sgrande mal">✕</div><h2 class="c">Solo el dueño de la cuenta puede pedir el viaje.</h2>' +
