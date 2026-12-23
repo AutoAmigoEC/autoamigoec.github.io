@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-16 20:35",
- "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261214_190122_pt/{z}/{x}/{y}.pbf",
+ "fecha": "2026-12-23 17:31",
+ "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261220_080001_pt/{z}/{x}/{y}.pbf",
  "openfreemap_version": "3.16.0",
  "estilo": {
   "lineas": 6076,
@@ -520,7 +520,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -637,13 +637,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -1290,7 +1290,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -1407,7 +1407,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -2241,7 +2241,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "51cd1cb5591ae70d"
+      "huella": "09df3470dc6f536e"
      },
      "nuestro": {
       "n": 89,
@@ -2356,7 +2356,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "2b50d3419194ec63"
+      "huella": "a9893961e1f925bf"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -6508,7 +6508,7 @@
        "subclass"
       ],
       "puntos": 2451,
-      "huella": "06ce56630be76af1"
+      "huella": "5a28a7424fead406"
      },
      "nuestro": {
       "n": 2451,
@@ -6727,7 +6727,7 @@
        "subclass"
       ],
       "puntos": 2451,
-      "huella": "a582984b3411fe17"
+      "huella": "dc0ebbfbc5db2f0a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -7295,7 +7295,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -7412,13 +7412,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -8065,7 +8065,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -8182,7 +8182,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -9016,7 +9016,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "51cd1cb5591ae70d"
+      "huella": "09df3470dc6f536e"
      },
      "nuestro": {
       "n": 89,
@@ -9131,7 +9131,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "2b50d3419194ec63"
+      "huella": "a9893961e1f925bf"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -12810,7 +12810,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -12927,13 +12927,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -13580,7 +13580,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -13697,7 +13697,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -14531,7 +14531,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "51cd1cb5591ae70d"
+      "huella": "09df3470dc6f536e"
      },
      "nuestro": {
       "n": 89,
@@ -14646,7 +14646,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "2b50d3419194ec63"
+      "huella": "a9893961e1f925bf"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -19438,7 +19438,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "3b9676f3e1f99fec"
+      "huella": "d49d8d2835d657d1"
      },
      "nuestro": {
       "n": 229,
@@ -19555,13 +19555,13 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "5d189e65ec3d7a38"
+      "huella": "f97635985b51372a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 38,
-      "solo_nuestro": 38,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Caracas",
@@ -20251,7 +20251,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "5b4e2997ef35a258"
+      "huella": "5e231440a3003aa0"
      },
      "nuestro": {
       "n": 167,
@@ -20368,7 +20368,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "626a89bc0916f950"
+      "huella": "bcd5635a0eb1c864"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -21504,7 +21504,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "790fdb7a9f69142a"
+      "huella": "a3757f9dbd3f5d47"
      },
      "nuestro": {
       "n": 117,
@@ -21619,7 +21619,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "5da2d046fc4675af"
+      "huella": "82ce2506ba7637ee"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -22642,7 +22642,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "78f118b5e958f22b"
+      "huella": "f746a3d80304625e"
      },
      "nuestro": {
       "n": 150,
@@ -22757,7 +22757,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "303933d5cb442b93"
+      "huella": "d83c0e439153c9a9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -24827,7 +24827,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 3536,
+      "n": 3537,
       "nombres": [
        "\"Itchimbia Garden\"",
        "( LOSPAT ) Los Patricios",
@@ -25049,11 +25049,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 3536,
-      "huella": "e0658de75f42091b"
+      "puntos": 3537,
+      "huella": "ef251a12f512baff"
      },
      "nuestro": {
-      "n": 3536,
+      "n": 3537,
       "nombres": [
        "\"Itchimbia Garden\"",
        "( LOSPAT ) Los Patricios",
@@ -25276,8 +25276,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 3536,
-      "huella": "575d0c617a172db6"
+      "puntos": 3537,
+      "huella": "dba931b6f7908ed1"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -25919,7 +25919,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "3b9676f3e1f99fec"
+      "huella": "d49d8d2835d657d1"
      },
      "nuestro": {
       "n": 229,
@@ -26036,13 +26036,13 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "5d189e65ec3d7a38"
+      "huella": "f97635985b51372a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 38,
-      "solo_nuestro": 38,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Caracas",
@@ -26732,7 +26732,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "5b4e2997ef35a258"
+      "huella": "5e231440a3003aa0"
      },
      "nuestro": {
       "n": 167,
@@ -26849,7 +26849,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "626a89bc0916f950"
+      "huella": "bcd5635a0eb1c864"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -27985,7 +27985,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "790fdb7a9f69142a"
+      "huella": "a3757f9dbd3f5d47"
      },
      "nuestro": {
       "n": 117,
@@ -28100,7 +28100,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "5da2d046fc4675af"
+      "huella": "82ce2506ba7637ee"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -29123,7 +29123,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "78f118b5e958f22b"
+      "huella": "f746a3d80304625e"
      },
      "nuestro": {
       "n": 150,
@@ -29238,7 +29238,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "303933d5cb442b93"
+      "huella": "d83c0e439153c9a9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -32390,7 +32390,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -32507,13 +32507,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -33160,7 +33160,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -33277,7 +33277,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -33861,7 +33861,7 @@
        "rank"
       ],
       "puntos": 94,
-      "huella": "b6ddf4b2ff53bf7a"
+      "huella": "8a0e689cd2d152d7"
      },
      "nuestro": {
       "n": 94,
@@ -33975,7 +33975,7 @@
        "rank"
       ],
       "puntos": 94,
-      "huella": "19a0dbb900b62bce"
+      "huella": "c3c3c6a2c3318b09"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -34530,7 +34530,7 @@
        "rank"
       ],
       "puntos": 145,
-      "huella": "e855de2b4c6d58b1"
+      "huella": "a32616e8d61e9346"
      },
      "nuestro": {
       "n": 145,
@@ -34636,7 +34636,7 @@
        "rank"
       ],
       "puntos": 145,
-      "huella": "c8182ef95e2d8e52"
+      "huella": "f3c921f4cd6cc305"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -37658,7 +37658,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 5141,
+      "n": 5142,
       "nombres": [
        "\" Pumapungo\"  Cafeteria Restaurant",
        "\"Tuti Fruti\" Yogurt",
@@ -37894,11 +37894,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 5141,
-      "huella": "e46de21ff301dc5a"
+      "puntos": 5142,
+      "huella": "835af6f70848732e"
      },
      "nuestro": {
-      "n": 5141,
+      "n": 5142,
       "nombres": [
        "\" Pumapungo\"  Cafeteria Restaurant",
        "\"Tuti Fruti\" Yogurt",
@@ -38135,8 +38135,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 5141,
-      "huella": "ba5b29b299faf022"
+      "puntos": 5142,
+      "huella": "177a1864347ca5ed"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -38796,7 +38796,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -38913,13 +38913,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -39566,7 +39566,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -39683,7 +39683,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -40517,7 +40517,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "51cd1cb5591ae70d"
+      "huella": "09df3470dc6f536e"
      },
      "nuestro": {
       "n": 89,
@@ -40632,7 +40632,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "2b50d3419194ec63"
+      "huella": "a9893961e1f925bf"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -43645,7 +43645,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -43762,13 +43762,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -44415,7 +44415,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -44532,7 +44532,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -45366,7 +45366,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "51cd1cb5591ae70d"
+      "huella": "09df3470dc6f536e"
      },
      "nuestro": {
       "n": 89,
@@ -45481,7 +45481,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "2b50d3419194ec63"
+      "huella": "a9893961e1f925bf"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -49945,7 +49945,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -50062,13 +50062,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -50715,7 +50715,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -50832,7 +50832,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -51666,7 +51666,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "51cd1cb5591ae70d"
+      "huella": "09df3470dc6f536e"
      },
      "nuestro": {
       "n": 89,
@@ -51781,7 +51781,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "2b50d3419194ec63"
+      "huella": "a9893961e1f925bf"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -55442,7 +55442,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -55559,13 +55559,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -56212,7 +56212,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -56329,7 +56329,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -57163,7 +57163,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "51cd1cb5591ae70d"
+      "huella": "09df3470dc6f536e"
      },
      "nuestro": {
       "n": 89,
@@ -57278,7 +57278,7 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "2b50d3419194ec63"
+      "huella": "a9893961e1f925bf"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -60783,7 +60783,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "3b9676f3e1f99fec"
+      "huella": "d49d8d2835d657d1"
      },
      "nuestro": {
       "n": 229,
@@ -60900,13 +60900,13 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "5d189e65ec3d7a38"
+      "huella": "f97635985b51372a"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 38,
-      "solo_nuestro": 38,
+      "solo_ofm": 37,
+      "solo_nuestro": 37,
       "muestra": [
        {
         "nombre": "Caracas",
@@ -61596,7 +61596,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "5b4e2997ef35a258"
+      "huella": "5e231440a3003aa0"
      },
      "nuestro": {
       "n": 167,
@@ -61713,7 +61713,7 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "626a89bc0916f950"
+      "huella": "bcd5635a0eb1c864"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -62849,7 +62849,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "790fdb7a9f69142a"
+      "huella": "a3757f9dbd3f5d47"
      },
      "nuestro": {
       "n": 117,
@@ -62964,7 +62964,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "5da2d046fc4675af"
+      "huella": "82ce2506ba7637ee"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -63987,7 +63987,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "78f118b5e958f22b"
+      "huella": "f746a3d80304625e"
      },
      "nuestro": {
       "n": 150,
@@ -64102,7 +64102,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "303933d5cb442b93"
+      "huella": "d83c0e439153c9a9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -67502,7 +67502,7 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "1e73f8ada10f93e8"
+      "huella": "a4442e7cac4bdb08"
      },
      "nuestro": {
       "n": 160,
@@ -67619,13 +67619,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "4d229c12cf9973c7"
+      "huella": "a440b256768523cd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 22,
-      "solo_nuestro": 22,
+      "solo_ofm": 21,
+      "solo_nuestro": 21,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -68272,7 +68272,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "e60c1d4822d07bfa"
+      "huella": "0cdb5e59e38571cf"
      },
      "nuestro": {
       "n": 117,
@@ -68389,7 +68389,7 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "0180553f131d1ed4"
+      "huella": "afd1d1289f36f8bb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -68973,7 +68973,7 @@
        "rank"
       ],
       "puntos": 94,
-      "huella": "b6ddf4b2ff53bf7a"
+      "huella": "8a0e689cd2d152d7"
      },
      "nuestro": {
       "n": 94,
@@ -69087,7 +69087,7 @@
        "rank"
       ],
       "puntos": 94,
-      "huella": "19a0dbb900b62bce"
+      "huella": "c3c3c6a2c3318b09"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -69642,7 +69642,7 @@
        "rank"
       ],
       "puntos": 145,
-      "huella": "e855de2b4c6d58b1"
+      "huella": "a32616e8d61e9346"
      },
      "nuestro": {
       "n": 145,
@@ -69748,7 +69748,7 @@
        "rank"
       ],
       "puntos": 145,
-      "huella": "c8182ef95e2d8e52"
+      "huella": "f3c921f4cd6cc305"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -71786,7 +71786,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 1779,
+      "n": 1780,
       "nombres": [
        "200 Millas Loja",
        "360",
@@ -72012,11 +72012,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 1779,
-      "huella": "bfff8c2d74c38f17"
+      "puntos": 1780,
+      "huella": "01d134527dbf4b5f"
      },
      "nuestro": {
-      "n": 1779,
+      "n": 1780,
       "nombres": [
        "200 Millas Loja",
        "360",
@@ -72242,8 +72242,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 1779,
-      "huella": "5e502d83b18168a9"
+      "puntos": 1780,
+      "huella": "61926359548c86a5"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
