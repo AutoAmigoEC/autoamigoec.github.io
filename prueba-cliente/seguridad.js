@@ -234,7 +234,7 @@
       '<div class="fid-fallo-txt"><b>Tienes la cámara desactivada</b><span>Actívala en los ajustes de tu ' + (ios ? 'iPhone' : 'Android') + '. Por tu seguridad, necesitamos la cámara ' + (/^(cedula|cara)$/.test(G.paso) ? 'para tomar la foto de tu cédula y de tu cara.' : 'para confirmar que eres tú.') + '</span></div>' +
       '<p class="sincam-nota" hidden>En la app publicada, este botón abre directo los ajustes de la cámara.</p>' +
       '<button class="sbtn fid-re" data-s="abrirAjustes">Abrir ajustes</button>' +   // sin "Ya la activé": al volver de los ajustes sigue solo (pedido del dueño 23-dic-2026)
-      '<button class="fid-link" data-s="cancelarPedido">Cancelar</button></div>';
+      '<button class="sbtn fid-cancel" data-s="cancelarPedido">Cancelar</button></div>';   // Cancelar también en botón con cuadro (pedido del dueño)
   }
 
   // ---------- Verificación tipo Face ID (antes de pedir) ----------
