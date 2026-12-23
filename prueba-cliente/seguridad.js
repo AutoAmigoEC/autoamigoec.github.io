@@ -86,7 +86,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { G.error = 'Tu teléfono no permite usar la cámara aquí.'; pintar(); return Promise.reject(); }
     return navigator.mediaDevices.getUserMedia({ video: { facingMode: frente ? 'user' : { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
       .then(function (s) { if (!G.paso) { s.getTracks().forEach(function (t) { t.stop(); }); return; } C.stream = s; C.video.srcObject = s; G.error = ''; return C.video.play().catch(function () { }); })
-      .catch(function (e) { G.error = 'Activa el permiso de la cámara para continuar.'; pintar(); throw e; });
+      .catch(function (e) { G.error = 'Activa el permiso de la cámara para continuar.'; if (e && /NotAllowed|Security|Permission/i.test(e.name || '')) G.sinCam = true; pintar(); throw e; });
   }
   function cerrarCam() { if (C.stream) C.stream.getTracks().forEach(function (t) { t.stop(); }); C.stream = null; C.frente = null; }
   // La foto sale derecha (como la cámara del teléfono), aunque la vista de la cámara de adelante se vea como espejo
@@ -223,8 +223,17 @@
       h = tarjeta('<div class="sgrande mal">✕</div><h2 class="c">Solo el dueño de la cuenta puede pedir el viaje.</h2>' +
         '<button class="sbtn" data-s="ir" data-a="selfie">Intentar otra vez</button><button class="sbtn claro" data-s="cancelarPedido">Cancelar</button>', '');
     }
+    if (G.sinCam && cam !== null) { el.className = 'seg fidvelo'; h = avisoSinCamara(); cam = null; }
     if (el.__h !== h) { var foco = document.activeElement && document.activeElement.id, val = foco && $('#' + foco) ? $('#' + foco).value : null; el.innerHTML = h; el.__h = h; if (foco && $('#' + foco) && val != null) { $('#' + foco).value = val; $('#' + foco).focus(); } }
     if (cam !== null) { abrirCam(cam).then(montarCam, function () { }); montarCam(); } else cerrarCam();
+  }
+  // Pedido del dueño 23-dic-2026: si el cliente no da permiso a la cámara, un aviso grande que explica que es por su seguridad
+  function avisoSinCamara() {
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    return '<div class="fid fallo sincam"><div class="fid-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.5-2h6.4l1.5 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></div>' +
+      '<div class="fid-fallo-txt"><b>Activa la cámara</b><span>Por tu seguridad, necesitamos la cámara para confirmar que eres tú. Solo se usa para verificar tu cara; no se graba video.</span></div>' +
+      '<div class="sincam-pasos">' + (ios ? 'En tu iPhone: <b>Ajustes → AutoAmigo → Cámara</b> y actívala.' : 'En tu Android: <b>Ajustes → Apps → AutoAmigo → Permisos → Cámara → Permitir</b>.') + '</div>' +
+      '<button class="sbtn fid-re" data-s="camReintentar">Ya la activé</button><button class="sbtn fid-cancel" data-s="cancelarPedido">Cancelar</button></div>';
   }
 
   // ---------- Verificación tipo Face ID (antes de pedir) ----------
@@ -434,6 +443,7 @@
     }
     if (a === 'seguirPedido') { var ok2 = G.al; cerrar(); if (ok2) ok2(G.perfil); return; }
     if (a === 'cancelarPedido') { cerrar(); return; }
+    if (a === 'camReintentar') { G.sinCam = false; G.error = ''; if (G.fid) { G.fid.t0 = Date.now(); G.fid.ocupado = false; } pintar(); if (G.paso === 'selfie' && !G.primera) vigilar(); return; }
     if (a === 'fidReintentar') {   // se reintenta ahí mismo, sin volver al cuadrito
       if (G.fid.re) return;
       G.error = ''; G.fid = { estado: 'buscar', txt: '', buenos: 0, ocupado: false, t0: Date.now(), fallo: true, re: true };
