@@ -95,3 +95,10 @@ Lista que Claude revisa al empezar a trabajar. Cuando algo se haga, se marca con
 - [ ] **Cuando Payphone apruebe: volver a poner "Descargar app (Android)"** como estaba (botón en "Conduce con AutoAmigo" y
   "App del conductor" en el pie, apuntando a ../app/descargas/AutoAmigo-Conductor.apk). Ver `git show c28fda9:web/index.html`.
   Se quitó para que Payphone no vea un APK suelto. Cuando haya Play Store, poner el enlace de Play Store en vez del APK.
+
+## Verificación de cara del cliente — decisión del dueño (23-dic-2026)
+- Se usa SOLO nuestra verificación propia (cámara + comparación con la cara de la cédula), con el cuadrito estilo banco
+  (aprueba rápido y sigue solo; si falla: "Cara no reconocida" con Reintentar/Cancelar en colores de AutoAmigo).
+- NO usar el Face ID/huella del sistema (iPhone/Android), ni siquiera al subir la app a las tiendas: solo confirma al dueño del
+  celular, no al dueño de la cuenta.
+
