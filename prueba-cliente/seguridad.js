@@ -204,14 +204,17 @@
     } else if (p === 'selfie') {
       // Un cuadro pequeño encima de la app (el mapa se ve borroso detrás), como Apple Pay
       el.className = 'seg fidvelo';
-      cam = true;
+      cam = (G.fid.fallo && !G.fid.re) ? null : true;   // en "Cara no reconocida" la cámara se apaga; al Reintentar se vuelve a prender
       // Pedido del dueño 23-dic-2026: igual que el Face ID del banco: un cuadrito con el ícono, sin textos; aprueba rápido y sigue solo.
       // Si no se reconoce la cara: el cuadro crece y dice "Cara no reconocida" con Reintentar y Cancelar (colores de AutoAmigo).
       h = G.fid.fallo
-        ? '<div class="fid fallo"><div class="fid-icono falla">' + ICONO_FID + '</div><div class="fid-fallo-txt"><b>Cara no reconocida</b><span>Reintentar</span></div>' +
-          '<button class="sbtn fid-re" data-s="fidReintentar">Reintentar</button><button class="sbtn fid-cancel" data-s="cancelarPedido">Cancelar</button></div>'
+        ? fidCuadroFallo(G.fid.re ? '<div class="fid-icono ' + G.fid.estado + '" id="fidico">' + ICONO_FID + '</div>' : '<div class="fid-icono falla">' + ICONO_FID + '</div>', G.fid.re ? 'Face ID' : 'Cara no reconocida')
         : '<div class="fid mini" id="scam"><div class="fid-icono ' + G.fid.estado + '" id="fidico">' + ICONO_FID + '</div><b class="fid-nombre">Face ID</b>' +
           (G.error ? '<p class="fid-error">' + esc(G.error) + '</p>' : '') + '</div>';
+    } else if (p === 'selfieOk' && G.fid.re) {
+      // Aprobado al reintentar: igual que el banco, el ✓ sale dentro del mismo cuadro grande
+      el.className = 'seg fidvelo';
+      h = fidCuadroFallo('<div class="fid-icono ok">' + ICONO_OK + '</div>', 'Face ID');
     } else if (p === 'selfieOk') {
       el.className = 'seg fidvelo';
       h = '<div class="fid mini"><div class="fid-icono ok">' + ICONO_OK + '</div><b class="fid-nombre">Face ID</b></div>';
@@ -242,7 +245,7 @@
   // Mira la cámara (sin mostrarla) varias veces por segundo; cuando la cara está bien, toma la foto sola
   function vigilar() {
     if (G.paso !== 'selfie' || G.primera) return;
-    if (G.fid.fallo) return;
+    if (G.fid.fallo && !G.fid.re) return;
     if (Date.now() - G.fid.t0 > 5000 && G.fid.estado !== 'revisando') { fidFallo(); return; }   // como el banco: si no la reconoce rápido, "Cara no reconocida"
     var v = C.video;
     if (G.fid.ocupado || !window.faceapi || !faceapi.nets.tinyFaceDetector.isLoaded || !v || !v.videoWidth) { if (!G.fid.ocupado) G.fid.t0 = Date.now(); setTimeout(vigilar, 250); return; }   // los 5 s cuentan desde que la cámara y el reconocimiento están listos
@@ -270,10 +273,15 @@
       if (paso === 'selfie') setTimeout(function () { if (G.paso !== 'selfieOk') return; var ok2 = G.al; cerrar(); if (ok2) ok2(G.perfil); }, 900);   // como el banco: con el ✓ sigue solo
     }, Math.max(0, (paso === 'selfie' ? 700 : 1300) - (Date.now() - t0)));
   }
+  // Cuadro grande del "Cara no reconocida": al Reintentar se queda el mismo cuadro y adentro el ícono vuelve a revisar (como el banco)
+  function fidCuadroFallo(icono, titulo) {
+    return '<div class="fid fallo" id="scam">' + icono + '<div class="fid-fallo-txt"><b>' + titulo + '</b><span>Reintentar</span></div>' +
+      '<button class="sbtn fid-re" data-s="fidReintentar">Reintentar</button><button class="sbtn fid-cancel" data-s="cancelarPedido">Cancelar</button></div>';
+  }
   function fidFallo() {   // "Cara no reconocida" (la cámara se apaga; Reintentar la vuelve a abrir)
-    G.fid.fallo = true; G.fid.ocupado = false;
+    G.fid.fallo = true; G.fid.re = false; G.fid.ocupado = false;
     try { navigator.vibrate && navigator.vibrate([60, 80, 60]); } catch (e) { }
-    pintar(); cerrarCam();
+    pintar();
   }
   function revisarFid(f) {
     fidPoner('revisando', 'Revisando…'); var t0 = Date.now();
@@ -426,7 +434,11 @@
     }
     if (a === 'seguirPedido') { var ok2 = G.al; cerrar(); if (ok2) ok2(G.perfil); return; }
     if (a === 'cancelarPedido') { cerrar(); return; }
-    if (a === 'fidReintentar') { G.error = ''; ir('selfie'); return; }
+    if (a === 'fidReintentar') {   // se reintenta ahí mismo, sin volver al cuadrito
+      if (G.fid.re) return;
+      G.error = ''; G.fid = { estado: 'buscar', txt: '', buenos: 0, ocupado: false, t0: Date.now(), fallo: true, re: true };
+      pintar(); vigilar(); return;
+    }
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 's-cedula' || e.target.id === 's-tel' || e.target.id === 's-ecedula' || e.target.id === 's-etel') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
