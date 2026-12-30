@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-23 17:31",
- "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261220_080001_pt/{z}/{x}/{y}.pbf",
+ "fecha": "2026-12-30 19:31",
+ "openfreemap_teselas": "https://tiles.openfreemap.org/planet/20261227_080001_pt/{z}/{x}/{y}.pbf",
  "openfreemap_version": "3.16.0",
  "estilo": {
   "lineas": 6076,
@@ -253,6 +253,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -296,6 +297,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -321,13 +323,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -637,13 +639,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -1407,13 +1409,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -1838,7 +1840,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "e2fc61f9e5cff547"
+      "huella": "c2e11ecf8b93c6c4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -1852,6 +1854,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -2356,13 +2362,13 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "a9893961e1f925bf"
+      "huella": "70f738937260841b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 39,
+      "solo_nuestro": 39,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -2920,6 +2926,7 @@
        "name:ca",
        "name:cs",
        "name:cy",
+       "name:da",
        "name:de",
        "name:el",
        "name:en",
@@ -2971,7 +2978,7 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "81234de88616e6d3"
+      "huella": "909f468abb125ae0"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -3006,8 +3013,16 @@
        {
         "nombre": "Tungurahua",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Tungurahua"
+         ],
          "name:en": [
           "Tungurahua volcano",
+          "Tungurahua"
+         ],
+         "name:ro": [
+          null,
           "Tungurahua"
          ]
         },
@@ -7028,6 +7043,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -7071,6 +7087,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -7096,13 +7113,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -7412,13 +7429,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -8182,13 +8199,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -8613,7 +8630,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "e2fc61f9e5cff547"
+      "huella": "c2e11ecf8b93c6c4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -8627,6 +8644,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -9131,13 +9152,13 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "a9893961e1f925bf"
+      "huella": "70f738937260841b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 39,
+      "solo_nuestro": 39,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -9695,6 +9716,7 @@
        "name:ca",
        "name:cs",
        "name:cy",
+       "name:da",
        "name:de",
        "name:el",
        "name:en",
@@ -9746,7 +9768,7 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "81234de88616e6d3"
+      "huella": "909f468abb125ae0"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -9781,8 +9803,16 @@
        {
         "nombre": "Tungurahua",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Tungurahua"
+         ],
          "name:en": [
           "Tungurahua volcano",
+          "Tungurahua"
+         ],
+         "name:ro": [
+          null,
           "Tungurahua"
          ]
         },
@@ -12543,6 +12573,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -12586,6 +12617,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -12611,13 +12643,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -12927,13 +12959,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -13697,13 +13729,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -14128,7 +14160,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "e2fc61f9e5cff547"
+      "huella": "c2e11ecf8b93c6c4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -14142,6 +14174,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -14646,13 +14682,13 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "a9893961e1f925bf"
+      "huella": "70f738937260841b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 39,
+      "solo_nuestro": 39,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -15210,6 +15246,7 @@
        "name:ca",
        "name:cs",
        "name:cy",
+       "name:da",
        "name:de",
        "name:el",
        "name:en",
@@ -15261,7 +15298,7 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "81234de88616e6d3"
+      "huella": "909f468abb125ae0"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -15296,8 +15333,16 @@
        {
         "nombre": "Tungurahua",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Tungurahua"
+         ],
          "name:en": [
           "Tungurahua volcano",
+          "Tungurahua"
+         ],
+         "name:ro": [
+          null,
           "Tungurahua"
          ]
         },
@@ -19164,6 +19209,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -19206,6 +19252,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -19231,13 +19278,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "33f0f7d66cebc4ea"
+      "huella": "243bd58f38004747"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 26,
-      "solo_nuestro": 26,
+      "solo_ofm": 27,
+      "solo_nuestro": 27,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -19438,7 +19485,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "d49d8d2835d657d1"
+      "huella": "88ed7606f8e7ef49"
      },
      "nuestro": {
       "n": 229,
@@ -19555,13 +19602,13 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "f97635985b51372a"
+      "huella": "21af2930176fc5c5"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 42,
+      "solo_nuestro": 42,
       "muestra": [
        {
         "nombre": "Caracas",
@@ -19618,6 +19665,10 @@
        {
         "nombre": "Riberalta",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Riberalta"
+         ],
          "name:uk": [
           null,
           "Риберальта"
@@ -20368,13 +20419,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "bcd5635a0eb1c864"
+      "huella": "7d3ec43a2d0b8292"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 43,
-      "solo_nuestro": 43,
+      "solo_ofm": 46,
+      "solo_nuestro": 46,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -21065,7 +21116,7 @@
        "rank"
       ],
       "puntos": 45,
-      "huella": "b4bfcf5c0a17c90d"
+      "huella": "4f69b69f389e2f66"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -21079,6 +21130,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -21619,13 +21674,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "82ce2506ba7637ee"
+      "huella": "f471108ef4315c7b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 41,
-      "solo_nuestro": 41,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -22251,7 +22306,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "bdae2341ad5be386"
+      "huella": "8bfbf0ef8f679cad"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -22265,6 +22320,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -22642,7 +22701,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "f746a3d80304625e"
+      "huella": "08b3865f89b2f44b"
      },
      "nuestro": {
       "n": 150,
@@ -22757,7 +22816,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "d83c0e439153c9a9"
+      "huella": "19575b331053d8de"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -23012,6 +23071,7 @@
        "name:latin",
        "name:lb",
        "name:lt",
+       "name:lv",
        "name:mk",
        "name:nl",
        "name:oc",
@@ -23034,7 +23094,7 @@
        "rank"
       ],
       "puntos": 66,
-      "huella": "ef2e2cc0d91f3467"
+      "huella": "d44e2e37239e162c"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -23048,6 +23108,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -23118,7 +23182,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 210,
+      "n": 209,
       "nombres": [
        "Ahuano",
        "Alianza",
@@ -23227,11 +23291,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 210,
-      "huella": "c4a923938dbc4cdc"
+      "puntos": 209,
+      "huella": "c2b0fd389f030ac2"
      },
      "nuestro": {
-      "n": 210,
+      "n": 209,
       "nombres": [
        "Ahuano",
        "Alianza",
@@ -23340,8 +23404,8 @@
        "name_int",
        "rank"
       ],
-      "puntos": 210,
-      "huella": "3c659b80d8536605"
+      "puntos": 209,
+      "huella": "abf0b0b6beae9d4c"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -25645,6 +25709,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -25687,6 +25752,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -25712,13 +25778,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "33f0f7d66cebc4ea"
+      "huella": "243bd58f38004747"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 26,
-      "solo_nuestro": 26,
+      "solo_ofm": 27,
+      "solo_nuestro": 27,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -25919,7 +25985,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "d49d8d2835d657d1"
+      "huella": "88ed7606f8e7ef49"
      },
      "nuestro": {
       "n": 229,
@@ -26036,13 +26102,13 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "f97635985b51372a"
+      "huella": "21af2930176fc5c5"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 42,
+      "solo_nuestro": 42,
       "muestra": [
        {
         "nombre": "Caracas",
@@ -26099,6 +26165,10 @@
        {
         "nombre": "Riberalta",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Riberalta"
+         ],
          "name:uk": [
           null,
           "Риберальта"
@@ -26849,13 +26919,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "bcd5635a0eb1c864"
+      "huella": "7d3ec43a2d0b8292"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 43,
-      "solo_nuestro": 43,
+      "solo_ofm": 46,
+      "solo_nuestro": 46,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -27546,7 +27616,7 @@
        "rank"
       ],
       "puntos": 45,
-      "huella": "b4bfcf5c0a17c90d"
+      "huella": "4f69b69f389e2f66"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -27560,6 +27630,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -28100,13 +28174,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "82ce2506ba7637ee"
+      "huella": "f471108ef4315c7b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 41,
-      "solo_nuestro": 41,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -28732,7 +28806,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "bdae2341ad5be386"
+      "huella": "8bfbf0ef8f679cad"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -28746,6 +28820,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -29123,7 +29201,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "f746a3d80304625e"
+      "huella": "08b3865f89b2f44b"
      },
      "nuestro": {
       "n": 150,
@@ -29238,7 +29316,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "d83c0e439153c9a9"
+      "huella": "19575b331053d8de"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -29493,6 +29571,7 @@
        "name:latin",
        "name:lb",
        "name:lt",
+       "name:lv",
        "name:mk",
        "name:nl",
        "name:oc",
@@ -29515,7 +29594,7 @@
        "rank"
       ],
       "puntos": 66,
-      "huella": "ef2e2cc0d91f3467"
+      "huella": "d44e2e37239e162c"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -29529,6 +29608,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -29599,7 +29682,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 210,
+      "n": 209,
       "nombres": [
        "Ahuano",
        "Alianza",
@@ -29708,11 +29791,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 210,
-      "huella": "c4a923938dbc4cdc"
+      "puntos": 209,
+      "huella": "c2b0fd389f030ac2"
      },
      "nuestro": {
-      "n": 210,
+      "n": 209,
       "nombres": [
        "Ahuano",
        "Alianza",
@@ -29821,8 +29904,8 @@
        "name_int",
        "rank"
       ],
-      "puntos": 210,
-      "huella": "3c659b80d8536605"
+      "puntos": 209,
+      "huella": "abf0b0b6beae9d4c"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -32123,6 +32206,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -32166,6 +32250,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -32191,13 +32276,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -32507,13 +32592,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -33277,13 +33362,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -35484,6 +35569,7 @@
        "iata",
        "icao",
        "name",
+       "name:ar",
        "name:cy",
        "name:de",
        "name:en",
@@ -35504,7 +35590,7 @@
        "name_int"
       ],
       "puntos": 2,
-      "huella": "e75e495c999af46f"
+      "huella": "d256fbf0905459ed"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -35515,6 +35601,10 @@
        {
         "nombre": "Aeropuerto Mariscal Lamar",
         "datos_distintos": {
+         "name:ar": [
+          null,
+          "مطار المارشال لامار الدولي"
+         ],
          "name:hi": [
           null,
           "मारिस्कल लामार अंतर्राष्ट्रीय हवाई अड्डा"
@@ -35980,6 +36070,7 @@
        "iata",
        "icao",
        "name",
+       "name:ar",
        "name:cy",
        "name:de",
        "name:en",
@@ -36000,7 +36091,7 @@
        "name_int"
       ],
       "puntos": 1,
-      "huella": "934bc9020182b33d"
+      "huella": "47a0ea670ec7bad9"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -36011,6 +36102,10 @@
        {
         "nombre": "Aeropuerto Mariscal Lamar",
         "datos_distintos": {
+         "name:ar": [
+          null,
+          "مطار المارشال لامار الدولي"
+         ],
          "name:hi": [
           null,
           "मारिस्कल लामार अंतर्राष्ट्रीय हवाई अड्डा"
@@ -36488,6 +36583,7 @@
        "iata",
        "icao",
        "name",
+       "name:ar",
        "name:cy",
        "name:de",
        "name:en",
@@ -36508,7 +36604,7 @@
        "name_int"
       ],
       "puntos": 1,
-      "huella": "84661425bb34723d"
+      "huella": "2728db352d17734e"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -36519,6 +36615,10 @@
        {
         "nombre": "Aeropuerto Mariscal Lamar",
         "datos_distintos": {
+         "name:ar": [
+          null,
+          "مطار المارشال لامار الدولي"
+         ],
          "name:hi": [
           null,
           "मारिस्कल लामार अंतर्राष्ट्रीय हवाई अड्डा"
@@ -36983,6 +37083,7 @@
        "iata",
        "icao",
        "name",
+       "name:ar",
        "name:cy",
        "name:de",
        "name:en",
@@ -37003,7 +37104,7 @@
        "name_int"
       ],
       "puntos": 1,
-      "huella": "7436a32e5c94a46a"
+      "huella": "f08c59409d48e296"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -37014,6 +37115,10 @@
        {
         "nombre": "Aeropuerto Mariscal Lamar",
         "datos_distintos": {
+         "name:ar": [
+          null,
+          "مطار المارشال لامار الدولي"
+         ],
          "name:hi": [
           null,
           "मारिस्कल लामार अंतर्राष्ट्रीय हवाई अड्डा"
@@ -37658,7 +37763,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 5142,
+      "n": 5153,
       "nombres": [
        "\" Pumapungo\"  Cafeteria Restaurant",
        "\"Tuti Fruti\" Yogurt",
@@ -37894,11 +37999,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 5142,
-      "huella": "835af6f70848732e"
+      "puntos": 5153,
+      "huella": "8d1ce048e554952b"
      },
      "nuestro": {
-      "n": 5142,
+      "n": 5153,
       "nombres": [
        "\" Pumapungo\"  Cafeteria Restaurant",
        "\"Tuti Fruti\" Yogurt",
@@ -38135,8 +38240,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 5142,
-      "huella": "177a1864347ca5ed"
+      "puntos": 5153,
+      "huella": "431cee931ddcccdb"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -38529,6 +38634,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -38572,6 +38678,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -38597,13 +38704,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -38913,13 +39020,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -39683,13 +39790,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -40114,7 +40221,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "e2fc61f9e5cff547"
+      "huella": "c2e11ecf8b93c6c4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -40128,6 +40235,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -40632,13 +40743,13 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "a9893961e1f925bf"
+      "huella": "70f738937260841b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 39,
+      "solo_nuestro": 39,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -43378,6 +43489,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -43421,6 +43533,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -43446,13 +43559,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -43762,13 +43875,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -44532,13 +44645,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -44963,7 +45076,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "e2fc61f9e5cff547"
+      "huella": "c2e11ecf8b93c6c4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -44977,6 +45090,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -45481,13 +45598,13 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "a9893961e1f925bf"
+      "huella": "70f738937260841b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 39,
+      "solo_nuestro": 39,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -46045,6 +46162,7 @@
        "name:ca",
        "name:cs",
        "name:cy",
+       "name:da",
        "name:de",
        "name:el",
        "name:en",
@@ -46096,7 +46214,7 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "81234de88616e6d3"
+      "huella": "909f468abb125ae0"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -46131,8 +46249,16 @@
        {
         "nombre": "Tungurahua",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Tungurahua"
+         ],
          "name:en": [
           "Tungurahua volcano",
+          "Tungurahua"
+         ],
+         "name:ro": [
+          null,
           "Tungurahua"
          ]
         },
@@ -49678,6 +49804,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -49721,6 +49848,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -49746,13 +49874,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -50062,13 +50190,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -50832,13 +50960,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -51263,7 +51391,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "e2fc61f9e5cff547"
+      "huella": "c2e11ecf8b93c6c4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -51277,6 +51405,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -51781,13 +51913,13 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "a9893961e1f925bf"
+      "huella": "70f738937260841b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 39,
+      "solo_nuestro": 39,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -52345,6 +52477,7 @@
        "name:ca",
        "name:cs",
        "name:cy",
+       "name:da",
        "name:de",
        "name:el",
        "name:en",
@@ -52396,7 +52529,7 @@
        "rank"
       ],
       "puntos": 65,
-      "huella": "81234de88616e6d3"
+      "huella": "909f468abb125ae0"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -52431,8 +52564,16 @@
        {
         "nombre": "Tungurahua",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Tungurahua"
+         ],
          "name:en": [
           "Tungurahua volcano",
+          "Tungurahua"
+         ],
+         "name:ro": [
+          null,
           "Tungurahua"
          ]
         },
@@ -55175,6 +55316,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -55218,6 +55360,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -55243,13 +55386,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -55559,13 +55702,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -56329,13 +56472,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -56760,7 +56903,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "e2fc61f9e5cff547"
+      "huella": "c2e11ecf8b93c6c4"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -56774,6 +56917,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -57278,13 +57425,13 @@
        "rank"
       ],
       "puntos": 89,
-      "huella": "a9893961e1f925bf"
+      "huella": "70f738937260841b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 39,
+      "solo_nuestro": 39,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -59911,7 +60058,7 @@
     },
     "poi": {
      "openfreemap": {
-      "n": 243,
+      "n": 244,
       "nombres": [
        "AG SALINAS",
        "Acuario",
@@ -59972,6 +60119,7 @@
        "place_of_worship/christian",
        "police/police",
        "post/post_office",
+       "recycling/recycling",
        "restaurant/restaurant",
        "school/school",
        "shop/confectionery",
@@ -60026,11 +60174,11 @@
        "rank",
        "subclass"
       ],
-      "puntos": 243,
-      "huella": "4c2f2507658531d2"
+      "puntos": 244,
+      "huella": "37ff5c960292d725"
      },
      "nuestro": {
-      "n": 243,
+      "n": 244,
       "nombres": [
        "AG SALINAS",
        "Acuario",
@@ -60091,6 +60239,7 @@
        "place_of_worship/christian",
        "police/police",
        "post/post_office",
+       "recycling/recycling",
        "restaurant/restaurant",
        "school/school",
        "shop/confectionery",
@@ -60146,8 +60295,8 @@
        "rank",
        "subclass"
       ],
-      "puntos": 243,
-      "huella": "838fca479706cdd8"
+      "puntos": 244,
+      "huella": "6ba29f1c60032b3c"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -60509,6 +60658,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -60551,6 +60701,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -60576,13 +60727,13 @@
        "rank"
       ],
       "puntos": 20696,
-      "huella": "33f0f7d66cebc4ea"
+      "huella": "243bd58f38004747"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 26,
-      "solo_nuestro": 26,
+      "solo_ofm": 27,
+      "solo_nuestro": 27,
       "muestra": [
        {
         "nombre": "Parque Nacional Chagres",
@@ -60783,7 +60934,7 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "d49d8d2835d657d1"
+      "huella": "88ed7606f8e7ef49"
      },
      "nuestro": {
       "n": 229,
@@ -60900,13 +61051,13 @@
        "rank"
       ],
       "puntos": 229,
-      "huella": "f97635985b51372a"
+      "huella": "21af2930176fc5c5"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 37,
-      "solo_nuestro": 37,
+      "solo_ofm": 42,
+      "solo_nuestro": 42,
       "muestra": [
        {
         "nombre": "Caracas",
@@ -60963,6 +61114,10 @@
        {
         "nombre": "Riberalta",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Riberalta"
+         ],
          "name:uk": [
           null,
           "Риберальта"
@@ -61713,13 +61868,13 @@
        "rank"
       ],
       "puntos": 167,
-      "huella": "bcd5635a0eb1c864"
+      "huella": "7d3ec43a2d0b8292"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 43,
-      "solo_nuestro": 43,
+      "solo_ofm": 46,
+      "solo_nuestro": 46,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -62410,7 +62565,7 @@
        "rank"
       ],
       "puntos": 45,
-      "huella": "b4bfcf5c0a17c90d"
+      "huella": "4f69b69f389e2f66"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -62424,6 +62579,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -62964,13 +63123,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "82ce2506ba7637ee"
+      "huella": "f471108ef4315c7b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 41,
-      "solo_nuestro": 41,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
@@ -63596,7 +63755,7 @@
        "rank"
       ],
       "puntos": 53,
-      "huella": "bdae2341ad5be386"
+      "huella": "8bfbf0ef8f679cad"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -63610,6 +63769,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -63987,7 +64150,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "f746a3d80304625e"
+      "huella": "08b3865f89b2f44b"
      },
      "nuestro": {
       "n": 150,
@@ -64102,7 +64265,7 @@
        "rank"
       ],
       "puntos": 150,
-      "huella": "d83c0e439153c9a9"
+      "huella": "19575b331053d8de"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -64401,7 +64564,7 @@
        "rank"
       ],
       "puntos": 49,
-      "huella": "0a459bf60d73faca"
+      "huella": "542fcdff82b320fa"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -64415,6 +64578,10 @@
          "name:en": [
           "Cotopaxi volcano",
           "Cotopaxi"
+         ],
+         "name:lv": [
+          null,
+          "Kotopaksi"
          ]
         },
         "forma_igual": true
@@ -64452,8 +64619,16 @@
        {
         "nombre": "Tungurahua",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Tungurahua"
+         ],
          "name:en": [
           "Tungurahua volcano",
+          "Tungurahua"
+         ],
+         "name:ro": [
+          null,
           "Tungurahua"
          ]
         },
@@ -64648,7 +64823,7 @@
     },
     "place": {
      "openfreemap": {
-      "n": 214,
+      "n": 213,
       "nombres": [
        "Ahuano",
        "Alluriquín",
@@ -64757,11 +64932,11 @@
        "name_int",
        "rank"
       ],
-      "puntos": 214,
-      "huella": "c37d3fdaa95872f3"
+      "puntos": 213,
+      "huella": "fd778f36ca303646"
      },
      "nuestro": {
-      "n": 214,
+      "n": 213,
       "nombres": [
        "Ahuano",
        "Alluriquín",
@@ -64870,8 +65045,8 @@
        "name_int",
        "rank"
       ],
-      "puntos": 214,
-      "huella": "9d06472edb8afa8f"
+      "puntos": 213,
+      "huella": "45897232806616bd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -65197,6 +65372,7 @@
        "name:ca",
        "name:cs",
        "name:cy",
+       "name:da",
        "name:de",
        "name:el",
        "name:en",
@@ -65248,7 +65424,7 @@
        "rank"
       ],
       "puntos": 55,
-      "huella": "5ec47ab0ced78852"
+      "huella": "de76f0083b58ab70"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -65269,8 +65445,16 @@
        {
         "nombre": "Tungurahua",
         "datos_distintos": {
+         "name:da": [
+          null,
+          "Tungurahua"
+         ],
          "name:en": [
           "Tungurahua volcano",
+          "Tungurahua"
+         ],
+         "name:ro": [
+          null,
           "Tungurahua"
          ]
         },
@@ -66052,7 +66236,7 @@
        "rank"
       ],
       "puntos": 326,
-      "huella": "7429de41d493ed20"
+      "huella": "53de0760bd3bc25e"
      },
      "nuestro": {
       "n": 326,
@@ -66139,7 +66323,7 @@
        "rank"
       ],
       "puntos": 326,
-      "huella": "0b35cd0f493fb65e"
+      "huella": "6ea703ea97bc048e"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -66389,7 +66573,7 @@
        "rank"
       ],
       "puntos": 300,
-      "huella": "854a99096f0460bf"
+      "huella": "5016b588cdc98cf6"
      },
      "nuestro": {
       "n": 300,
@@ -66476,7 +66660,7 @@
        "rank"
       ],
       "puntos": 300,
-      "huella": "094fbda3ef4ba108"
+      "huella": "3740be03198c79c3"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
@@ -67235,6 +67419,7 @@
        "name:br",
        "name:bs",
        "name:ca",
+       "name:co",
        "name:cs",
        "name:cy",
        "name:da",
@@ -67278,6 +67463,7 @@
        "name:oc",
        "name:pa",
        "name:pl",
+       "name:pnb",
        "name:pt",
        "name:rm",
        "name:ro",
@@ -67303,13 +67489,13 @@
        "rank"
       ],
       "puntos": 2792,
-      "huella": "c943505ed8bd210f"
+      "huella": "65b859d7337cd59b"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 15,
-      "solo_nuestro": 15,
+      "solo_ofm": 16,
+      "solo_nuestro": 16,
       "muestra": [
        {
         "nombre": "Parque Nacional Galápagos",
@@ -67619,13 +67805,13 @@
        "rank"
       ],
       "puntos": 160,
-      "huella": "a440b256768523cd"
+      "huella": "0414391b224343fd"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 21,
-      "solo_nuestro": 21,
+      "solo_ofm": 25,
+      "solo_nuestro": 25,
       "muestra": [
        {
         "nombre": "Cruzeiro do Sul",
@@ -68389,13 +68575,13 @@
        "rank"
       ],
       "puntos": 117,
-      "huella": "afd1d1289f36f8bb"
+      "huella": "41537310f61778f6"
      },
      "solo_openfreemap": [],
      "solo_nuestro": [],
      "ejemplos": {
-      "solo_ofm": 40,
-      "solo_nuestro": 40,
+      "solo_ofm": 43,
+      "solo_nuestro": 43,
       "muestra": [
        {
         "nombre": "Cuenca",
